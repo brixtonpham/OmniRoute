@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | ፋይል         | ዓላማ                                                            |
 | ----------- | -------------------------------------------------------------- |
 | `AGENTS.md` | ለእያንዳንዱ AI ረዳት ነጠላ የእውነት ምንጭ፡ የአውራጃ ስብሰባዎች፣ የጥራት በሮች፣ ሃርድ ደንቦች |
-| `CLAUDE.md` | ክላውድ ኮድ-የተወሰኑ ዴልታዎች; `AGENTS.md` ያስመጣል                         |
+| `CLAUDE.md` | Claude ኮድ-የተወሰኑ ዴልታዎች; `AGENTS.md` ያስመጣል                       |
 | `GEMINI.md` | ጌሚኒ-ተኮር ዴልታዎች; ወደ `AGENTS.md` ይመለሳሉ                            |
 
 የጎጆ አስጎብኚዎች ከሚገልጹት ኮድ ቀጥሎም አሉ `open-sse/services/AGENTS.md` እና `src/lib/db/AGENTS.md`.
@@ -94,18 +94,18 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### TypeScript፣ Next.js እና ሰነዶች ይገነባሉ።
 
-| ፋይል                                       | ዓላማ                                                               |
-| ----------------------------------------- | ----------------------------------------------------------------- |
-| `tsconfig.json`                           | ቤዝ TypeScript ውቅር እና የዱካ ተለዋጭ ስሞች (`@/*`፣ `@omniroute/open-sse`)  |
-| `tsconfig.typecheck-core.json`            | `npm run typecheck:core` ቁራጭ                                      |
-| `tsconfig.typecheck-noimplicit-core.json` | `npm run typecheck:noimplicit:core` (ጥብቅ `noImplicitAny`) ቁራጭ     |
-| `tsconfig.typecheck-api.json`             | ኤፒአይ-መንገድ መተየቢያ ቁራጭ (`scripts/check/check-api-typecheck.mjs`)     |
-| `tsconfig.typecheck-dashboard.json`       | ዳሽቦርድ የጽሕፈት መኪና ቁራጭ (`npm run check:dashboard-typecheck`)         |
-| `tsconfig.build.json`                     | የምርት ዓይነት ቼክ (`npm run typecheck:build`፣ `check:build-typecheck`) |
-| `tsconfig.mitm.json`                      | MITM ግንባታ ውቅረት በ `scripts/build/buildMitm.mjs` ጥቅም ላይ ይውላል        |
-| `next.config.mjs`                         | Next.js 16 ውቅር (ብቻ ውፅዓት፣ ግንባታ-መገለጫ ተለዋጭ ስሞች)                      |
-| `source.config.ts`                        | Fumadocs `defineDocs` config፡ የትኞቹ `docs/` ክፍሎች ወደ `/docs` ያጠናቅራሉ |
-| `postcss.config.mjs`                      | PostCSS / Tailwind የቧንቧ መስመር                                      |
+| ፋይል                                       | ዓላማ                                                                |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| `tsconfig.json`                           | ቤዝ TypeScript ውቅር እና የመንገድ ተለዋጭ ስሞች (`@/*`፣ `@omniroute/open-sse`) |
+| `tsconfig.typecheck-core.json`            | `npm run typecheck:core` ቁራጭ                                       |
+| `tsconfig.typecheck-noimplicit-core.json` | `npm run typecheck:noimplicit:core` (ጥብቅ `noImplicitAny`) ቁራጭ      |
+| `tsconfig.typecheck-api.json`             | ኤፒአይ-መንገድ መተየቢያ ቁራጭ (`scripts/check/check-api-typecheck.mjs`)      |
+| `tsconfig.typecheck-dashboard.json`       | ዳሽቦርድ የጽሕፈት መኪና ቁራጭ (`npm run check:dashboard-typecheck`)          |
+| `tsconfig.build.json`                     | የምርት ዓይነት ቼክ (`npm run typecheck:build`፣ `check:build-typecheck`)  |
+| `tsconfig.mitm.json`                      | MITM ግንባታ ውቅረት በ `scripts/build/buildMitm.mjs` ጥቅም ላይ ይውላል         |
+| `next.config.mjs`                         | Next.js 16 ውቅር (ብቻ ውፅዓት፣ ግንባታ-መገለጫ ተለዋጭ ስሞች)                       |
+| `source.config.ts`                        | Fumadocs `defineDocs` config፡ የትኞቹ `docs/` ክፍሎች ወደ `/docs` ያጠናቅራሉ  |
+| `postcss.config.mjs`                      | PostCSS / Tailwind የቧንቧ መስመር                                       |
 
 ### ሊንት እና ቅርጸት
 
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | ራሱን የቻለ ማዋቀር ከዋና `complexity` + `max-lines-per-function` ጋር ብቻ (በሙከራዎች ጥቅም ላይ የዋለ)  |
 | `prettier.config.mjs` / `.prettierignore` | Prettier ደንቦች እና ማግለያዎች                                                             |
 | `.editorconfig`                           | የአርታዒ ነባሪዎች (ባለ2-ቦታ ገብ)                                                             |
-| `.markdownlint.json`                      | የምክር ምልክት ማድረጊያ lint (`npm run lint:md`)                                            |
+| `.markdownlint.json`                      | የማማከር ማርክ ሊንት (`npm run lint:md`)፣ በ `.markdownlint-cli2.jsonc` ውስጥ ይዘልላል           |
 | `.vale.ini`                               | የምክር ፕሮዝ ሊንት (`npm run lint:prose`)፣ መዝገበ ቃላት በ `.vale/`                            |
 
 ### ሙከራዎች, ግምገማ እና ሽፋን
@@ -219,8 +219,8 @@ src/
 | `app/api/tools/traffic-inspector/`                                  | የትራፊክ ኢንስፔክተር REST API — [TRAFFIC_INSPECTOR.md](../frameworks/TRAFFIC_INSPECTOR.md)                                                           |
 | `app/(dashboard)/dashboard/`                                        | በአንድ ዳሽቦርድ ክፍል አንድ አቃፊ (አቅራቢዎች፣ ጥንብሮች፣ ሎግዎች፣ አጠቃቀም፣ ወጪዎች፣ መሸጎጫ፣ መጭመቂያ፣ ማህደረ ትውስታ፣ የመጫወቻ ስፍራ፣ የፍለጋ መሳሪያዎች፣ ቅንብሮች፣ መሳሪያዎች፣…)                    |
 | `app/(dashboard)/home/`                                             | የመነሻ ማያ ገጽ እና መግብሮቹ                                                                                                                           |
-| `app/docs/`                                                         | የሰነዶች ተመልካች በ `source.config.ts` ውስጥ የተዘረዘሩትን የፉማዶክስ ክፍሎችን ያሳያል                                                                               |
-| `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | የስር አቀማመጥ፣ ስርወ ግቤት (ማዞሪያዎች)፣ PWA መግለጫ፣ አለምአቀፍ CSS                                                                                             |
+| `app/docs/`                                                         | በ `source.config.ts` ውስጥ የተዘረዘሩትን የፉማዶክስ ክፍሎችን የሚያሳይ የሰነዶች ተመልካች                                                                              |
+| `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | የስር አቀማመጥ፣ ስርወ ግቤት (ማዞሪያዎች)፣ PWA አንጸባራቂ፣ አለምአቀፍ CSS                                                                                           |
 | `app/error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx` | የስህተት ገደቦች እና ውድቀቶች                                                                                                                           |
 
 API መንገዶች `Route → CORS → Zod validation → optional auth → policy → handler` ይከተላሉ; [ARCHITECTURE.md](ARCHITECTURE.md) እና [API_REFERENCE ይመልከቱ .md](../reference/API_REFERENCE.md).
@@ -255,21 +255,21 @@ API መንገዶች `Route → CORS → Zod validation → optional auth → pol
 | `cacheLayer.ts`, `idempotencyLayer.ts`, `semanticCache.ts`     | የምላሽ መሸጎጫ እና ስሜታዊነት                              |
 | `webhookDispatcher.ts`                                         | በHMAC የተፈረመ የድር መንጠቆ ማቅረቢያ                       |
 | `cloudflaredTunnel.ts`, `ngrokTunnel.ts`, `tailscaleTunnel.ts` | መሿለኪያ አስተዳዳሪዎች                                   |
-| `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | የበስተጀርባ ምስክርነት የጤና ፍተሻ እና የማደስ ወረዳ               |
+| `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | የበስተጀርባ ምስክርነት የጤና ፍተሻዎች እና ወረዳን ያድሳሉ            |
 | `streamingPiiTransform.ts`, `streamingCredentialTransform.ts`  | የዥረት ምላሽ ሳኒታይዘር                                  |
 | `gracefulShutdown.ts`, `serverLifecycle.ts`                    | የሕይወት ዑደት ሂደት                                    |
 | `*.stub.ts`                                                    | ግንባታ-መገለጫ stubs በ `next.config.mjs` ውስጥ ተለዋጭ ስሞች |
 
 ### `src/lib/db/` — የውሂብ ጎታ
 
-| መንገድ                  | ዓላማ                                                                                      |
-| --------------------- | ---------------------------------------------------------------------------------------- |
-| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                             |
-| `db/migrations/`      | የተቆጠሩ፣ ኃይለኛ `.sql` ፍልሰቶች (በሚጻፉበት ጊዜ 281 ፋይሎች፣ `check-migration-numbering.mjs` ጠባቂዎች ቁጥር) |
-| `db/migrationRunner/` | የስደት ሯጭ                                                                                  |
-| `db/adapters/`        | SQLite ነጂ አስማሚዎች (better-sqlite3፣ node:sqlite፣ bun:sqlite፣ sql.js)                       |
-| `db/repositories/`    | SQLite ማከማቻ አተገባበር (ኮምቦስ፣ የመጫወቻ ስፍራ ቅድመ-ቅምጦች፣ የማዞሪያ ውቅር)                                 |
-| `db/<domain>.ts`      | ወደ 213 የሚሆኑ የጎራ ሞጁሎች (አቅራቢዎች፣ ጥንብሮች፣ apiKeys፣ መቼቶች፣ አጠቃቀም፣…) — ሁልጊዜ እነዚህን በቀጥታ ያስመጣሉ።    |
+| መንገድ                  | ዓላማ                                                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                 |
+| `db/migrations/`      | የተቆጠሩ፣ አቅም ያላቸው `.sql` ፍልሰቶች (በሚጻፉበት ጊዜ 281 ፋይሎች፣ `check-migration-numbering.mjs` ጠባቂዎች ቁጥር) |
+| `db/migrationRunner/` | የስደት ሯጭ                                                                                      |
+| `db/adapters/`        | SQLite ነጂ አስማሚዎች (better-sqlite3፣ node:sqlite፣ bun:sqlite፣ sql.js)                           |
+| `db/repositories/`    | SQLite ማከማቻ አተገባበር (ኮምቦስ፣ የመጫወቻ ስፍራ ቅድመ-ቅምጦች፣ የማዞሪያ ውቅር)                                     |
+| `db/<domain>.ts`      | ወደ 213 የሚሆኑ የጎራ ሞጁሎች (አቅራቢዎች፣ ጥንብሮች፣ apiKeys፣ መቼቶች፣ አጠቃቀም፣…) — ሁልጊዜ እነዚህን በቀጥታ ያስመጣሉ።        |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -557,11 +557,12 @@ PR `CHANGELOG.md` ከማርትዕ ይልቅ አንድ ቁራጭ ያክላል `fe
 
 ## `deploy/` — ኩበርኔትስ
 
-| መንገድ                                               | ዓላማ                                                                                 |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | Helm ገበታ (`Chart.yaml`፣ `values.yaml`፣ የማሰማራት አብነቶች፣ አገልግሎት፣ መግቢያ፣ PVC፣ ሚስጥር፣ ማዋቀር) |
-| `deploy/kubernetes/base/`                          | መሠረትን (ስም ቦታ፣ ማሰማራት፣ አገልግሎት፣ PVC፣ ማዋቀር፣ `secret.example.yaml`) አስተካክል               |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | ክላስተር-ተኮር ተደራቢዎች (መግቢያ፣ የማከማቻ ክፍል፣ ግብዓቶች፣ መመርመሪያዎች)                                 |
+| መንገድ                                               | ዓላማ                                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `deploy/helm/omniroute/`                           | Helm ገበታ (`Chart.yaml`፣ `values.yaml`፣ የማሰማራት አብነቶች፣ አገልግሎት፣ መግቢያ፣ PVC፣ ሚስጥር፣ ማዋቀር)  |
+| `deploy/kubernetes/base/`                          | መሠረትን አስተካክል (ስም ቦታ፣ ማሰማራት፣ አገልግሎት፣ PVC፣ ማዋቀር፣ የአውታረ መረብ ፖሊሲ፣ `secret.example.yaml`) |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | ክላስተር-ተኮር ተደራቢዎች (የማከማቻ ክፍል፣ ግብዓቶች፣ መመርመሪያዎች)                                        |
+| `deploy/kubernetes/components/`                    | ለ ingress-nginx ወይም Traefik መርጠው ይግቡ፣ እያንዳንዱም NetworkPolicy የሚፈቅደው ደንብ አለው።          |
 
 [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md) ተመልከት.
 

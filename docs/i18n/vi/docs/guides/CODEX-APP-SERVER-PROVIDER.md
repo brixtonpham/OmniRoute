@@ -31,7 +31,7 @@ Vì `codex-app-server` không bao giờ phát lại mã thông báo nên nó kh�
                              read by the sidecar's codex app-server)
 ```
 
-- Xe sidecar lắng nghe** chỉ một** trên mạng soạn thư nội bộ (`ws://codex-app-server:1456`) đằng sau mã thông báo khả năng. Đó là** không bao giờ** được xuất bản lên máy chủ hoặc internet.
+- Xe sidecar lắng nghe** chỉ một** trên mạng soạn thảo nội bộ (`ws://codex-app-server:1456`) đằng sau mã thông báo khả năng. Đó là** không bao giờ** được xuất bản lên máy chủ hoặc internet.
 - Xe sidecar sử dụng `omniroute:cli-no-docker`, được xây dựng từ mục tiêu `runner-cli-no-docker`, bao gồm Codex CLI.
 
 ## 2. Khởi chạy
@@ -64,7 +64,7 @@ Theo mặc định, việc đặt lại đã được xác nhận không xóa th
 
 Gửi `persistent_mode: true` (hoặc `reasoning.effort: "persistent"`) đến `POST /v1/responses` để cho phép một lượt chạy trong tối đa 24 giờ. Máy chủ ứng dụng phải chạy Codex CLI 0.178.0 trở lên, đăng nhập và liệt kê `persistent` trong số các nỗ lực được hỗ trợ của mô hình. Nếu không, yêu cầu không thành công với mã lỗi `persistent_*` trước khi lượt bắt đầu.
 
-Đối với yêu cầu không phát trực tuyến, hãy thêm `background: true` để lấy lại id phản hồi trong khi lượt tiếp tục chạy. Sử dụng id đó để đọc trạng thái, hủy rẽ hoặc điều khiển nó. Xem [Phản hồi cơ bản và liên tục](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Gửi yêu cầu với `stream: true`. Yêu cầu không phát trực tuyến với `background: true` không thành công với 502 trong khi lượt tiếp tục chạy và lượt đang chạy không thể được đọc, hủy hoặc điều khiển bởi id. Xem [Phản hồi cơ bản và liên tục](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Các kịch bản triển khai
 

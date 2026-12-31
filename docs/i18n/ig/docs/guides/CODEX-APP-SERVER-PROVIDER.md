@@ -49,14 +49,14 @@ Sidecar na-emepụta token ikike WS ya n'oge mbido mbụ (n'ime volume
 ## 3. Jikọọ nbanye +
 
 1. Na dashboard, tinye njikọ maka**OpenAI Codex (App-Server)** . Enweghị igodo API ma ọ bụ akara achọrọ (ọ bụ onye na-eweta enweghị akwụkwọ — the sidecar nwere auth).
-2. Ọ bụrụ na akụkụ azụ Codex CLI bụ** abanyebeghị aka** , nyocha ahụike njikọ ahụ na-akọ _"na-agba ọsọ mana ọ banyeghị"_ (ọ bụghị njehie auth uhie). Jiri** Jiri ChatGPT banye** : nke a na-eme ọkọlọtọ Codex ngwaọrụ-OAuth na ihe nchọgharị gị wee dee `~/.codex/auth.json` n'ime olu nkekọrịta site na** Tinye akwụkwọ nyocha** (otu nbanye na-eje ozi ma `codex` na `codex-app-server` na-eweta).
+2. Ọ bụrụ na akụkụ azụ Codex CLI bụ** abanyebeghị** , nyocha ahụike njikọ ahụ na-akọ _"na-agba ọsọ mana ọ banyeghị"_ (ọ bụghị njehie auth uhie). Jiri** Jiri ChatGPT banye** : nke a na-eme ọkọlọtọ Codex ngwaọrụ-OAuth na ihe nchọgharị gị wee dee `~/.codex/auth.json` n'ime olu nkekọrịta site na** Tinye akwụkwọ nyocha** (otu nbanye na-eje ozi ma `codex` na `codex-app-server` na-eweta).
 3. Gbaa ule njikọ ahụ mgbe ịbanyechara. Ọ chọrọ `/readyz` ịlaghachi HTTP 200 na OmniRoute's WebSocket transport ka ọ dị. Ọ na-enyocha `account/read` wee na-akọ nbanye chọrọ ma ọ bụrụ na amaara na CLI apụọla. Nyocha akaụntụ na-enweghị njedebe ka nwere ike ịhapụ akwụkwọ ndụ akwụkwọ ndụ ule.
 
 Dashboard ahụ anaghị egbochi `~/.codex/auth.json` — dị mma ọ na-ede naanị mgbe faịlụ ahụ anọghị ma ọ bụ akara ngosi ya adịla ogologo (a na-ewere nkwado mgbe niile).
 
 ### Ojiji akaụntụ na kredit
 
-Mepee** Oke ndị na-enye → ojiji** ịhụ windo ojiji akaụntụ Codex App Server abanyela, itule kredit akwụ ụgwọ, yana kredit ntọgharị ụlọ akụ mgbe Codex nyere ya. Nke a na-arụkwa ọrụ maka njikọ Codex ahaziri nke ọma ka iji njem ngwa nkesa. Banye na dashboard, wee họrọ wee gosi na kredit edobere n'ụlọ akụ n'ime onye na-ahọrọ kredit iji tọgharịa oke ojiji akaụntụ Sava App. API ahịa chọrọ nzere njikwa iji depụta ma ọ bụ gbapụta kredit ụlọ akụ. Ụdị nkesa ngwa ma ọ bụ akaụntụ na-ahapụ nkọwa nrụpụta-kredit nwere ike igosi ọnụọgụ na-enyeghị nrụpụta.
+Mepee** Oke ndị na-eweta → ojiji** ịhụ windo ojiji akaụntụ Codex App Server abanyela, itule kredit akwụ ụgwọ, yana kredit ntọgharị ụlọ akụ mgbe Codex nyere ya. Nke a na-arụkwa ọrụ maka njikọ Codex ahaziri nke ọma ka iji njem ngwa Server. Banye na dashboard, wee họrọ wee gosi na kredit edobere n'ụlọ akụ n'ime onye na-ahọrọ kredit iji tọgharịa oke ojiji akaụntụ Sava App. API ahịa chọrọ nzere njikwa iji depụta ma ọ bụ gbapụta kredit ụlọ akụ. Ụdị nkesa ngwa ma ọ bụ akaụntụ na-ahapụ nkọwa nrụpụta-kredit nwere ike igosi ọnụọgụ na-enyeghị nrụpụta.
 
 Ntọgharị akwadoro anaghị ekpochapụ oyiri mpaghara mpaghara OmniRoute maka njikọ ahụ na ndabara: oyi oyi na-aga na njedebe ya. Gbanwuo ọkọlọtọ njiri mara `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` ka ikpochapụ ya, yana mkpọchi ụdị ezinaụlọ Codex njikọ ahụ, ozugbo ọgụgụ ọhụrụ sitere na otu daemon na akaụntụ na-akọ na anabatara iji nkịtị ọzọ.
 
@@ -64,7 +64,7 @@ Ntọgharị akwadoro anaghị ekpochapụ oyiri mpaghara mpaghara OmniRoute mak
 
 Ziga `persistent_mode: true` (ma ọ bụ `reasoning.effort: "persistent"`) na `POST /v1/responses` ka ọ mee ka ntụgharị mee ihe ruru awa 24. Ngwa-ihe nkesa ga-agba Codex CLI 0.178.0 ma ọ bụ nke ọhụrụ, banye, wee depụta `persistent` n'etiti mbọ akwadoro ụdị ahụ. Ma ọ bụghị ya, arịrịọ a daa na koodu njehie `persistent_*` tupu ntụgharị amalite.
 
-Na arịrịọ enweghị nkwanye, tinye `background: true` iji nwetaghachi id nzaghachi ka ntụgharị na-aga n'ihu. Jiri id ahụ gụọ ọkwa, kagbuo ntụgharị ma ọ bụ duzie ya. Hụ [ndabere na nzaghachi na-adịgide adịgide](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Jiri `stream: true` ziga arịrịọ ahụ. Arịrịọ enweghị nkwanye na `background: true` na-ada na 502 ka ntụgharị na-aga n'ihu, enweghị ike ịgụ, kagbuo ma ọ bụ duzie site na id. Hụ [ndabere na nzaghachi na-adịgide adịgide](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. ndapụta ọnọdụ
 

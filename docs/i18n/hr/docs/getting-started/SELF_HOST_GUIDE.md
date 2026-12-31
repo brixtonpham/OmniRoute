@@ -6,11 +6,13 @@
 
 > **TL;DR** — tri naredbe, jedna lokalna krajnja točka, nula mjesečnih naknada. Nema SaaS naplate, nema izolacije za više stanara, nema skoka brze obrade s hostom. Vaše upute idu izravno davatelju usluga kojeg odaberete.
 
+<!-- -->
+
 > **Napomena o verziji:** ovaj tijek se primjenjuje od** v3.8.51** na. Dvije datoteke koje koristi (`docker-compose.selfhost.yml` i `.env.selfhost.example`) nisu u v3.8.50 ili bilo kojoj ranijoj oznaci. Na v3.8.50 umjesto toga upotrijebite [`docker run` tijek s jednim spremnikom u Vodiču Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Nije potreban lanac alata za izradu, čvor, git klon: preuzimate dvije datoteke 
 
 ## Korak 1 — konfiguracija (1 min)
 
-Preuzmite dvije samostalne datoteke u prazan direktorij, prikvačene na oznaku izdanja i izradite svoj `.env` iz predloška:
+Preuzmite dvije self-host datoteke u prazan direktorij i kreirajte svoj `.env` iz predloška. Ogranak `main` ima najnovije izdanje:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ Ostale varijable (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEMOR
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Povlači `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB komprimirano) i `redis:8.8.5-alpine`, pokreće oba i čeka da Redis bude zdrav prije pokretanja aplikacije.
+Povlači `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB komprimirano) i `redis:8.8.6-alpine`, pokreće oba i čeka da Redis bude zdrav prije pokretanja aplikacije.
 
 ### 3. korak — potvrda (30 s)
 
@@ -148,10 +150,10 @@ Memorija je V8 gomila stropa; izvorni međuspremnici (SQLite, ONNX, better-sqlit
 
 ## Lokalna binarna izrada (izborno)
 
-Više volite binarni zapis nego Docker? Npm paket je isti kod:
+Više volite binarni zapis nego Docker? npm paket je isti kod:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -170,13 +172,13 @@ npm run build && npm start
 
 ## Izlaganje izvan lokalnog hosta
 
-**nemojte** okrenuti `APP_BIND_HOST=0.0.0.0` dok je `REQUIRE_API_KEY=false`. To objavljuje otvoreni `/v1` proxy na svakom LAN/WAN sučelju — svatko na mreži može spaliti kvote vašeg pružatelja usluga. Redoslijed je fiksan:
+**nemojte** okrenuti `APP_BIND_HOST=0.0.0.0` dok je `REQUIRE_API_KEY=false`. To objavljuje otvoreni `/v1` proxy na svakom LAN/WAN sučelju — svatko na mreži može spaliti vaše kvote pružatelja usluga. Redoslijed je fiksan:
 
-1. Postavite `REQUIRE_API_KEY=true` u `.env`.
+1. Postavite `REQUIRE_API_KEY=true` u `.env`, zatim ponovno pokrenite OmniRoute: on čita tu datoteku samo kada se pokrene. Uz Docker Compose, ponovno pokrenite `docker compose -f docker-compose.selfhost.yml up -d` jer `docker restart` zadržava staru vrijednost.
 2. Stvorite lozinku za prijavu u čarobnjaku za integraciju (vidi gore) i prijavite se.
 3. _Tek tada_ postavite `APP_BIND_HOST=0.0.0.0` (ili stavite obrnuti proxy koji provodi autentifikaciju ispred i zadržite povratnu petlju).
 
-Za TLS / a domenu, pokrenite Caddy ili Traefik ispred i ostavite `APP_BIND_HOST` na `127.0.0.1`. Pogledajte odjeljke [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) i [Cloudflare Quick Tunnel](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel) za kopiraj-zalijepi reverse-proxy konfiguracije.
+Za TLS / a domenu, pokrenite Caddy ili Traefik ispred i ostavite `APP_BIND_HOST` na `127.0.0.1`. Pogledajte odjeljke [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) i [Cloudflare Quick Tunnel](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel) za kopiraj-zalijepi obrnuto proxy konfiguracije.
 
 ---
 
@@ -184,15 +186,23 @@ Za TLS / a domenu, pokrenite Caddy ili Traefik ispred i ostavite `APP_BIND_HOST`
 
 - **Podaci dir** : `./data` (povezano na `/app/data`). Svi SQLite DBs, migracije, revizijski trag i šifrirani ključevi pružatelja usluga nalaze se ovdje.
 - **Sigurnosne kopije** : SQLite automatsko sigurnosno kopiranje uključeno je prema zadanim postavkama (`DISABLE_SQLITE_AUTO_BACKUP` nije postavljen → omogućen). Za ručnu snimku:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Vrati pomoću `./bin/restore-data.sh`.
-- **Resetirajte lozinku nadzorne ploče** :
+
+- **Resetirajte lozinku nadzorne ploče** (v3.8.57 ili noviji):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Nekoliko sekundi kasnije možete se prijaviti s novom lozinkom. Za starije slike, npm i desktop aplikaciju, pogledajte [Zaboravili ste lozinku nadzorne ploče](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Resetiraj pravila** (routing/failover/quota na tvorničke postavke):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Za TLS / a domenu, pokrenite Caddy ili Traefik ispred i ostavite `APP_BIND_HOST`
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Datoteke samodomaćina nisu u vašem trenutnom direktoriju. Prvo ih preuzmite (pogledajte [1. korak](#step-1--configure-1-min) ); isporučuju se od v3.8.51 nadalje, tako da URLs prikvačeni oznakom ne postoje za v3.8.50 ili ranije. Na v3.8.50 koristite [`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run).
+Datoteke samodomaćina nisu u vašem trenutnom direktoriju. Prvo ih preuzmite (pogledajte [1. korak](#step-1--configure-1-min) ). Oni su za v3.8.51 i novije. Na v3.8.50 koristite [`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -247,9 +257,9 @@ Podignite `OMNIROUTE_MEMORY_MB` u `.env` (npr. `4096`), zatim `docker compose -f
 
 Dva načina da to popravite, bez mijenjanja dokumentirane zadane postavke:
 
-- **`chown` domaćin dir** korisniku spremnika, tako da se u vezivanje može pisati. Slika se pokreće kao `node` korisnik (UID/GID 1000): `sudo chown -R 1000:1000 ./data`.
-- **Uključite se u imenovani volumen kojim upravlja Docker** umjesto povezivanja mount: u `docker-compose.selfhost.yml`, komentirajte `- ./data:/app/data` redak i uklonite komentare `- omniroute-data:/app/data` alternativi odmah ispod njega, plus `omniroute-data:` unos ispod `volumes:` najviše razine. Imajte na umu da ovo mijenja mjesto na kojem žive vaši podaci:
-  - započinje novi imenovani volumen** prazan** — na postojeću instalaciju, prvo kopirajte `./data` u nju ili će se OmniRoute pokrenuti kao nova instanca;
+- **`chown` domaćin dir** korisniku spremnika tako da je vezanje za upisivanje moguće pisati. Slika se pokreće kao `node` korisnik (UID/GID 1000): `sudo chown -R 1000:1000 ./data`.
+- **Uključite se u imenovani volumen kojim upravlja Docker** umjesto povezivanja mount: u `docker-compose.selfhost.yml`, komentirajte `- ./data:/app/data` redak i uklonite komentare za `- omniroute-data:/app/data` alternativu odmah ispod njega, plus `omniroute-data:` unos ispod `volumes:` najviše razine. Imajte na umu da ovo mijenja mjesto na kojem žive vaši podaci:
+  - započinje novi imenovani volumen** prazan** — na postojećoj instalaciji, prvo kopirajte `./data` u nju ili će se OmniRoute pokrenuti kao nova instanca;
   - `bin/snapshot-data.sh` i `bin/restore-data.sh` read/write `./data` izravno na glavnom računalu, tako da neće vidjeti sadržaj imenovanog volumena osim ako ga zasebno ne napravite sigurnosnu kopiju, na primjer:
 
     ```bash

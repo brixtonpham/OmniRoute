@@ -10,38 +10,38 @@ Az OmniRoute irányítópultjának minden szakaszát bemutató vizuális útmuta
 
 ---
 
-## ✨ A v3.8.0 főbb újdonságai
+## ✨ v3.8.0 Fénypontok
 
-A v3.7.x → v3.8.0 fejlesztési ciklus konfigurációmentes automatikus útválasztást, új szolgáltatókat, OAuth-folyamatokat, fokozott hibatűrést és jóval gazdagabb CLI-élményt hozott. A legfontosabb funkciók alább láthatók — a teljes részletek a dokumentum további részében és a hivatkozott specifikációkban találhatók.
+A v3.7.x → v3.8.0 ciklus nulla konfigurációs automatikus útválasztást, új szolgáltatókat, OAuth folyamatokat, mélyebb rugalmasságot és sokkal gazdagabb CLI élményt adott. — alatti címsorok részletes leírása a dokumentumban és a kapcsolódó specifikációkban található.
 
-- 🤖 **Auto Combo / Konfigurációmentes automatikus útválasztás** — használja az `auto/coding`, `auto/fast`, `auto/cheap`, `auto/offline`, `auto/smart`, `auto/lkgp`, `auto/chaos` előtagokat. Egy 16 tényezős pontozómotor és 6 gondosan összeállított **módcsomag** támogatja (gyors kiadás, költségtakarékos, minőségközpontú, offline-barát, megbízhatóság-központú, káoszmód)
-- 🆕 **Command Code szolgáltató** (#2199) — teljes körű regisztráció modellkatalógussal és kvótakövetéssel
-- 🆕 **Z.AI szolgáltató** — új, ingyenes csomagot kínáló szolgáltató kvótacímkékkel
-- 🎬 **KIE médiabővítés** — kibővített katalógus, beleértve a videógeneráló modelleket
-- 🔐 **Devin-hitelesítés** — a Desktop importál egy meglévő Devin API-kulcsot; a CLI a helyi `devin auth login` hitelesítő adatokat használja
-- 🆓 **8 új ingyenes szolgáltató** — LLM7, Lepton, UncloseAI, BazaarLink, Completions, Enally, FreeTheAi, Command Code
-- 🎯 **Jegyzéktudatos W1–W4 szintű útválasztás** — a szolgáltatói jegyzékek vezérlik a súlyozott szintkiválasztást
-- 🎨 **A Cursor teljes OpenAI-kompatibilitása** — eszközhívások, adatfolyam-kezelés és teljes körű munkamenet-kezelés
-- 📊 **A Cursor Pro csomag használata** — a kvóta- és ciklusadatok megjelennek a szolgáltatói korlátok irányítópultján
-- ⚡ **Szolgáltatási szintek szerinti bontás / Codex gyors szintű analitika** — szintenkénti fogyasztási adatok
-- 📌 **Munkamenetenként rögzített útválasztás** — a Codex-munkamenetek a fordulók között ugyanahhoz a fiókhoz maradnak rögzítve
-- 🔊 **Inworld TTS-fejlesztések** — hangkatalógusok, adatfolyam-kezelés és késleltetési fejlesztések
-- 🔑 **Kiro böngésző nélküli hitelesítés** — bejelentkezés a helyi `kiro-cli` SQLite-tárolóján keresztül, böngésző használata nélkül
-- 📉 **DeepSeek-kvóta- és korlátfigyelés** — a napi/havi használat megjelenik az irányítópulton
-- 🔄 **Visszaállítást figyelembe vevő útválasztási stratégia** — a kombinációk most előnyben részesítik azokat a fiókokat, amelyek kvótaidőszaka a leghamarabb áll vissza
-- ⏱️ **`fallbackDelayMs`** és **dinamikus eszközkorlát-észlelés** — finomabban szabályozható tartalékra váltási időzítés és szolgáltatónkénti eszközszámkorlátok
-- 🔧 **A háttérmód fokozatos visszaminősítése (Responses API)** — strukturált figyelmeztetés mellett szinkron módra vált vissza, ha egy felsőbb szintű szolgáltatás nem támogatja a háttérbeli lekérdezést
-- 🚦 **Szolgáltatónkénti 429-besorolás** + `useUpstream429BreakerHints` kapcsoló — finomabban szabályozható megszakítóműködés a felsőbb szintű szolgáltatás sebességkorlátozási jelzései alapján
-- 🩺 **Modelllehűlési irányítópult** — modellenkénti zárolások megfigyelése és manuális újbóli engedélyezés a felhasználói felületről
-- 🔒 **Dinamikus MITM Linux-tanúsítványészlelés** — működik Debian/Ubuntu, Fedora/RHEL, Arch és más disztribúciókon
-- 💻 **CLI-fejlesztési csomag** — több mint 20 parancs, köztük az `omniroute providers`, `omniroute combos`, `omniroute doctor`, `omniroute setup`
-- 🔍 **Qdrant beágyazási modell felderítése** — a vektortároló modelljének automatikus vizsgálata
-- 🔑 **API-kulcsok / `manage` hatókörű Bearer-kulcsok** — adminisztrátori műveletek programozott végrehajtása API-n keresztül
-- 🏥 **Kombinációs célpontok állapotelemzése** + **strukturált kombináció-összeállító** — célpontonkénti állapotadatok és felhasználói felület a `(provider, model, connection)` lépések összeállításához
-- 🤝 **GitLab Duo OAuth-szolgáltató** — bejelentkezés GitLab hitelesítő adatokkal
-- 🧠 **Reasoning Replay Cache** — az érvelési nyomvonalak hibrid, memóriában és SQLite-ban történő megőrzése
+- 🤖** Auto Combo / Zero-config automatikus útválasztás** — használja `auto/coding`, `auto/fast`, `auto/cheap`, `auto/offline`, `auto/smart`, `auto/lkgp`, `auto/chaos` előtagokat. 16 faktoros pontozási motor támogatja, és 6 kurátor** mód csomagok** (gyors szállítás, költségtakarékos, minőség az első, offline-barát, megbízhatóság, káosz mód)
+- 🆕** Parancskód szolgáltató** (#2199) — első osztályú regisztráció modellkatalógussal és kvótakövetéssel
+- 🆕** Z.AI szolgáltató** — új szabadszintű szolgáltató kvótacímkékkel
+- 🎬**KIE média bővítés** — kiterjesztett katalógus, beleértve a videógenerációs modelleket
+- 🔐**Devin hitelesítés** — Desktop egy meglévő Devin API kulcsot importál; a CLI helyi `devin auth login` hitelesítő adatokat használ
+- 🆓** 8 új ingyenes szolgáltató** — LLM7, Lepton, UncloseAI, BazaarLink, kiegészítések, Enally, FreeTheAi, parancskód
+- 🎯** Manifest-aware szintű útválasztás W1–W4** — szolgáltató a meghajtó súlyozott szint kiválasztását mutatja be
+- 🎨**Cursor teljes OpenAI paritás** — eszközhívások, streaming, munkamenet-kezelés végpontokig
+- 📊**Cursor Pro tervhasználat** — kvóta és ciklus adatai megjelentek a szolgáltatói korlátok irányítópultján
+- ⚡** Szolgáltatásszintű lebontás / Codex gyorsszintű elemzés** — rétegenkénti fogyasztás láthatósága
+- 📌** Munkamenetenkénti ragadós útválasztás** — Codex munkamenetek ugyanahhoz a fiókhoz rögzíthetők a körök között
+- 🔊** Belső TTS fejlesztések** — hangkatalógusok, adatfolyam- és késleltetési fejlesztések
+- 🔑**Kiro fej nélküli auth** — bejelentkezés a helyi `kiro-cli` SQLite áruházon keresztül, nincs szükség böngészőre
+- 📉**DeepSeek kvóta és limit monitorozás** — daily/monthly használat látható a műszerfalon keresztül
+- 🔄** Reset-aware útválasztási stratégia** — kombók most azokat a fiókokat részesítik előnyben, amelyek kvótaablakát a leghamarabb visszaállítják
+- ⏱️**`fallbackDelayMs`** és** dinamikus szerszámkorlát észlelése** — finomabb tartalék időzítés + szolgáltatónkénti szerszámszám korlátok
+- 🔧** A háttér mód romlása (válaszok API)** — eldobja `background: true` és szinkronban válaszol, ha a kérés átmegy a Chat Completions-en, és figyelmeztetést naplóz
+- 🚦** Szolgáltatónkénti 429 besorolás** + `useUpstream429BreakerHints` átkapcsolja — finomabb megszakító viselkedését upstream sebességkorlátozási tippekkel
+- 🩺** Modellhűtés-műszerfal** — figyelje meg a modellenkénti zárolásokat, és manuálisan engedélyezze újra a UI ből
+- 🔒**MITM dinamikus Linux tanúsítvány észlelése** — Debian/Ubuntu, Fedora/RHEL, Arch és más disztribúciókban működik
+- 💻**CLI bővítőcsomag** — 20 + parancs, beleértve `omniroute providers`, `omniroute combos`, `omniroute doctor`, `omniroute setup` parancsot
+- 🔍**Qdrant beágyazó modell felfedezése** — automatikus vektortároló modell szonda
+- 🔑**API kulcsok / hordozókulcsok `manage` távcsővel** — adminisztrátori műveleteket programozottan hajt végre API keresztül
+- 🏥** Kombinált cél egészségügyi elemzés** +** strukturált kombóépítő** — per-cél egészség és UI builder `(provider, model, connection)` lépcsők összeállításához
+- 🤝**GitLab Duo OAuth szolgáltató** — bejelentkezés GitLab hitelesítő adatokkal
+- 🧠** Indoklás Replay Cache** — hibrid in-memory + SQLite érvelési nyomok fennmaradása
 
-📚 **Kapcsolódó dokumentáció:** [Készségkeretrendszer](../frameworks/SKILLS.md) · [Memóriarendszer](../frameworks/MEMORY.md) · [Felhőügynökök](../frameworks/CLOUD_AGENT.md) · [Webhookok](../frameworks/WEBHOOKS.md) · [Reasoning Replay Cache](../routing/REASONING_REPLAY.md)
+📚** Kapcsolódó dokumentumok:** [Skills Framework](../frameworks/SKILLS.md) · [Memóriarendszer](../frameworks/MEMORY.md) · [Felhőügynökök](../frameworks/CLOUD_AGENT.md) · [Webhookok](../frameworks/WEBHOOKS.md) · [Indoklás-visszajátszás gyorsítótár](../routing/REASONING_REPLAY.md)
 
 ---
 
@@ -95,9 +95,37 @@ Négy mód az API-fordítások hibakereséséhez: **Játszótér** (formátumkon
 
 ---
 
-## 🎮 Modelljátszótér _(v2.0.9+)_
+## 🎮 Model Playground _(v2.0.9 +)_
 
-Teszteljen bármilyen modellt közvetlenül az irányítópultról. Válassza ki a szolgáltatót, a modellt és a végpontot, írja meg a promptokat a Monaco Editor segítségével, kövesse valós időben a válaszfolyamot, szakítsa meg azt menet közben, és tekintse meg az időzítési mérőszámokat.
+Teszteljen bármely modellt közvetlenül a műszerfalról. Válassza ki a szolgáltatót, a modellt és a végpontot, írjon promptokat a Monaco Editor segítségével, streamelje a válaszokat valós időben, szakítsa meg a streamelést, és tekintse meg az időzítési mutatókat.
+
+### Helyi fájl előnézete
+
+Nyitott** Playground → előnézeti fájl** a nézőt tartalmazó műszerfali kiadásban. A böngésző csak a kiválasztott fájlt olvassa be. Megtekintése soha nem küldi el a szolgáltatónak, és nem csatolja egy kéréshez. Nincs szükség extra szolgáltatásra vagy helyi címtár-hozzáférésre.
+
+- Nyisson meg egy ZIP mappát, és válasszon egy tagot az ellenőrzéshez. A megtekintő legfeljebb 8 MiB fogad el archívumként, 256 bejegyzést, 2 MiB tagonként, 16 MiB teljes bejelentett bővítést és legfeljebb 100-szoros tömörítési arányt. Egy beágyazott archívum nyitható meg. A titkosított, felosztott, ZIP64, sérült vagy nem biztonságos archívumok nem támogatottak.
+- Váltás között** Táblázat** és** Forrás** CSV és TSV fájlokhoz. Mindkét nézet csak olvasható. A szöveges fájloknak UTF-8 vagy UTF-16 karaktereket kell használniuk a UTF-16 bájtsorrenddel.
+- Markdown esetén használja** Szerkesztés** , akkor** Mentse el a másolatot** . A másolat megtartja az eredeti kódolást, a bájtsorrend-jelet és a meglévő sorvégződéseket. Az új sorok a fájl első sorát használják. Az előnézet a cél kiválasztása előtt ellenőrzi a másolatot. A határ 262 144 UTF-16 kódegység, CRLF kettőnek számítva. Ha a böngésző elindítja a letöltést, a piszkozat elvetése előtt ellenőrizze a letöltött példányt. A megszakított vagy sikertelen mentés az eredetit és a szerkesztést érintetlenül hagyja. Csak a Markdown megtekintési beállítása marad meg. A beállítás visszaállításához törölje a webhely `omniroute.playground.markdown-view` helyi tárhely kulcsát.
+- PDF és HTML kereshető, kiválasztható szöveget mutat. A néző kihagyja az aktív tartalmat és a beágyazott médiát. PDF előnézetei 80 oldalra és 500 000 karakterre korlátozódnak. A csak képet tartalmazó szkenneléshez külső megjelenítő szükséges. A fájl felszabadításához zárja be az előnézetet.
+
+### Webes képhivatkozások megtekintése
+
+In** Játszótér → API** , válassza ki** Válaszok** , az Ön modellje és az engedélyezett kapcsolat. Csak akkor használja a képkeresést, ha a kiválasztott útvonal támogatja. A szerkesztő nem engedélyezi automatikusan a keresést. A szolgáltató díjat számíthat fel a keresésekért. Támogatott kérés esetén őrizze meg meglévő modelljét és bevitelét, és használja ezeket [a dokumentált mezőket](https://developers.openai.com/api/docs/guides/tools-web-search#image-search-results).
+
+```json
+{
+  "tools": [
+    {
+      "type": "web_search",
+      "search_content_types": ["image", "text"],
+      "image_settings": { "caption": true, "max_results": 3 }
+    }
+  ],
+  "include": ["web_search_call.results"]
+}
+```
+
+A képlinkek, az elérhető feliratok és a forrásoldalak a nyers válasz felett jelennek meg. A hivatkozás megnyitása felveszi a kapcsolatot az adott oldallal. Előfordulhat, hogy a csak szöveget tartalmazó útvonal nem ad vissza képeket. A kérés leállításához távolítsa el a képbeállításokat és az eredményeket. A kifejezetten kért `original` részlettel rendelkező képbemenetek esetén az irányítópult más részletet jelent, amikor a szolgáltató azonosítja ugyanazt a bemenetet, és változást jelent. E bizonyítékok nélkül a tényleges részlet ismeretlen marad. Egyik funkció sem határozza meg, hogy egy adott előfizetés mit támogat.
 
 ---
 

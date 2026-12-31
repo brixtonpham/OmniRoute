@@ -15,33 +15,23 @@ folyamatok indítására vagy promptok beküldésére szolgáló nyilvános API-
 
 ## Regisztrált szerződések
 
-A beépített indítási binárisok, argumentumok és háttérrendszer-módok hiteles forrása a
-`config/cli-tools-manifest.json`. A nyilvántartás ebből a jegyzékből származtatja a
-definícióit. A felderítés eredménye 60 másodpercig gyorsítótárazva marad.
+`config/cli-tools-manifest.json` az igazság forrása a beépített indítási binárisok, argumentumok és háttérmódok esetében. A nyilvántartó a definícióit ebből a jegyzékből származtatja. Az észlelés 60 másodpercig gyorsítótárban van.
 
-- `acp`: a Gemini-szerződés a `gemini --experimental-acp` paranccsal indul, és
-  soronként tagolt ACP JSON-RPC-n keresztül kommunikál a hivatalos TypeScript SDK használatával.
-- `stdio-adapter`: a többi regisztrált szerződés megtartja a régi, soronkénti bemenetet és
-  stdout-kimenetet használó adaptert. A kimenet két másodperces tétlenségi időszaka lezárja
-  a választ. Ez az adapter **nem** tanúsítja, hogy ezek a CLI-k támogatják a natív ACP-t.
+- `acp`: a Gemini szerződés elindítja `gemini --acp`. A különálló Antigravity CLI bejegyzés (`agy`) megvizsgálja `agy --version` és elindítja `agy acp`. Mindkettő újsorokkal tagolt ACP JSON-RPC-t használ a hivatalos TypeScript SDK-n keresztül.
+- `stdio-adapter`: a többi regisztrált szerződés megtartja a régi újsor-bemeneti, stdout-kimeneti adaptert. A két másodperces kimeneti üresjárati periódus befejezi a válaszadást. Ez az adapter megteszi** nem** natív ACP támogatás tanúsítása ezekhez CLIs.
 
-A Gemini [CLI-referenciája](https://geminicli.com/docs/cli/cli-reference/) dokumentálja az indítási kapcsolót.
-A kliens a [hivatalos ACP SDK-t](https://github.com/agentclientprotocol/typescript-sdk)
-használja az inicializáláshoz, a munkamenetek létrehozásához, a promptkérésekhez, az értesítésekhez és a megszakításhoz.
+Tekintse meg a [Gemini CLI](https://geminicli.com/docs/cli/cli-reference/) és [Antigravity CLI](https://antigravity.google/docs/ide/extensions/acp/) hivatalos bevezetési dokumentációját. Az ügyfél a [hivatalos ACP SDK](https://github.com/agentclientprotocol/typescript-sdk) használja az inicializáláshoz, a munkamenet-létrehozáshoz, az azonnali kérésekhez, az értesítésekhez és a törléshez.
 
-Az egyéni ügynökök definíciói továbbra is rendszergazda által felügyelt indítási szerződések.
-Egy bináris és argumentumainak regisztrálása a kiszolgáló felhasználójának helyi
-végrehajtási jogosultságait biztosítja az adott folyamat számára; a regisztráció nem jelent izolált környezetet. A verziólekérdezések
-csak a regisztrált végrehajtható fájlt és egy felismert verziókapcsolót fogadnak el.
+Az egyéni ügynök definíciói továbbra is a rendszergazda által felügyelt indítási szerződések maradnak. Bináris és argumentumok regisztrálása, amelyek feldolgozzák a szerver felhasználó helyi végrehajtási jogosultságait; a regisztráció nem homokozó. A verziópróbák csak a regisztrált végrehajtható fájlt és a felismert verziójelzőt fogadják el.
 
-## Belső indítási API
+## Belső indító API
 
 ```typescript
 import { acpManager } from "@/lib/acp";
 
 const session = acpManager.spawn("gemini", {
   cwd: process.cwd(),
-  // Csak azokat a szolgáltatói változókat adja át, amelyeket szándékosan ehhez az ügynökhöz rendelt.
+  // Pass only the provider variables deliberately assigned to this agent.
   env: {
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
   },
@@ -49,61 +39,40 @@ const session = acpManager.spawn("gemini", {
 
 try {
   const response = await acpManager.sendPrompt(session.id, "Explain this project", 120_000);
-  // A választ a hívó alkalmazásban dolgozza fel.
+  // Consume response in the calling application.
 } finally {
   acpManager.kill(session.id);
 }
 ```
 
-A `spawn(agentId, options)` a regisztrált definícióból oldja fel a végrehajtható fájlt és az argumentumokat.
-A hívó számára kizárólag a `cwd` és az `env` beállítások érhetők el; a régi
-`spawn(agentId, binary, args, env)` szignatúra és a végrehajtható fájl felülbírálása
-elutasításra kerül. Ez a kezelő nem támogat HTTP-s indítási szerződéseket.
+`spawn(agentId, options)` feloldja a végrehajtható fájlt és az argumentumokat a regisztrált definícióból, és elfogadja `cwd` és `env` indítási opcióit. A megbízható alkalmazáskód átadhat egy külön harmadik argumentumot `httpMcpServers` vel és egy eszközfrissítési visszahívást a natív munkamenethez. Az alapértelmezett támogatás üres. Az ügynöknek hirdetnie kell HTTP MCP támogatást, mielőtt bármilyen szerverleírót kapna `session/new` ben. A menedzser rögzíti a támogatást indításkor, és ugyanazokat az értékeket használja a munkamenet létrehozásához. Antigravity elindítása `--process-per-session` használja egy ilyen támogatáshoz.
 
-A gyermekfolyamat ugyanazt az operációsrendszer-, terminál-, területi beállítás- és tanúsítvány-
-engedélyezési listát örökli, mint a CLI-indítók. A kiszolgáló vagy a szolgáltató titkos adatai nem másolódnak át a
-szülő környezetéből. A kiválasztott CLI számára szükséges hitelesítő adatokat
-kifejezetten át kell adni, vagy az adott CLI saját helyi hitelesítési mechanizmusával kell biztosítani. A gyermekfolyamat
-továbbra is rendelkezik a helyi felhasználó fájlrendszer-jogosultságaival, és beolvashatja a saját konfigurációját.
+A gyermek ugyanazt az operációs rendszert, terminált, területi beállítást és tanúsítványlistát örökli, mint a CLI indítók. Server/provider titkait a rendszer nem másolja a szülő környezetből. A kiválasztott CLI hez szükséges hitelesítő adatokat kifejezetten át kell adni, vagy a CLI saját helyi hitelesítésén keresztül kell megadni. A gyermek továbbra is rendelkezik a helyi felhasználó fájlrendszer-engedélyeivel, és beolvashatja a saját konfigurációját.
 
 ## Natív életciklus és korlátok
 
-1. Indítsa el a regisztrált binárist, inicializálja az ACP-t, és hozzon létre egy munkamenetet,
-   amelynek gyökere a kiválasztott munkakönyvtár. Az inicializálás időkorlátja tíz másodperc.
-2. Küldjön be egy promptot, és csak az adott munkamenet szöveges értesítéseit gyűjtse össze.
-   A befejezést a prompt RPC-válasza jelenti, nem pedig a stdout tétlenségi időszaka.
-3. Egyetlen prompt-határidőt használjon, amely magában foglalja az esetleg befejezetlen inicializálást is; az alapértelmezett
-   érték 120 másodperc. Az ugyanabban a folyamatban futó párhuzamos promptok elutasításra kerülnek.
-4. Natív időtúllépés esetén kísérelje meg a `session/cancel` műveletet, majd állítsa le a folyamatot. Egy
-   korlátozott, 100 ms-os időablak lehetővé teszi az értesítés kiürítését a leállítás előtt.
-5. Zárja be az átviteli állapotot, és távolítsa el a munkamenetet, ha az inicializálás sikertelen, a
-   kapcsolat bezárul, a folyamat kilép, vagy a hívó leállítja azt.
+1. Hozza létre a regisztrált bináris fájlt, inicializálja ACP, és hozzon létre egy szekciót, amely a kiválasztott munkakönyvtárban gyökerezik. Az inicializálásnak tíz másodperces korlátja van.
+2. Küldjön be felszólítást, és csak az adott munkamenethez gyűjtsön szöveges értesítéseket. `sendPromptResult` a rögzített szöveget és a natív prompt RPC válaszban közölt okot adja vissza. `sendPrompt` szöveget ad vissza bármelyik háttérprogramhoz.
+3. Használjon egy azonnali határidőt, beleértve a befejezetlen inicializálást is; az alapértelmezett 120 másodperc. Ugyanabban a folyamatban az egyidejű promptokat a rendszer elutasítja.
+4. A natív időtúllépéskor próbálkozzon `session/cancel`, és fejezze be a folyamatot. A korlátos 100 ms-os ablak lehetővé teszi az értesítés kiürítését a befejezés előtt.
+5. Zárja be a szállítási állapotot, és távolítsa el a munkamenetet, ha az inicializálás sikertelen, a kapcsolat bezárul, a folyamat kilép, vagy a hívó fél megszakítja azt.
 
-Az eszközengedély-kérések elutasításra kerülnek. A rendszer nem hirdet fájlrendszer- vagy terminálkliens-
-képességeket. Ezek a korlátozások nem izolálják magát a gyermekfolyamat binárisát,
-és nem helyettesítik a CLI saját engedélyezési beállításait.
+Az eszközengedély-kérelmek elutasítva. Nem hirdetnek fájlrendszer- vagy terminálkliens-képességeket. Ezek a korlátozások nem helyezik homokozóba magát a gyermek bináris fájlt, és nem helyettesítik a CLI saját engedélyezési beállításait.
 
-A natív szöveg, valamint a régi stdout/stderr legfeljebb 1 MiB-nyi karaktert tart meg,
-a legújabb kimenetet megőrizve és csonkolási értesítéssel ellátva. Egyetlen natív vezetékes
-keret mérete az SDK általi feldolgozás előtt legfeljebb 2 MiB bájt lehet. A pufferek promptonként alaphelyzetbe állnak.
+Mind a natív szöveg, mind a régi stdout/stderr legfeljebb 1 MiB karaktert tart meg, a legújabb kimenetet pedig csonkítási megjegyzéssel. Egy egyedi natív vezetékkeret 2 MiB bájtra korlátozódik SDK elemzés előtt. A pufferek visszaállítása promptonként.
 
-A `kill(sessionId)` SIGTERM jelet küld, majd öt másodperc elteltével SIGKILL jelet, ha a folyamat
-még nem lépett ki. A régi promptok időtúllépése felszabadítja a figyelőket és az időzítőket, de a
-munkamenetet elérhetően hagyja egy újabb prompt számára; a hívók továbbra is felelősek azért, hogy
-a munka végeztével meghívják a `kill()` vagy a `killAll()` függvényt.
+`kill(sessionId)` elküldi SIGTERM, majd öt másodperc múlva SIGKILL ha a folyamat nem fejeződött be. A korábbi prompt időtúllépések felszabadítják a figyelőket és az időzítőket, de a munkamenetet elérhetővé teszik egy másik prompt számára; A hívók továbbra is felelősek `kill()` ért vagy `killAll()`, ha befejezték.
 
-## Események és vizsgálat
+## Események és ellenőrzés
 
-A kezelő `stdout`, `stderr` és `exit` eseményeket bocsát ki, mindegyiket `sessionId` értékkel.
-A `sessionError` egy megtisztított átviteli hibát jelent. A kompatibilitási `error`
-esemény csak akkor kerül kibocsátásra, ha van rá feliratkozó, így egy hiányzó bináris nem
-okozhat kezeletlen EventEmitter-hibát.
+A menedzser `stdout`, `stderr` és `exit` bocsát ki , mindegyik `sessionId` vel . A `sessionError` fertőtlenített szállítási hibát jelez. A kompatibilitási `error` esemény csak akkor kerül kiadásra, ha van előfizetője, így a hiányzó bináris nem okozhat kezeletlen EventEmitter hibát.
 
-- A `getSession(sessionId)` egy kezelt munkamenetet vagy `undefined` értéket ad vissza.
-- A `getActiveSessions()` kihagyja a leállított vagy leállítás alatt álló munkameneteket.
-- A `sendInput(sessionId, input)` csak élő régi adapter esetén érhető el;
-  a natív ACP elutasítja a nyers bemenetet a JSON-RPC-adatfolyam védelme érdekében.
-- A `killAll()` leállítja az adott példány által kezelt összes munkamenetet.
+Az opcionális eszközfrissítési visszahívás figyeli `tool_call` és `tool_call_update` értesítéseket a kiinduló munkamenet aktuális fordulójára vonatkozóan. Minden frissítés tartalmazza a ID eszközhívást, és tartalmazhat eredmény- vagy hibaadatokat. A dolgozó végrehajtja a szerszámhívást, és közvetlenül megkapja annak eredményét. Az összes megfigyelt hasznos terhet nem megbízható adatként kezelje.
+
+- `getSession(sessionId)` felügyelt munkamenetet vagy `undefined` ad vissza.
+- `getActiveSessions()` nem tartalmazza a leállított vagy leállított munkameneteket.
+- `sendInput(sessionId, input)` csak élő örökölt adapterhez érhető el; A natív ACP elutasítja a nyers bevitelt a JSON-RPC adatfolyam védelme érdekében.
+- `killAll()` leállít minden, az adott példány által kezelt munkamenetet.
 
 ## Ellenőrzési határok
 

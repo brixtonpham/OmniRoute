@@ -51,7 +51,9 @@ Eslatma: kabi umumiy o'tkinchi iboralar**`rate limit`** / `429` tezligi chegaras
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -62,8 +64,9 @@ upstream error response
 ```
 
 - Uchrashuv a** katta-kichik harflarni sezmaydigan pastki qator** javobni qidiring** tanasi** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** o'rnatilgan** kalit so'z faqat provayderning o'z so'zlari bilan hisoblanadi. HTML sahifasi provayder oldida proksi yoki CDN dan keladi, shuning uchun bu hukm emas. Xato faqat tirnoq orasida takrorlanadigan kalit so'z (`Unknown value: '...'`) ham bitta emas.** Maxsus** kalit so'zlar hech qanday istisnoga ega emas.
 - Doimiy `banned` terminalizatsiyasi har qanday HTTP holatida taqiqlangan signal tanasida yonadi** 408, 429 va 5xxdan tashqari** (faqat taqiqlovchi iborani keltiradigan vaqtinchalik holat taqiq emas), `markAccountUnavailable` → `checkFallbackError` orqali. Eng torroq**`deactivated`** label (ulanishda zaxira API tugmalari bo'lmaganda `isActive=false` ) inline `chatCore.ts` yo'li bilan yoziladi.**HTTP 401 / 403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` orqali tasniflangan). E'tibor bering, `markAccountUnavailable()` yo'li _different_ terminal holatini — yozadi**`expired`** — bir xil `ACCOUNT_DEACTIVATED` signali uchun ( `resolveTerminalConnectionStatus` orqali), shuning uchun javobni qaysi yo'l bilan bajarganiga qarab bir xil taqiq `deactivated` yoki `expired` sifatida paydo bo'lishi mumkin. (Eski kod izohida "401 tanada ushbu satrlar mavjud bo'lganda" — aytiladi, bu joriy xatti-harakatni kamaytiradi.)
-- Terminal holatlari filtrlangan hamma joyda `banned` ulanishi tanlovdan chiqarib tashlanadi (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
+- Terminal holati filtrlangan hamma joyda `banned` ulanishi tanlovdan chiqarib tashlanadi (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Qamrov — qaysi provayderlar skanerlanadi
 

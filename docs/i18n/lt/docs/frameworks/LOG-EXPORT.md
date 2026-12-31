@@ -50,7 +50,7 @@ Vaikas paveldi tik išspręstą `DATA_DIR`, `NODE_ENV`, aiškią `TZ` (senas fai
 
 Paskirties moduliai turi būti importuojami be Next.js/server-only priklausomybių. Esamas BigQuery diegimas jau atitinka tą sutartį. Prieigos prieigos raktų talpyklos galioja tik antriniam bėgimui, o ne skersai. Mazgas yra palaikomas vykdymo laikas (`package.json` varikliai). Egzistuoja geriausias nepalaikomas Bun suderinamumo kelias (`bun:sqlite` `src/lib/db/core.ts` / adapteriuose ir `Dockerfile.bun`), todėl eksportavimas neturi nutrūkti. Pagal Bun eksportuojant išlaikomas ankstesnis proceso kelias ir pateikiamas vienkartinis įspėjimas: vaiko heap/timeout izoliacija nepasiekiama. Naudokite mazgą įvykių ciklo ir OOM izoliacijai.
 
-Kai `includeBodies` įjungtas, pirmenybę teikite minutės ritmui, pvz., `OMNIROUTE_LOG_EXPORT_CRON="*/5 * * * *"` o ne valandinio naudingojo krovinio atsilikimo kaupimui. Paketų ir eilučių ribos vis dar riboja kiekvieną paleidimą. Proceso paleidimas apmokamas pagal paskirties vietą už paleidimą; Tai sumažina serverio įvykių ciklo izoliavimo paleidimo išlaidas, o ne sumažina bendrą CPU naudojimą.
+Kai `includeBodies` įjungtas, pirmenybę teikite minutės ritmui, pvz., `OMNIROUTE_LOG_EXPORT_CRON="*/5 * * * *"` o ne valandinio naudingojo krovinio kaupimui. Paketų ir eilučių ribos vis dar riboja kiekvieną paleidimą. Proceso paleidimas apmokamas pagal paskirties vietą už paleidimą; Tai sumažina serverio įvykių ciklo izoliaciją, o ne sumažintą bendrą CPU naudojimą.
 
 ### Naudingi kroviniai (raginimai ir užbaigimai)
 
@@ -68,9 +68,13 @@ Pagal numatytuosius nustatymus eksportuojant yra tik suvestinės laukai žurnala
 | `pipeline_error`                 | Dujotiekio lygio klaidos informacija dėl nepavykusio skambučio                     |
 | `bodies_truncated`               | Tiesa, kai bet kuris aukščiau esantis laukas pasiekia `maxBodyBytes`               |
 
-Tai greitas turinys, taip ir yra** išjungtas pagal numatytuosius nustatymus** ir sąmoningai pasirinkta pagal paskirties vietą. Tai, ką rodo prietaisų skydelis, nes eksportas ir `getCallLogById` dalijasi detalių raiška: naudingi kroviniai jau yra išvalyti iš PII ir slaptai redaguoti juos parašius, o skambinant naudojant `noLog` API raktą naudingos apkrovos nėra išsaugomos, todėl nėra ką eksportuoti.
+Tai greitas turinys, taip ir yra** išjungtas pagal numatytuosius nustatymus** ir sąmoningai pasirinkta pagal paskirties vietą. Prietaisų skydelyje rodoma, kas pristatoma, nes eksportas ir `getCallLogById` dalijasi detalių skyra. Redagavimas įvyksta, kai skambutis registruojamas, o ne tada, kai jis eksportuojamas:
 
-Naudingi kroviniai nuskaitomi kiekvienoje eilutėje iš failų sistemos artefakto, todėl hidratacija vykdoma tik tose paskirties vietose, kurios to paprašė. Trūkstamas arba sugadintas objektas eksportuoja savo suvestinę su nulinėmis naudingosiomis apkrovomis, o ne sugenda paketą ir perkelia žymeklį.
+- **Kredencialai:** laukai, tokie kaip `api_key`, `authorization` ir `password` saugomi kaip `[REDACTED]`. Raktas, įklijuotas į raginimą, yra tekstas, o ne laukas, todėl jis išsaugomas įvestas.
+- **Asmens duomenys:** saugomi kaip gauti pagal numatytuosius nustatymus. Kai `PII_RESPONSE_SANITIZATION` įjungtas, `redact` (numatytasis režimas) arba `block` režimas, pasirinktos rūšys** Prietaisų skydelio → nustatymai → sauga → PII maskavimas** yra užmaskuoti prašymuose ir atsakymuose. Vien `PII_REDACTION_ENABLED` neužtenka: jis užmaskuoja tiekėjui išsiųstą užklausą, o užklausa, kurią išsiuntė klientas, ir atsakymai išsaugomi kaip gauti. Vėliavos įjungimas nepakeičia jau užregistruotų skambučių.
+- **Neprisijungti raktai:** skambinant su `noLog` API raktu iš viso nelaikomas krovinys, todėl nėra ką eksportuoti.
+
+Naudingi kroviniai skaitomi kiekvienoje eilutėje iš failų sistemos artefakto, todėl hidratacija vykdoma tik tose paskirties vietose, kurios to paprašė. Trūkstamas arba sugadintas objektas eksportuoja savo suvestinę su nulinėmis naudingosiomis apkrovomis, o ne sugenda paketą ir perkelia žymeklį.
 
 `maxBodyBytes` (numatytasis 262144) kiekviename lauke yra didžiosios raidės. Ilgesnės naudingosios apkrovos yra** sutrumpintas, o ne numestas** — nukirptas raginimas vis tiek atsako "ko buvo paklausta" — ir eilutė pažymėta `bodies_truncated`. Srautinio perdavimo gabalas po gabalo deltos neeksportuojamos; surinktas atsakymas jau yra `pipeline_provider_response` ir `pipeline_client_response`.
 

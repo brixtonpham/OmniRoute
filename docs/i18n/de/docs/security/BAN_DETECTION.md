@@ -52,7 +52,9 @@ Hinweis: gängige vorübergehende Ausdrücke wie**`rate limit`** / `429` werden 
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -63,6 +65,7 @@ upstream error response
 ```
 
 - Das Spiel ist ein** Teilzeichenfolge ohne Berücksichtigung der Groß- und Kleinschreibung** Suchen Sie nach der Antwort** Körper** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** eingebaut** Stichwort zählt nur in den eigenen Worten des Anbieters. Eine HTML -Seite stammt von einem Proxy oder einem CDN vor dem Anbieter, es handelt sich also nicht um ein Urteil. Ein Schlüsselwort, bei dem der Fehler nur zwischen Anführungszeichen wiederholt wird (`Unknown value: '...'`), ist ebenfalls keins.** Brauch** Schlüsselwörter haben keine Ausnahme.
 - Die permanente `banned` -Terminalisierung feuert bei jedem HTTP -Status auf einen verbotenen Signalkörper** außer 408, 429 und 5xx** (Ein vorübergehender Status, der nur eine Verbotsphrase zitiert, ist kein Verbot), über `markAccountUnavailable` → `checkFallbackError`. Je schmaler**`deactivated`** Die Bezeichnung (`isActive=false` wenn die Verbindung keine freien API -Schlüssel hat) wird vom Inline- `chatCore.ts` Pfad geschrieben**HTTP 401 / 403** (klassifiziert über `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Beachten Sie, dass der `markAccountUnavailable()` Pfad einen _anderen_ Terminalstatus — schreibt**`expired`** — für dasselbe `ACCOUNT_DEACTIVATED` Signal (über `resolveTerminalConnectionStatus`), sodass derselbe Ban entweder als `deactivated` oder `expired` angezeigt werden kann, je nachdem, welcher Pfad die Antwort verarbeitet hat. (Der ältere Codekommentar lautet „Wenn ein 401-Körper diese Zeichenfolgen enthält“, — was das aktuelle Verhalten unterschätzt.)
 - Eine `banned` -Verbindung wird überall dort von der Auswahl ausgeschlossen, wo Terminalstatus gefiltert werden (`isTerminalConnectionStatus`, Combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

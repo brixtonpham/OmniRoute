@@ -35,7 +35,7 @@ server (decrypt + validate config, reconcile cursor)
 
 Minden Node-on futtatott cél egy különálló, rövid élettartamú OS gyermekfolyamatot indít el (`child_process` IPC-vel, nem `worker_threads`). A törzsolvasás, a hasznos teher JSON parsing/serialization, a cél `prepare()` és a célhálózat I/O mind ott futnak, nem a szerver eseményhurkán. Csak a konfigurációs és kis előrehaladási üzenetek keresztezik IPC; az exportált rekordok soha nem térnek vissza a szerverre. A cron feladat és a Futtatás most útvonal ugyanazt a nyilvános eredményt és átfedésvédelmet tartja meg.
 
-A gyermek megnyitja a szerver feloldott `DATA_DIR/storage.sqlite` csak olvasható `node:sqlite`-t `busy_timeout=5000` és `query_only=ON` használatával. Nem importál DB singletont, és nem végez migrációt, biztonsági mentést vagy SQLite frissítést. Missing/corrupt műtermékek könyvelése (beleértve a UPDATE sérült műterméket is) csak az irányítópult részleteinek elérési útjában marad. Mindkét útvonal tisztán részletfeloldóval rendelkezik; az exportálás aszinkron fájlrendszer olvasását és ugyanazt a műterméket használja → legacy inline → legacy lemez → nincs felbontási sorrend. A futás pillanatképeket készít a maximális beszúrási sorból, amikor a gyermek megnyitja az olvasóját; a későbbi betétek megvárják a következő futtatást. Ez egy beillesztési határ, nem egy hosszú életű SQLite tranzakció: WAL írók és az ellenőrzőpontok szabadok maradnak a hálózati várakozás alatt. Updates/deletions létező sor nincs rögzítve ezen a határon.
+A gyermek megnyitja a szerver feloldott `DATA_DIR/storage.sqlite` csak olvasható `node:sqlite`-t `busy_timeout=5000` és `query_only=ON` használatával. Nem importál DB singletont, és nem végez migrációt, biztonsági mentést vagy SQLite frissítést. Missing/corrupt műtermék könyvelése (beleértve a UPDATE sérült műterméket is) csak az irányítópult részleteinek elérési útjában marad. Mindkét útvonal tisztán részletfeloldóval rendelkezik; az exportálás aszinkron fájlrendszer olvasását és ugyanazt a műterméket használja → legacy inline → legacy lemez → nincs felbontási sorrend. A futás pillanatképeket készít a maximális beszúrási sorból, amikor a gyermek megnyitja az olvasóját; a későbbi betétek megvárják a következő futtatást. Ez egy beillesztési határ, nem egy hosszú életű SQLite tranzakció: WAL írók és az ellenőrzőpontok szabadok maradnak a hálózati várakozás alatt. Updates/deletions létező sor nincs rögzítve ezen a határon.
 
 Minden egyes elfogadott tétel után a gyermek nyugtázásra vár. A szerver először a kurzort `advanceLogExportCursor` tartja, majd elküldi `ack`; előtte nem indul el a következő adag. A küldési hiba, összeomlás vagy időtúllépés a köteg továbblépése nélkül rögzíti a hibát. A korábban elismert tételek lekötöttek maradnak; legfeljebb az egy nyugtázatlan köteget lehet újra elküldeni. A sikert csak `done` és a tiszta gyermek kilépése után rögzítik. A hibák leállítják a gyermeket SIGTERM-vel, amely 500 ms után SIGKILL re emelkedik, és a futó a folyamat lezárására vár.
 
@@ -54,7 +54,7 @@ Ha `includeBodies` engedélyezve van, előnyben részesítse a perc szintű üte
 
 ### Hasznos terhek (kérések és kiegészítések)
 
-Alapértelmezés szerint az exportálás csak a naplók összesítő mezőit tartalmazza** lista** mutatja. Bekapcsolás** Kérések és válaszok exportálása** (`includeBodies`) ezen felül szállítja a naplókat** részlet** ablakban minden hívásnál megjelenik:
+Alapértelmezés szerint az exportálás csak a naplók összesítő mezőit tartalmazza** lista** mutatja. Bekapcsolás** Kérések és válaszok exportálása** (`includeBodies`) emellett szállítja, amit a naplók** részlet** ablakban minden hívásnál megjelenik:
 
 | Mező                             | Mit tartogat                                                       |
 | -------------------------------- | ------------------------------------------------------------------ |
@@ -68,11 +68,15 @@ Alapértelmezés szerint az exportálás csak a naplók összesítő mezőit tar
 | `pipeline_error`                 | Csővezeték-szintű hibarészlet egy sikertelen híváshoz              |
 | `bodies_truncated`               | Igaz, ha bármelyik fenti mező eléri `maxBodyBytes` értéket         |
 
-Ez gyors tartalom, így van** alapértelmezés szerint kikapcsolva** és szándékosan egy úti cél szerinti választás. A dashboard azt mutatja, hogy mit szállít, mert az export és `getCallLogById` megosztja a részletfelbontást: a rakományokat már íráskor személyazonosításra alkalmas adatok fertőtlenítik és titkosan szerkesztik, a `noLog` API kulccsal indított hívás pedig egyáltalán nem tárol hasznos terhet, így nincs mit exportálni.
+Ez gyors tartalom, így van** alapértelmezés szerint kikapcsolva** és szándékosan egy úti cél szerinti választás. A műszerfal azt mutatja, amit szállít, mert az export és `getCallLogById` megosztja a részleteket. A szerkesztés a hívás naplózásakor történik, nem az exportáláskor:
 
-A hasznos terhelések soronként kerülnek beolvasásra a fájlrendszer melléktermékéből, így a hidratálás csak azon célhelyeken fut, amelyek kérték. A hiányzó vagy sérült műtermék az összesítését nulla hasznos adatokkal exportálja, ahelyett, hogy a köteg meghiúsítaná és a kurzort sodorná.
+- **Hitelesítési adatok:** az olyan mezők, mint `api_key`, `authorization` és `password` `[REDACTED]` néven tárolódnak. A promptba beillesztett kulcs szöveg, nem mező, ezért a gép beírt módon tárolódik.
+- **Személyes adatok:** alapértelmezés szerint fogadott állapotban tárolva. Ha `PII_RESPONSE_SANITIZATION` be van kapcsolva, `redact` (az alapértelmezett mód) vagy `block` módban, a kiválasztott típusok** Irányítópult → beállítások → Biztonság → PII maszkolás** kérésekben és válaszokban rejtve vannak. `PII_REDACTION_ENABLED` önmagában nem elég: elfedi a szolgáltatónak küldött kérést, míg a kérést úgy, ahogyan a kliens elküldte, és a válaszokat beérkezettként tárolja. A zászló bekapcsolása nem változtatja meg a már naplózott hívásokat.
+- **Naplózás nélküli kulcsok:** a `noLog` API kulccsal indított hívás egyáltalán nem tárol hasznos terhet, így nincs mit exportálni.
 
-`maxBodyBytes` (alapértelmezett 262144) minden mezőt nagybetűvel lát el. Hosszabb rakomány van** inkább csonka, mint leejtett** — a kivágott prompt továbbra is azt válaszolja, hogy "mit kérdeztek" —, és a sor meg van jelölve `bodies_truncated`-vel. A streamelt, darabonkénti deltákat a rendszer nem exportálja; az összeállított válasz már `pipeline_provider_response` ben és `pipeline_client_response` ben van.
+A hasznos terhelések soronként kerülnek beolvasásra a fájlrendszer melléktermékéből, így a hidratálás csak azon célhelyeken fut, amelyek kérték. A hiányzó vagy sérült műtermék az összefoglalóját null rakományokkal exportálja, ahelyett, hogy meghiúsítaná a köteget és a kurzort sodorná.
+
+`maxBodyBytes` (alapértelmezett 262144) minden mezőt nagybetűvel lát el. Hosszabb rakomány van** inkább csonka, mint leejtett** — a kivágott prompt továbbra is azt válaszolja, hogy "mit kérdeztek" —, és a sor meg van jelölve `bodies_truncated`-vel. Az adatfolyamonkénti deltákat a rendszer nem exportálja; az összeállított válasz már `pipeline_provider_response` ben és `pipeline_client_response` ben van.
 
 ---
 

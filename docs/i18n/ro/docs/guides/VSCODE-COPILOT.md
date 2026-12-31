@@ -12,7 +12,7 @@
 | **Instalați (Deschideți VSX)** | [Open VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — necesită un furnizor de model de limbă compatibil și chat APIs |
 | **Sursa/probleme**             | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                                   |
 | **Necesită**                   | Cod VS 1.104 + (1.122 + pentru a-l folosi fără o conectare GitHub sau un plan Copilot )                                              |
-| **Lansarea curentă**           | OmniCopilot v1.5.5 pe ambele magazine (lansat 2026-12-13)                                                                            |
+| **Lansarea curentă**           | OmniCopilot v1.5.6 pe ambele magazine (lansat 2026-12-29)                                                                            |
 
 Stocați instantaneul activat** 2026-12-02 (13:25 UTC)** , versiunea curentă:** 54.469 instalări pe piață** şi** 23.856 descărcări Open VSX** . Acestea sunt valori diferite pentru magazin, nu un număr combinat de utilizatori. Surse: [Marketplace](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) și [Open VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
@@ -24,7 +24,7 @@ Disponibilitatea Open VSX nu stabilește în sine compatibilitatea cu fiecare ed
 
 ## Înființat
 
-1. **Rulați OmniRoute** — `npm install -g omniroute && omniroute` (tabloul de bord pe `http://localhost:20128`).
+1. **Rulați OmniRoute** : instalați-l cu `npm install -g --ignore-scripts --include=optional omniroute`, apoi rulați `omniroute` (tabloul de bord pe `http://localhost:20128`).
 2. **Instalați extensia** — caută „OmniRoute” în vizualizarea Extensii.
 3. **Conectați-vă** — păstrează `http://localhost:20128` implicit sau setează serverul URL și cheia API**OmniRoute: Gestionați conexiunea** .
 4. **Alege un model** — Copilot Chat → model selector →** Gestionați modelele...** →**OmniRoute** , apoi bifați ce doriți.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Cum ai instalat            | Puteți activa încorporarea?                                                                                                             |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| De la sursa                | Setați variabila pe comanda build, ca mai sus                                                                                           |
-| `npm install -g omniroute` | Pachetul publicat include un pachet preconstruit — build de la sursă                                                                    |
-| Docker                     | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — imaginea preconstruită pe Docker Hub nu este încorporată |
+| Cum ai instalat       | Puteți activa încorporarea?                                                                                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| De la sursa           | Setați variabila pe comanda build, ca mai sus                                                                                           |
+| instalare globală npm | Pachetul publicat include un pachet preconstruit — build de la sursă                                                                    |
+| Docker                | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — imaginea preconstruită pe Docker Hub nu este încorporată |
 
 Fără o construcție activată pentru încorporare, pagina refuză să încadreze, extensia detectează că din anteturile de răspuns și revine la browserul extern — nu se întrerupe nimic și spune asta o dată. Vezi [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) și emite [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

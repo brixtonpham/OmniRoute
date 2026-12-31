@@ -52,7 +52,9 @@ Lura: jimlar jimloli na yau da kullun kamar**`rate limit`** / `429` ana sarrafa 
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -62,8 +64,9 @@ upstream error response
       → connection is skipped during account selection (combo QUOTA_BLOCKING statuses)
 ```
 
-- Wasan shine a** ƙananan igiyoyi marasa hankali** bincika a kan amsa** jiki** (`isAccountDeactivated`, `accountFallback.ts`).
-- Ƙarshen `banned` na dindindin yana ƙone a kan haramtacciyar sigina a kowane matsayi HTTP** sai 408, 429 da 5xx** (Mataki na wucin gadi wanda kawai ke faɗin jumlar haram ba haram ba), ta hanyar `markAccountUnavailable` → `checkFallbackError`. Mafi kunkuntar**`deactivated`** alamar (`isActive=false` lokacin da haɗin ba shi da maɓallan API ) ta hanyar layin `chatCore.ts` a kan**HTTP 401/403** (an rarraba ta hanyar `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Lura hanyar `markAccountUnavailable()` tana rubuta matsayi na _different_ —**`expired`** — don siginar `ACCOUNT_DEACTIVATED` iri ɗaya (ta hanyar `resolveTerminalConnectionStatus`), don haka haramcin ɗaya zai iya fitowa kamar ko dai `deactivated` ko `expired` ya danganta da wace hanya ta karɓi amsa. (Sharhin lambar da ta gabata ta ce "lokacin da jiki na 401 ya ƙunshi waɗannan kirtani" — wanda ya rage halin yanzu.)
+- Wasan shine a** ƙananan igiyoyin da ba su da hankali** bincika a kan amsa** jiki** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** ginannen ciki** keyword yana ƙidaya kawai a cikin kalmomin mai bayarwa. Shafin HTML yana fitowa daga wakili ko CDN a gaban mai bayarwa, don haka ba hukunci ba ne. Kalma mai mahimmanci wanda kuskuren kawai ke maimaitawa tsakanin ƙididdiga (`Unknown value: '...'`) ba ɗaya ba ne.** Custom** keywords ba su da wani togiya.
+- Ƙarshen `banned` na dindindin yana ƙone a kan haramtacciyar sigina a kowane matsayi HTTP** sai 408, 429 da 5xx** (matsayin wucin gadi wanda kawai ke faɗin jumlar haram ba haramun bane), ta hanyar `markAccountUnavailable` → `checkFallbackError`. Mafi kunkuntar**`deactivated`** alamar (`isActive=false` lokacin da haɗin ba shi da maɓallan API ) ta hanyar layin `chatCore.ts` a kan**HTTP 401/403** (an rarraba ta hanyar `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Lura hanyar `markAccountUnavailable()` tana rubuta matsayi na _different_ —**`expired`** — don siginar `ACCOUNT_DEACTIVATED` iri ɗaya (ta hanyar `resolveTerminalConnectionStatus`), don haka haramcin ɗaya zai iya fitowa kamar ko dai `deactivated` ko `expired` ya danganta da wace hanya ta karɓi amsa. (Sharhin lambar da ta gabata ta ce "lokacin da jikin 401 ya ƙunshi waɗannan kirtani" — wanda ya ƙasƙantar da halin yanzu.)
 - An cire haɗin `banned` daga zaɓin duk inda aka tace tasha (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Iyaka — waɗanne providers ake bincikawa

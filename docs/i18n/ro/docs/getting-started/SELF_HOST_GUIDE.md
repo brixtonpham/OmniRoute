@@ -6,11 +6,13 @@
 
 > **TL;DR** — trei comenzi, un punct final local, zero taxe lunare. Fără facturare SaaS, fără izolare multi-locatari, fără hop de procesare promptă găzduită. Solicitările tale ajung direct la furnizorul ales.
 
+<!-- -->
+
 > **Notă de versiune:** acest flux se aplica de la** v3.8.51** pe. Cele două fișiere pe care le folosește (`docker-compose.selfhost.yml` și `.env.selfhost.example`) nu sunt în v3.8.50 sau în orice etichetă anterioară. Pe v3.8.50, utilizați în schimb [fluxul `docker run` cu un singur container din Ghidul Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Niciun lanț de instrumente de construcție, nici un nod, nici o clonă git nece
 
 ## Pasul 1 — Configurare (1 min.)
 
-Descărcați cele două fișiere auto-gazdă într-un director gol, fixat pe eticheta de lansare și creați-vă `.env` din șablon:
+Descărcați cele două fișiere de auto-gazdă într-un director gol și creați-vă `.env` din șablon. Ramura `main` deține cea mai recentă versiune:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ Celelalte variabile (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_ME
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Trage `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB comprimat) și `redis:8.8.5-alpine`, pornește ambele și așteaptă ca Redis să fie sănătos înainte de pornirea aplicației.
+Trage `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB comprimat) și `redis:8.8.6-alpine`, pornește ambele și așteaptă ca Redis să fie sănătos înainte de pornirea aplicației.
 
 ### Pasul 3 — Verificare (30 s)
 
@@ -151,11 +153,11 @@ Memoria este un plafon V8 heap; Bufferele native (SQLite, ONNX, better-sqlite3) 
 Preferi un binar în detrimentul Docker? Pachetul npm este același cod:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
-Aceasta rulează serverul Next.js autonom direct pe gazda dvs., pe aceleași porturi. Își păstrează datele și `.env` în `~/.omniroute` în mod implicit (când `~/.omniroute` nu există: `%APPDATA%\omniroute` pe Windows sau `$XDG_CONFIG_HOME/omniroute` când acea variabilă este setată; `$DATA_DIR` le suprascrie pe toate), nu în directorul `./data` fluxul Docker se montează. Folosiți-l când nu puteți rula Docker (de exemplu, un VM blocat). Calea containerului de mai sus este implicit recomandată, deoarece include timpul de rulare exact cu care a fost testată imaginea.
+Aceasta rulează serverul Next.js autonom direct pe gazda dvs., pe aceleași porturi. Își păstrează datele și `.env` în `~/.omniroute` în mod implicit (când `~/.omniroute` nu există: `%APPDATA%\omniroute` pe Windows, sau `$XDG_CONFIG_HOME/omniroute` când acea variabilă este setată; `$DATA_DIR` le suprascrie pe toate acestea), nu în directorul `./data` fluxul Docker se montează. Folosiți-l când nu puteți rula Docker (de exemplu, un VM blocat). Calea containerului de mai sus este implicit recomandată, deoarece include timpul de rulare exact cu care a fost testată imaginea.
 
 De la sursă (doar dezvoltare — nu o cale de implementare):
 
@@ -172,11 +174,11 @@ npm run build && npm start
 
 **Nu** flip `APP_BIND_HOST=0.0.0.0` în timp ce `REQUIRE_API_KEY=false`. Aceasta publică un proxy `/v1` deschis pe fiecare interfață LAN/WAN — oricine din rețea poate arde cotele furnizorului dvs. Ordinea este fixa:
 
-1. Setați `REQUIRE_API_KEY=true` în `.env`.
+1. Setați `REQUIRE_API_KEY=true` în `.env`, apoi reporniți OmniRoute: citește acel fișier numai când pornește. Cu Docker Compose, rulați din nou `docker compose -f docker-compose.selfhost.yml up -d`, deoarece `docker restart` păstrează vechea valoare.
 2. Creați parola de conectare în expertul de onboarding (vezi mai sus) și conectați-vă.
-3. _Numai atunci_ setați `APP_BIND_HOST=0.0.0.0` (sau puneți în față un proxy invers care impune autentificarea și păstrați loopback).
+3. _Numai atunci_ setați `APP_BIND_HOST=0.0.0.0` (sau puneți un proxy invers care impune autentificarea și păstrați loopback).
 
-Pentru TLS / un domeniu, rulați Caddy sau Traefik în față și lăsați `APP_BIND_HOST` la `127.0.0.1`. Consultați secțiunile [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) și [Cloudflare Quick Tunnel](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel) pentru configurațiile de tip copy-paste reverse-proxy.
+Pentru TLS / un domeniu, rulați Caddy sau Traefik în față și lăsați `APP_BIND_HOST` la `127.0.0.1`. Consultați secțiunile [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) și [Cloudflare Quick Tunnel](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel) pentru configurațiile de tip copiere-lipire reverse-proxy.
 
 ---
 
@@ -184,15 +186,23 @@ Pentru TLS / un domeniu, rulați Caddy sau Traefik în față și lăsați `APP_
 
 - **Dir. date** : `./data` (bind-montat la `/app/data`). Toate SQLite DBs, migrările, pista de audit și cheile criptate ale furnizorului se află aici.
 - **Backup-uri** : Backup-ul automat SQLite este activat în mod implicit (`DISABLE_SQLITE_AUTO_BACKUP` nu este activat → ). Pentru un instantaneu manual:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Restaurați cu `./bin/restore-data.sh`.
-- **Resetați parola tabloului de bord** :
+
+- **Resetați parola tabloului de bord** (v3.8.57 sau o versiune ulterioară):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Câteva secunde mai târziu, vă puteți conecta cu noua parolă. Pentru imagini mai vechi, npm și aplicația desktop, consultați [Ați uitat parola tabloului de bord](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Resetați politicile** (routing/failover/quota la setările implicite din fabrică):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Pentru TLS / un domeniu, rulați Caddy sau Traefik în față și lăsați `APP_
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Fișierele auto-gazdă nu se află în directorul dvs. curent. Descărcați-le mai întâi (vezi [Pasul 1](#step-1--configure-1-min) ); se livrează începând cu v3.8.51, deci URLs fixat cu etichetă nu există pentru v3.8.50 sau o versiune anterioară. Pe v3.8.50 utilizați [fluxul `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Fișierele auto-gazdă nu se află în directorul dvs. curent. Descărcați-le mai întâi (consultați [Pasul 1](#step-1--configure-1-min) ). Sunt pentru v3.8.51 și versiuni ulterioare. Pe v3.8.50 utilizați [fluxul `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>

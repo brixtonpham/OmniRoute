@@ -52,7 +52,9 @@ Catatan: frasa sementara yang umum seperti**`rate limit`** / `429` ditangani ole
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -63,6 +65,7 @@ upstream error response
 ```
 
 - Pertandingan tersebut adalah a** substring yang tidak peka huruf besar-kecil** mencari jawabannya** tubuh** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** bawaan** kata kunci hanya dihitung berdasarkan kata-kata penyedia itu sendiri. Halaman HTML berasal dari proxy atau CDN di depan penyedia, jadi ini bukan putusan. Kata kunci yang kesalahannya hanya berulang di antara tanda kutip (`Unknown value: '...'`) juga bukan kata kunci.** Kebiasaan** kata kunci tidak terkecuali.
 - Terminalisasi `banned` permanen diaktifkan pada badan sinyal terlarang pada status HTTP apa pun** kecuali 408, 429 dan 5xx** (status sementara yang hanya mengutip frasa larangan bukan merupakan larangan), melalui `markAccountUnavailable` → `checkFallbackError`. Semakin sempit**`deactivated`** label (`isActive=false` ketika koneksi tidak memiliki kunci API cadangan) ditulis dengan jalur `chatCore.ts` sebaris aktif**HTTP 401/403** (diklasifikasikan melalui `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Perhatikan jalur `markAccountUnavailable()` menulis status terminal _different_ —**`expired`** — untuk sinyal `ACCOUNT_DEACTIVATED` yang sama (melalui `resolveTerminalConnectionStatus`), sehingga larangan yang sama dapat muncul sebagai `deactivated` atau `expired` bergantung pada jalur mana yang menangani responsnya. (Komentar kode lama mengatakan "ketika badan 401 berisi string ini" — yang mengecilkan perilaku saat ini.)
 - Koneksi `banned` dikecualikan dari pemilihan di mana pun status terminal difilter (`isTerminalConnectionStatus`, kombo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

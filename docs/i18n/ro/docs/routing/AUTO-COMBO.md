@@ -4,9 +4,11 @@
 
 ---
 
-> **Pentru utilizatori**: Căutați un ghid de pornire rapidă? Consultați [Ghidul utilizatorului Auto-Combo](../getting-started/AUTO-COMBO-GUIDE.md) pentru explicații simple și exemple.
+> **Pentru Utilizatori** : Căutați un început rapid? Consultați [Ghidul utilizatorului Auto-Combo](../getting-started/AUTO-COMBO-GUIDE.md) pentru explicații și exemple simple.
 
-> Lanțuri de modele care se autogestionează, cu evaluare adaptivă + rutare automată fără configurare
+<!-- -->
+
+> Lanțuri de modele cu autogestionare cu scor adaptiv + zero-config auto-routing
 
 ## Rutare automată Zero-Config (prefixul `auto/` )
 
@@ -19,7 +21,7 @@ Nu este necesară crearea de combo. Utilizați `auto` sau o variantă `auto/` di
 | `auto`              | Modele de furnizori eligibili, strategie LKGP și ponderi echilibrate                                                                                                             |
 | `auto/coding`       | Greutăți de calitate pe primul loc pentru sarcinile de codare                                                                                                                    |
 | `auto/fast`         | Favorizează o latență mai mică și furnizorii sănătoși                                                                                                                            |
-| `auto/cheap`        | Greutăți de reducere a costurilor: favorizează prețuri de catalog mai mici; păstrează LKGP lipiciune, nu un strict cel mai ieftin-prim sort                                      |
+| `auto/cheap`        | Ponderi de reducere a costurilor: punctează modelele ultimului furnizor bun cunoscut; prețul cântărește cel mai mult, dar nu este un tip strict cel mai ieftin - primul          |
 | `auto/subscription` | Numai cotă inclusă în plan, verificată în direct; un pool gol returnează HTTP 503, niciodată o rezervă facturată                                                                 |
 | `auto/thrifty`      | abonament → keyless → free → ieftin → premium, câte o treaptă; poate factura                                                                                                     |
 | `auto/offline`      | Favorizează disponibilitatea cotelor și sănătatea furnizorului (pachet `offline-friendly` ); Cererile — nu de inferență offline ajung în continuare la furnizorii de la distanță |
@@ -27,13 +29,15 @@ Nu este necesară crearea de combo. Utilizați `auto` sau o variantă `auto/` di
 | `auto/lkgp`         | LKGP explicit, cu aceleași ponderi ca și `auto` implicit                                                                                                                         |
 | `auto/chaos`        | Panou paralel cu un model pentru fiecare furnizor, până la cinci implicit, returnând un răspuns                                                                                  |
 
-Variantele de greutate păstrează lipiciitatea LKGP, astfel încât `fast` și `cheap` exprimă preferințe mai degrabă decât să garanteze cea mai mică latență sau preț la fiecare solicitare. `auto/chaos` efectuează mai multe apeluri în amonte. `auto/thrifty` poate folosi capacitatea plătită; revenirea la cota planului depinde de eligibilitatea reînnoită și de timpul de răcire a conexiunii, nu doar de timpul de resetare. Consultați [rutarea abonamentului mai întâi](./SUBSCRIPTION_LADDER.md).
+Variantele de greutate păstrează lipiciitatea LKGP, astfel încât `fast` și `cheap` exprimă preferințe mai degrabă decât să garanteze cea mai mică latență sau preț la fiecare solicitare. În cadrul ultimului furnizor bun cunoscut, doar rutele care cântăresc cel mai mult prețul punctează modelele; ceilalți îl folosesc pe primul în piscină. `auto/chaos` efectuează mai multe apeluri în amonte. `auto/thrifty` poate folosi capacitatea plătită; revenirea la cota planului depinde de eligibilitatea reînnoită și de timpul de răcire a conexiunii, nu doar de timpul de resetare. Consultați [rutarea abonamentului mai întâi](./SUBSCRIPTION_LADDER.md).
+
+Codul Claude are propria sa comandă pe `auto` simplu: Claude Sonnet primește până la două încercări, al doilea pe alt cont dacă există unul, iar apoi cererea continuă în ordinea obișnuită, începând cu un alt furnizor dacă unul se potrivește cererii. Un model Sonnet care este prea mic pentru cerere, sau nu se știe să-și citească imaginile, nu merge primul. O conversație păstrează același model Sonnet în timp ce răspunde. Alegerea unui** Varianta automată implicită** altul decât „Ultimul furnizor bun cunoscut” (Settings → Routing) dezactivează acest lucru, dar implicit se aplică `auto` simplu de la fiecare client. Alți clienți și rutele `auto/…` își păstrează comanda. Când Vision Bridge mută o solicitare de imagine la un model de viziune, aceasta este totuși primul.
 
 ### Categoria × Compoziția nivelului (`auto/<category>:<tier>`)
 
 Sufixele în stil OpenRouter sunt separate** ce fel de traseu** (categorie) din** cum să-l optimizezi** (nivel), astfel încât să le puteți compune liber (#4235 Faza B, `open-sse/services/autoCombo/suffixComposition.ts`):
 
-- **Categorii** : `coding` · `reasoning` · `vision` · `chat` · `multimodal`. `vision`/`multimodal` păstrează modelele capabile de vedere; `reasoning` păstrează modelele reasoning/thinking. `coding` și `chat` nu adaugă un filtru de capacitate. Categoriile care nu fac parte din chat selectează ponderea pe primul loc la calitate înainte de orice modificare a nivelului.
+- **Categorii** : `coding` · `reasoning` · `vision` · `chat` · `multimodal`. `vision`/`multimodal` păstrează modelele capabile de viziune; `reasoning` păstrează modelele reasoning/thinking. `coding` și `chat` nu adaugă un filtru de capacitate. Categoriile care nu fac parte din chat selectează ponderea pe primul loc la calitate înainte de orice modificare a nivelului.
 - **Niveluri** (alegeți greutățile de punctare / filtrul de grup): `fast` (rapid de navă) · `cheap` (alias `floor`, economisitor de costuri) · `reliable` (sănătate întrerupător + stabilitatea latenței) · `free` / `pro` (filtrați pool-ul după nivelul de model prin `classifyTier` — free-tier vs. premium). `subscription` și `thrifty` aplică [scara de abonament](./SUBSCRIPTION_LADDER.md) bazată pe conexiune .
 
 | Exemplu                | Se rezolvă să                                                               |
@@ -44,11 +48,11 @@ Sufixele în stil OpenRouter sunt separate** ce fel de traseu** (categorie) din*
 | `auto/vision`          | modele capabile de viziune cu greutăți de calitate pe primul loc            |
 | `auto/multimodal:free` | modele cu capacitate multimodală, numai nivel gratuit                       |
 
-Orice `auto/<category>[:<tier>]` valid se rezolvă la cerere; un subset organizat este anunțat în `/v1/models` și tabloul de bord (`AUTO_SUFFIX_VARIANTS` în `open-sse/services/autoCombo/builtinCatalog.ts`). filtrarea Category/tier este** fail-closed implicit** : dacă niciun model eligibil nu se potrivește, combinația virtuală are un pool gol și soluția de chat returnează HTTP 503 (`src/sse/handlers/chatHelpers.ts`). Filtrul este `narrowPoolByCategoryTier` în `open-sse/services/autoCombo/virtualFactory.ts`.
+Orice `auto/<category>[:<tier>]` valid se rezolvă la cerere; un subset organizat este anunțat în `/v1/models` și tabloul de bord (`AUTO_SUFFIX_VARIANTS` în `open-sse/services/autoCombo/builtinCatalog.ts`). filtrarea Category/tier este** fail-closed implicit** : dacă nu se potrivește modele eligibile, traseul este [refuzat cu HTTP 503](#when-an-auto-route-is-refused-http-503). Filtrul este `narrowPoolByCategoryTier` în `open-sse/services/autoCombo/virtualFactory.ts`.
 
-`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` restabilește moștenirea category/tier fallback la pool-ul complet atunci când filtrul nu corespunde cu nimic; aceasta poate elimina nivelul solicitat sau constrângerea de capacitate. Filtrele din familia de modele nu folosesc niciodată această alternativă, iar rutarea numai cu abonament necesită încă o capacitate verificată inclusă în plan.
+`OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL=true` restabilește moștenirea category/tier fallback la pool-ul complet atunci când filtrul nu corespunde cu nimic; aceasta poate elimina nivelul solicitat sau constrângerea de capacitate. Filtrele din familia de modele nu folosesc niciodată această alternativă, rutarea doar cu abonament necesită încă o capacitate verificată inclusă în plan, iar o rută închisă de o setare a operatorului sau de excluderea contului a cheii API rămâne închisă.
 
-> **Inteligența modelului în direct:** fitness-ul de rutare automată este informat prin live** Arena ELO** clasamente +** modele.dev** date de nivel atunci când indicatorul `ARENA_ELO_SYNC_ENABLED` este activat (în caz contrar, revine la harta statică de fitness).
+> **Inteligenta model live:** fitness-ul de rutare automată este informat prin live** Arena ELO** clasamente +** modele.dev** date de nivel atunci când indicatorul `ARENA_ELO_SYNC_ENABLED` este activat (în caz contrar, revine la harta statică de fitness).
 
 **Cum se utilizează:**
 
@@ -73,6 +77,8 @@ model: "auto/cheap"           # favor lower catalog cost
 5. Construiește a** combinație virtuală** în memorie (nu este stocat în DB)
 6. Rute utilizând strategia + LKGP a profilului de greutate al variantei selectate
 
+Modelele cunoscute doar cu apelare instrumente (ScaleDown Toolcall și Toolcall Fast pe OpenRouter, ScaleDown Toolcall pe Kilo Code) sunt excluse din candidații descoperiți automat, inclusiv din catalogul alternativ: nu pot produce un răspuns final text. Solicitările directe de model și obiectivele combinate configurate în mod explicit rămân disponibile.
+
 **Proprietăți cheie:**
 
 - ✅** Întotdeauna activat:** Fără comutare, fără creare de combo, fără configurare necesară
@@ -81,17 +87,48 @@ model: "auto/cheap"           # favor lower catalog cost
 - ✅** Conștient de mai multe conturi:** Candidații logici provider/model păstrează listele permise pentru conturi eligibile
 - ✅** Nu este necesară o combinație salvată:** Configurația virtuală rămâne în memorie; valorile normale de rutare și starea de rulare pot persista
 
+### Când o rută `auto` este refuzată (HTTP 503)
+
+Unele rute `auto` sunt** închis** : când nimeni nu le poate deservi, OmniRoute răspunde HTTP 503 în loc să completeze traseul din restul catalogului activ. Solicitarea nu ajunge la niciun furnizor, iar modelul global de rezervă nu răspunde nici pentru aceasta. Un traseu gol este închis atunci când:
+
+- filtrează după familia de modele (`auto/glm`), după capacitate (`auto/vision`) sau după nivelul `free`/`pro` (`auto/coding:free`), sau este `auto/subscription`;
+- o setare de operator decide cine poate servi: `freeAccessPolicy: "strict"` face întotdeauna, iar `hidePaidModels`, o listă de vizibilitate a modelului și `excludeTosAvoid` fac atunci când omit un model al unui cont conectat, chiar și unul care este întrerupt sau pe care `auto` îl omite;
+- tasta API exclude un cont pe acel canal (vezi secțiunea următoare).
+
+Orice altă rută goală se extinde în continuare la conexiunile active.
+
+Când doar o citire a cotei lipsă lasă o rută închisă goală, solicitarea solicită mai întâi cota, reînnoind conectarea expirată a contului dacă este necesar. Așteaptă până la 2,5 secunde, apoi verifică din nou ruta înainte de a fi refuzată.
+
+O rută închisă doar de o setare sau de cheie, fără filtru propriu, așteaptă, de asemenea, ca un model blocat să revină, până la 90 de secunde în mod implicit, dar numai pentru încuietorile [pe care le așteaptă un combo](../architecture/RESILIENCE_GUIDE.md#combo-cooldown-aware-retry). Blocarea lăsată de un 429 de la un furnizor fără limite per model în OmniRoute (OpenAI sau Mistral, de exemplu) nu este una dintre ele. Pentru o astfel de blocare, și pentru un cont întrerupt, refuzul este imediat și poartă timpul rămas.
+
+Mesajul dă motivul fără a denumi conturile. Motivul se uită numai la conturile pe care cheia le poate folosi:
+
+| Motiv                                                           | Ce ajută                                                                                                    |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Cota rămasă nu este încă cunoscută                              | Încercați din nou în scurt timp; dacă continuă, conectați-vă din nou la cont                                |
+| Conturile care se potrivesc sunt întrerupte                     | Încercați din nou când se termină pauza                                                                     |
+| Conturile care se potrivesc nu mai au nicio cotă                | Încercați din nou după resetare                                                                             |
+| Conturile conectate aparțin furnizorilor marcați cu ToS „avoid” | Activați „Include furnizorii marcați ToS: evitați în automat” pe pagina Combo sau solicitați direct modelul |
+| Setările curente de rutare sau cheia nu lasă pe nimeni          | Schimbați-le sau conectați alt cont                                                                         |
+| Niciun furnizor conectat nu se potrivește                       | Conectați unul sau utilizați un alt traseu                                                                  |
+
+Când așteptarea este cunoscută, răspunsul poartă `Retry-After`. `x-should-retry: false` îi spune clientului să nu repete cererea, deoarece așteptarea este necunoscută sau mai mare de 60 de secunde. O solicitare de streaming care a așteptat poate avea deja conexiunea deschisă: primește același motiv ca un eveniment de eroare, fără aceste anteturi.
+
+Un alias model al unei rute `auto` primește același refuz, aceeași așteptare pentru cotă și aceleași conturi excluse. Poate fi refuzat imediat acolo unde traseul în sine ar aștepta un model blocat.
+
+Un pas dintr-un combo stocat nu este refuzat: atunci când traseul său este gol, următorul pas răspunde, iar dacă nici un pas nu poate, modelul global de rezervă încă poate. Un pas simplu `auto` așteaptă mai întâi cota; un pas `auto/…` nu. Conturile cheie excluse dintr-o rută rămân în afara acesteia și ca pas și ca model global de rezervă.
+
 ### Control candidat pentru fiecare cheie (#7819, Nivel 1 + 2)
 
 `GET /v1/auto-combo/{channel}/candidates` (`{channel}` = sufixul după `auto/`, sau `auto` literal pentru canalul de bază) este un** numai pentru citire** Punct final care listează pool-ul de candidați curent al unui canal `auto/*` decorat cu accesibilitate live, reutilizand citirile de reziliență existente (niciodată raw breaker `state`):
 
 - furnizor întrerupător — `getCircuitBreaker(provider).getStatus()` / `.canExecute()`
-- cooldown conexiune — `rateLimitedUntil` / `testStatus` pe rândul `provider_connections` rezolvat
+- cooldown conexiune — `rateLimitedUntil` / `testStatus` pe rândul `provider_connections` rezolvat (starea `unavailable` poate rezista pauzei cu aproximativ un minut, în timp ce rutele folosesc deja contul)
 - blocare model — `isModelLocked(provider, connectionId, model)`
 
-Fiecare candidat poartă și steagul `excluded` al acestei chei API. Excluderile sunt stocate pe cheie API ( tabel `auto_candidate_overrides`, migrare `128`) — OmniRoute este un singur chiriaș fără tabel `users`, deci `apiKeyId` este cea mai apropiată identitate reală per apelant — și aplicată la punctul de sufocare al grupului de candidat în `open-sse/services/autoCombo/virtualFactory.ts` prin intermediul `filterExcludedCandidates()` pur, testat în unitate (`open-sse/services/autoCombo/candidateOverrides.ts`). Filtrul este** fail-deschide** : un apiKeyId/channel nesetat sau o eșec de căutare DB lasă ambele pool nefiltrat, astfel încât un operator fără suprascrieri configurate vede rutarea octet-identică cu cea dinaintea acestei caracteristici.
+Fiecare candidat poartă și steagul `excluded` al acestei chei API. Excluderile sunt stocate pe cheie API ( tabel `auto_candidate_overrides`, migrare `128`) — OmniRoute este un singur chiriaș fără tabel `users`, deci `apiKeyId` este cea mai apropiată identitate reală per apelant — și aplicată la punctul de sufocare al grupului de candidat în `open-sse/services/autoCombo/virtualFactory.ts` prin intermediul `filterExcludedCandidates()` pur, testat în unitate (`open-sse/services/autoCombo/candidateOverrides.ts`). Filtrul este** fail-deschide** : un apiKeyId/channel nesetat sau o eșec de căutare DB lasă ambele pool nefiltrat, astfel încât un operator fără suprascrieri configurate vede rutarea octet-identică cu cea dinaintea acestei caracteristici. Odată ce o cheie exclude un cont pe un canal, un pool gol rămâne acolo: cererea este [refuzată](#when-an-auto-route-is-refused-http-503) în loc să ajungă la contul exclus.
 
-**Amânat pentru o problemă ulterioară:** pondere pentru fiecare candidat + ordonare explicită (Nivelul 3 — alimentează căile existente ale strategiei weighted/priority ) și fixarea unei anumite strategii `combo.ts` pe canal `auto/*` (Nivelul 4). Consultați planul #7819 pentru întrebarea deschisă dacă înlocuirile ar trebui să rămână pe cheie API sau să devină globale, având în vedere modelul cu un singur locatar.
+**Amânat pentru o problemă ulterioară:** pondere pentru fiecare candidat + ordonare explicită (Nivelul 3 — alimentează căile existente ale strategiei weighted/priority ) și fixarea unei anumite strategii `combo.ts` pe canal `auto/*` (Nivelul 4). Consultați planul #7819 pentru întrebarea deschisă dacă suprascrierile ar trebui să rămână pe cheie API sau să devină globale, având în vedere modelul cu un singur locatar.
 
 **În culise:**
 
@@ -152,7 +189,7 @@ La pornire, `scanComboModelNameCollisionsAtBoot()` (`src/instrumentation-node.ts
 
 ## Apelarea unui combo personalizat de la un client
 
-Combo-urile persistente (Setări → Combo) sunt folosite numai atunci când clientul trimite combo-ul** numele exact** în câmpul `model` — nu există o potrivire neclară sau parțială a numelui combo și nici un prefix `auto/` implicat. Ordinea rezoluției (`getComboForModel()` în `src/sse/services/model.ts`):
+Combo-urile persistente (Setări → Combo) sunt utilizate numai atunci când clientul trimite combo-ul** numele exact** în câmpul `model` — nu există o potrivire neclară sau parțială a numelui combo și nici un prefix `auto/` implicat. Ordinea rezoluției (`getComboForModel()` în `src/sse/services/model.ts`):
 
 1. potrivire exactă a numelui combinat (`model: "my-combo"`),
 2. prefix `combo/<name>` (`model: "combo/my-combo"`),
@@ -168,9 +205,37 @@ curl -X POST http://localhost:20128/v1/chat/completions \
 Două capcane comune:
 
 - **`auto` nu vă folosește combo-urile.** `auto`/`auto/*` își construiește propriul pool de candidați zero-config și consultă numai combo-urile persistente dacă un combo este numit literal `auto` (nu este recomandat). Pentru a trece printr-un combo, trimiteți numele exact — nu `auto`.
-- **`openrouter/auto` este un produs OpenRouter cu adevărat plătit** ("Auto Best Available"), nu un alias OmniRoute. Este intrarea unică de model static a registrului OpenRouter (`open-sse/config/providers/registry/openrouter/index.ts`) și este facturată separat. Utilizați Setări → Routing → Ascunde modele plătite pentru a le exclude din pool-urile `auto`.
+- **`openrouter/auto` este un produs OpenRouter cu adevărat plătit** ("Auto Best Available"), nu un alias OmniRoute. Este o singură intrare de model static a registrului OpenRouter (`open-sse/config/providers/registry/openrouter/index.ts`) și este facturată separat. Utilizați Setări → Routing → Ascunde modele plătite pentru a le exclude din pool-urile `auto`.
 
 Consultați [#7992](https://github.com/cheaper-inference/OmniRoute/issues/7992) și [#7111](https://github.com/cheaper-inference/OmniRoute/issues/7111) pentru confuzia originală din acest document.
+
+### Ajutor de supraîncărcare confirmat pentru combo-urile prioritare de chat
+
+Setați `config.fallbackOnlyOnConfirmedOverload` la `true` pe o combinație prioritară cu exact doi pași `kind: "model"` expliciți. Setarea este dezactivată în mod implicit și nu modifică nimic în alte combo-uri. Se aplică atunci când apelați direct combo-ul de chat de nivel superior, nu referințelor combo imbricate extinse, alte rute ale punctelor finale sau valorile implicite ale combo-ului global.
+
+Al doilea pas este eligibil numai după o respingere `provider_overloaded` structurată din JSON compatibil OpenAI sau o eroare SSE înainte de ieșire. Nu se califică numai starea HTTP, acreditările lipsă, erorile de politică și buget și erorile după conținut, raționament sau apel la instrument. O sondă delimitată scurtă tratează formatele necunoscute ca neeligibile. Acest combo nu are nicio soluție globală de rezervă sau trimitere speculativă. Ambele părți rulează în continuare verificările normale de autorizare, selectare a conexiunii și solicitări, astfel încât un cont cu tarif limitat predă următorului cont de același model. O suprasarcină confirmată își termină piciorul imediat, fără a încerca celelalte conturi. Al doilea model primește mesajele originale, fără o notă sau un rezumat universal de transfer.
+
+### Alegeți o combinație din prompt
+
+Cu `PROMPT_TAG_ROUTING_ENABLED` activat (este dezactivat în mod implicit), un `[tag]` la începutul unui mesaj de utilizator denumește combinația care răspunde. Clientul păstrează un model selectat, iar persoana comută combo-urile în timp ce tastează:
+
+```json
+{
+  "model": "coding-fast",
+  "messages": [{ "role": "user", "content": "[audit-pro] review the patch" }]
+}
+```
+
+Această solicitare ajunge la combo-ul `audit-pro`, iar furnizorul primește `review the patch`.
+
+- Eticheta este numele combinației, cu sau fără `combo/`. Literele mari și mici sunt luate numai atunci când două combinații au același nume, altfel.
+- Cea mai nouă etichetă se menține până când este introdusă alta. Clientul trebuie să trimită întreaga conversație, așa cum fac clienții agenți.
+- O etichetă care nu denumește niciun combo este text simplu: `[see the docs]` rămâne în prompt. La fel și numele unui combo inactiv, al unui combo fără modele de chat sau al unuia pe care cheia API nu poate folosi.
+- Solicitarea trebuie să solicite o rută combo sau `auto`. Un model concret câștigă întotdeauna, de asemenea, atunci când un model → combo mapping îl trimite la un combo.
+- O cheie API fixată, `X-Route-Model`, un cârlig de pre-cerere, o direcționare a activității sau a căutării pe web și o regulă de raționament le păstrează alegerea.
+- Un mesaj care este doar o etichetă alege în continuare combo-ul, dar își păstrează textul, deoarece unii furnizori refuză un mesaj gol.
+
+Oricine poate scrie promptul poate alege orice combinație pe care o poate folosi cheia API. Limitați combinațiile tastei atunci când alte persoane scriu solicitările.
 
 <a id="how-it-works-persisted-auto-combos"></a>
 
@@ -270,40 +335,42 @@ Pentru un buget redus, același set de modele eligibile este utilizat pentru ale
 
 Suportă motorul combo al lui OmniRoute** 22 de strategii de rutare** (declarat în `src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`). Motorul Auto Combo în sine este expus în cadrul strategiei `auto` ; celelalte sunt disponibile pentru combo-uri persistente.
 
-| Strategie           | Descriere                                                                                                                                                                                                                                                                                                                                                                                                           |
-| :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `priority`          | Lista ordonată pentru prima țintă cu prioritate explicită                                                                                                                                                                                                                                                                                                                                                           |
-| `weighted`          | Extragere aleatorie proporțională per cerere în funcție de greutatea țintă; celelalte ținte devin alternative (vezi mai jos)                                                                                                                                                                                                                                                                                        |
-| `round-robin`       | Parcurgeți ținte în ordine, în loturi sticky (3 succese per țintă în mod implicit; vezi mai jos)                                                                                                                                                                                                                                                                                                                    |
-| `context-relay`     | Ordinea de prioritate plus un rezumat de transfer atunci când conversația se mută într-un alt cont                                                                                                                                                                                                                                                                                                                  |
-| `fill-first`        | Completați cota fiecărei ținte înainte de a trece la următoarea                                                                                                                                                                                                                                                                                                                                                     |
-| `p2c`               | Eșantionați două ținte și preferați-o pe cea mai sănătoasă, mai rapidă                                                                                                                                                                                                                                                                                                                                              |
-| `random`            | Fisher-Yates proaspăt amestecat la cerere; cererile consecutive pot începe pe aceeași țintă                                                                                                                                                                                                                                                                                                                         |
-| `least-used`        | Alegeți ținta cu cele mai puține solicitări înregistrate în acest combo (pe model de cont + )                                                                                                                                                                                                                                                                                                                       |
-| `cost-optimized`    | Încercați mai întâi cel mai mic preț al jetonului de intrare de catalog; prețurile necunoscute merg ultimele (nu costul final al cererii)                                                                                                                                                                                                                                                                           |
-| `reset-aware` ⭐    | Scoateți sesiunea rămasă și cota săptămânală plus urgența de resetare; aproape legăturile se rotesc                                                                                                                                                                                                                                                                                                                 |
-| `reset-window`      | Preferați ținte a căror fereastră de cotă se resetează cel mai curând                                                                                                                                                                                                                                                                                                                                               |
-| `expiry-first`      | Cheltuiește contul a cărui cotă ar expira altfel nefolosit mai întâi — cea mai mare rămasă cu cel mai apropiat termen de resetare este primul                                                                                                                                                                                                                                                                       |
-| `headroom`          | Alegeți ținta cu cel mai mare spațiu de cotă rămas                                                                                                                                                                                                                                                                                                                                                                  |
-| `quota-weighted`    | Distribuiți cererile în funcție de disponibilitatea cotei și încărcarea în zbor; păstrează afinitatea sesiunii                                                                                                                                                                                                                                                                                                      |
-| `strict-random`     | Punctul amestecat per combo: fiecare țintă este folosită o dată înainte de remaniere; ultimul dintr-un ciclu nu începe niciodată următorul                                                                                                                                                                                                                                                                          |
-| `auto`              | Utilizați scorul Combo automat (16 factori) —** recomandat**                                                                                                                                                                                                                                                                                                                                                        |
-| `lkgp`              | Ultima cale cunoscută (fixează ultimul furnizor de succes, apoi revine la reguli)                                                                                                                                                                                                                                                                                                                                   |
-| `context-optimized` | Încercați mai întâi cea mai mare fereastră de context cunoscută (limitele de capacitate a modelului rezolvate)                                                                                                                                                                                                                                                                                                      |
-| `cache-optimized`   | Preferați conexiunea eligibilă care poate să dețină prefixul prompt în cache (`open-sse/services/combo/promptCacheAffinity.ts`, #8008)                                                                                                                                                                                                                                                                              |
-| `fusion` 🧬         | Distribuiți pe un grup de modele în paralel, apoi sintetizați un răspuns prin intermediul unui judecător (vezi mai jos)                                                                                                                                                                                                                                                                                             |
-| `pipeline`          | Rulați ținte secvențial, conectând rezultatul fiecărui pas în intrarea pasului următor; este returnat doar răspunsul final (#6396)                                                                                                                                                                                                                                                                                  |
-| `jev`               | Lista de preferințe clasate de utilizator; TypeSafe Jev admite ce intrări rulează pentru această solicitare. Câștigătorul mai întâi, alte ținte admise vă păstrează comanda. Înscrieți-vă și plătiți: apelat numai când `COMBO_JEV_STRATEGY_ENABLED` este activat (dezactivat implicit); fiecare apel trimite un fragment delimitat către api.typesafe.ai. Revine la comanda dvs. când nu este disponibilă (#15276) |
+| Strategie           | Descriere                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `priority`          | Lista ordonată pentru prima țintă cu prioritate explicită                                                                                                                                                                                                                                                                                                                                                                  |
+| `weighted`          | Extragere aleatorie proporțională per cerere în funcție de greutatea țintă; celelalte ținte devin alternative (vezi mai jos)                                                                                                                                                                                                                                                                                               |
+| `round-robin`       | Parcurgeți ținte în ordine, în loturi sticky (3 succese per țintă în mod implicit; vezi mai jos)                                                                                                                                                                                                                                                                                                                           |
+| `context-relay`     | Ordine de prioritate plus un rezumat de transfer atunci când conversația se mută într-un alt cont                                                                                                                                                                                                                                                                                                                          |
+| `fill-first`        | Completați cota fiecărei ținte înainte de a trece la următoarea                                                                                                                                                                                                                                                                                                                                                            |
+| `p2c`               | Eșantionați două ținte și preferați-o pe cea mai sănătoasă, mai rapidă                                                                                                                                                                                                                                                                                                                                                     |
+| `random`            | Fisher-Yates proaspăt amestecat la cerere; cererile consecutive pot începe pe aceeași țintă                                                                                                                                                                                                                                                                                                                                |
+| `least-used`        | Alegeți ținta cu cele mai puține solicitări înregistrate în acest combo (pe model de cont + )                                                                                                                                                                                                                                                                                                                              |
+| `cost-optimized`    | Încercați mai întâi cel mai mic preț al jetonului de intrare de catalog; prețurile necunoscute merg ultimele (nu costul final al cererii)                                                                                                                                                                                                                                                                                  |
+| `reset-aware` ⭐    | Scoateți sesiunea rămasă și cota săptămânală plus urgența de resetare; aproape legăturile se rotesc                                                                                                                                                                                                                                                                                                                        |
+| `reset-window`      | Preferați ținte a căror fereastră de cotă se resetează cel mai curând                                                                                                                                                                                                                                                                                                                                                      |
+| `expiry-first`      | Cheltuiește contul a cărui cotă ar expira altfel neutilizată mai întâi — cea mai mare rămasă cu cel mai apropiat termen de resetare este primul                                                                                                                                                                                                                                                                            |
+| `headroom`          | Alegeți ținta cu cel mai mare spațiu de cotă rămas                                                                                                                                                                                                                                                                                                                                                                         |
+| `quota-weighted`    | Distribuiți cererile în funcție de disponibilitatea cotei și încărcarea în zbor; păstrează afinitatea sesiunii                                                                                                                                                                                                                                                                                                             |
+| `strict-random`     | Punctul amestecat per combo: fiecare țintă este folosită o dată înainte de remaniere; ultimul dintr-un ciclu nu începe niciodată următorul                                                                                                                                                                                                                                                                                 |
+| `auto`              | Utilizați scorul Combo automat (16 factori) —** recomandat**                                                                                                                                                                                                                                                                                                                                                               |
+| `lkgp`              | Ultima cale cunoscută (fixează ultimul furnizor de succes, apoi revine la reguli)                                                                                                                                                                                                                                                                                                                                          |
+| `context-optimized` | Încercați mai întâi cea mai mare fereastră de context cunoscută (limitele de capacitate a modelului rezolvate)                                                                                                                                                                                                                                                                                                             |
+| `cache-optimized`   | Preferați conexiunea eligibilă care poate să dețină prefixul prompt în cache (`open-sse/services/combo/promptCacheAffinity.ts`, #8008)                                                                                                                                                                                                                                                                                     |
+| `fusion` 🧬         | Distribuiți pe un grup de modele în paralel, apoi sintetizați un răspuns prin intermediul unui judecător (vezi mai jos)                                                                                                                                                                                                                                                                                                    |
+| `pipeline`          | Rulați ținte secvențial, conectând rezultatul fiecărui pas în intrarea pasului următor; este returnat doar răspunsul final (#6396)                                                                                                                                                                                                                                                                                         |
+| `jev`               | Lista de preferințe clasate de utilizator; Jev admite ce intrări rulează pentru această solicitare. Câștigătorul mai întâi, restul păstrează-ți comanda. Plătit: apelat numai când `COMBO_JEV_STRATEGY_ENABLED` este activat (dezactivat implicit); fiecare apel trimite un fragment delimitat, sau interogarea de căutare sau pagina URL, către api.typesafe.ai. Revine la comanda dvs. când nu este disponibilă (#15276) |
 
 ⭐ = Nou în v3.8.0 · 🧬 = Nou în v3.8.36
 
-Strategia `jev` efectuează apeluri TypeSafe plătite numai când `COMBO_JEV_STRATEGY_ENABLED` este activat. Numai o cheie TypeSafe stocată nu o activează. Cu indicatorul dezactivat, combo-ul păstrează comanda operatorului fără a efectua acel apel (`open-sse/services/combo/jevAsk.ts`).
+Strategia `jev` efectuează apeluri TypeSafe plătite numai când `COMBO_JEV_STRATEGY_ENABLED` este activat. Numai o cheie TypeSafe stocată nu o activează. Cu indicatorul dezactivat, combo-ul păstrează comanda operatorului fără a efectua acel apel (`open-sse/services/combo/jevAsk.ts`). Când OmniRoute nu găsește niciun text utilizator de trimis, combo-ul păstrează, de asemenea, această ordine fără un apel. Citește doar `messages`, `input` și `prompt`, deci aceasta acoperă o reclasificare, o solicitare de încorporare a cărei `input` este o listă, o imagine într-o conversație fără text și o căutare sau o preluare a paginii într-un combo care a ales `jev` numai pentru chat.
+
+Un combo poate alege, de asemenea, `jev` pentru ruta `search` sau `web-fetch`. Acea rută trimite interogarea de căutare sau pagina URL la api.typesafe.ai, niciodată rezultatele sau textul paginii. URL merge fără informațiile sale de utilizator, fragmentul său și parametrii de interogare care nu sunt în lista de permise în `open-sse/services/combo/jevWebCapabilities.ts`; calea lui este trimisă așa cum este. Furnizorul pe care îl alege Jev rulează primul și orice altă țintă rămâne în comanda dvs. ca alternativă.
 
 ### Ordine prioritară și compatibilitate cerere
 
 `priority` începe cu comanda salvată în combo. Aceasta este linia de bază, nu o promisiune că prima țintă configurată va fi încercată pentru fiecare solicitare.
 
-De exemplu, o solicitare scurtă poate păstra comanda salvată, în timp ce o cerere lungă poate încerca mai întâi un model de rang inferior. Dacă se estimează că cererea depășește limita de context cunoscută a unei ținte și rămân mai mulți candidați, filtrul de compatibilitate poate promova ținte care par să se potrivească. Estimarea poate include atât bugetul de intrare, cât și bugetul de ieșire solicitat. Țintele promovate își păstrează ordinea salvată, iar țintele cu o fereastră de context subdimensionată sau necunoscută le urmează, tot în ordinea salvată. O fereastră de context subdimensionată sau necunoscută nu este, în sine, o excludere dură. Un caz încă reordonează țintele de potrivire: atunci când estimarea este peste o modificare manuală a contextului, dar nu depășește de cinci ori, țintele de potrivire cu o modificare stocată merg mai întâi, apoi ținta de modificare manuală, apoi țintele de potrivire a căror limită provine numai din catalog. O modificare stocată poate proveni din descoperirea automată a modelului, precum și din editarea unui operator.
+De exemplu, o solicitare scurtă poate păstra comanda salvată, în timp ce o cerere lungă poate încerca mai întâi un model de rang inferior. Dacă se estimează că cererea depășește limita de context cunoscută a unei ținte și rămân mai mulți candidați, filtrul de compatibilitate poate promova ținte care par să se potrivească. Estimarea poate include atât bugetul de intrare, cât și bugetul de ieșire solicitat. Țintele promovate își păstrează ordinea salvată, iar țintele cu o fereastră de context subdimensionată sau necunoscută le urmează, tot în ordinea salvată. O fereastră de context subdimensionată sau necunoscută nu este, în sine, o excludere grea. Un caz încă reordonează țintele de potrivire: atunci când estimarea este peste o modificare manuală a contextului, dar nu depășește de cinci ori, țintele de potrivire cu o modificare stocată merg mai întâi, apoi ținta de modificare manuală, apoi țintele de potrivire a căror limită provine numai din catalog. O modificare stocată poate proveni din descoperirea automată a modelului, precum și din editarea unui operator.
 
 Opțiunea combo `demoteZeroOutputHeadroom`, dezactivată în mod implicit, permite ieșirii solicitate să schimbe și ordinea. Cu acesta activat, atunci când o solicitare solicită raționament și plafonul de ieșire cunoscut al unei ținte de raționament este egal `max_tokens`, țintele ulterioare cu un plafon cunoscut mai mare sunt încercate înaintea acesteia, deoarece raționamentul poate folosi întregul buget înainte de a începe răspunsul. Activați-l în setările avansate ale combo-ului („Încercați mai întâi modelele cu mai mult spațiu de ieșire”) sau setați-l în `config` combo-ului. Combo globală este implicită și înlocuirea furnizorului îl refuză.
 
@@ -312,14 +379,15 @@ Opțiunea modifică doar ordinea. Nu crește niciodată `max_tokens` clientului,
 - O solicitare în format OpenAI merge către o țintă în format Claude cu un buget de gândire numerică. Traducătorul adaugă acel buget la `max_tokens`, până la plafonul țintei (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` este setat deasupra valorii solicitate. OmniRoute ridică apoi `max_tokens` la acel etaj, până la plafonul țintei.
 
-Patru lucruri limitează schimbarea:
+Cinci lucruri limitează schimbarea:
 
 - O țintă setată să avanseze numai la epuizarea cotei își păstrează locul și nicio țintă ulterioară nu se deplasează înaintea acesteia.
 - Într-un combo `weighted`, o țintă al cărei pas are greutate `0` nu avansează niciodată. Rămâne o rezervă.
 - O țintă cu o fereastră de context necunoscută nu trece niciodată de una despre care se știe că se potrivește.
+- Nicio țintă nu se mută de la un grup de context la altul. Când se estimează că cererea depășește limita de context cunoscută a unei ținte, țintele de potrivire cu o modificare a contextului stocat formează un grup care rămâne înaintea celor din catalog, chiar și fără încăpere de ieșire. `priority` și `auto` împart grupurile numai atunci când estimarea este peste o modificare manuală a contextului, dar nu mai mult de cinci ori (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` păstrează ordinea salvată.
 
-Opțiunea nu are efect în combinațiile `round-robin`, `jev`, `fusion` și `pipeline`. De asemenea, nu reordonează intrările unui combo care rulează un combo imbricat cu `nestedComboMode: "execute"`; combo imbricat își urmează propria setare. În strategii precum `cost-optimized`, `least-used` și `random`, afinitatea prompt-cache rulează mai târziu și poate reordona țintele din nou.
+Opțiunea nu are efect în combinațiile `round-robin`, `jev`, `fusion` și `pipeline`. De asemenea, nu reordonează intrările unui combo care rulează un combo imbricat cu `nestedComboMode: "execute"`; combo imbricat își urmează propria setare. În strategii precum `cost-optimized`, `least-used` și `random`, afinitatea prompt-cache rulează mai târziu și poate reordona țintele din nou. În `context-relay` asta se întâmplă doar atunci când clientul trimite un `prompt_cache_key`, la nivelul superior sau în `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Separat, dacă `evalRouting` este activat, rezultatele evaluărilor recente eligibile pot reordona ținte înainte de rularea filtrului de compatibilitate.
 
@@ -406,9 +474,9 @@ Pentru rotația cu mai multe conturi pe un singur model, preferați** un singur 
 
 Reținerea de mai sus se ocupă de o tăietură în timpul raționamentului. O tăietură după ce o parte din răspuns a ajuns la client este un caz diferit: combo-ul o poate relua la următoarea țintă.
 
-- Are nevoie de indicatorul caracteristicii `COMBO_STREAM_CHECKPOINT_ENABLED` (implicit** oprit** ), `resumeStreamFromCheckpoint: true` în combo-uri** proprii** config și un `reasoningCheckpointProviders` nevid; doar o țintă ulterioară a unui furnizor listat poate prelua. Nu are nevoie `retainReasoningBeforeAnswer`.
+- Are nevoie de indicatorul caracteristicii `COMBO_STREAM_CHECKPOINT_ENABLED` (implicit** oprit** ), `resumeStreamFromCheckpoint: true` în combo-uri** proprii** config și un `reasoningCheckpointProviders` non-vid; doar o țintă ulterioară a unui furnizor listat poate prelua. Nu are nevoie `retainReasoningBeforeAnswer`.
 - Domeniul de aplicare este același cu reținerea (streaming, finalizări de chat cu alegere unică, istoric de text simplu, fără sesiune legată sau model fixat, trimitere secvențială).
-- O singură înlocuire per tăietură, admisă de porțile normale, folosind un slot de `maxGlobalAttempts`. Trebuie să ecou o ancoră exactă din textul livrat; clientul primeşte atunci doar ceea ce urmează. Fără o ancoră de potrivire, sau la orice eșec, clientul își păstrează prefixul și primește eșecul original.
+- O înlocuire pe tăietură, admisă de porțile normale, folosind un slot de `maxGlobalAttempts`. Trebuie să ecou o ancoră exactă din textul livrat; clientul primeşte atunci doar ceea ce urmează. Fără o ancoră de potrivire sau la orice eșec, clientul își păstrează prefixul și primește eșecul original.
 
 Detalii, limite și prioritate față de continuarea aceeași țintă: [`REASONING_REPLAY.md`](REASONING_REPLAY.md#resuming-a-cut-stream-at-the-next-target-opt-in).
 
@@ -522,9 +590,11 @@ Generatorul candidat reutiliza rândurile de catalog decodificate, sincronizate 
 - **Mod incident**: >50% OPEN → dezactivează explorarea, maximizează stabilitatea
 - **Recuperare după perioada de așteptare**: După excludere, prima solicitare este una de „testare”, cu un timeout redus
 
-## Explorare de tip bandit
+## Explorarea Banditului
 
-5% dintre solicitări (procent configurabil) sunt direcționate către furnizori aleatori în scop de explorare. Aceasta este dezactivată în modul incident.
+5% dintre cereri (configurabile) sunt direcționate către furnizori aleatori pentru explorare. Dezactivat în modul incident.
+
+O conversație care are deja un cont utilizabil nu participă la extrageri aleatoare: nici explorarea, nici rotația între scorurile apropiate nu o mută, deoarece o mutare costă memoria cache a promptului din amonte. Rămâne pe modelul pe care s-a deschis chiar și atunci când este disponibil unul mai ieftin: avantajul de preț al altui model nu contează pentru mutarea lui, iar un preț mai mare contează în continuare față de acel model. Schimbă modelul atunci când scorul altui candidat este cu cel puțin 0,1 mai mare fără acel avantaj (de exemplu, ambele au fost măsurate, iar celălalt este mult mai rapid), când modelul său este peste bugetul solicitat sau când contul său este întrerupt, în afara cotei sau în afara listei cheii API. Un model fără latență măsurată este punctat cu unul presupus; când se presupune că oricare parte a acelei comparații, celălalt model contează ca nu mai rapid decât cel utilizat. Încă participă conversații noi, la fel și fiecare solicitare când `disableSessionStickiness` este activat. Acest lucru se aplică ruterelor `rules` și `score`.
 
 ## API
 
@@ -534,7 +604,7 @@ Există** nici un punct final `POST /api/combos/auto` dedicat** — Auto-Combo e
 
 2. **Combo persistent cu `strategy: "auto"`:** Creați un combo obișnuit prin `POST /api/combos` și setați `strategy: "auto"` plus `config.auto.weights` / `config.auto.candidatePool`. Este folosit același motor de scoring; combo-ul este stocat în `combos` și reutilizabil de ID.
 
-Pentru descoperire, `GET /api/combos/auto` listează fiecare variantă cu pool-ul de candidați rezolvat plus `context_length` / `max_output_tokens` — MAX în ferestrele pool-ului de candidat. Clienții (de exemplu, pluginul opencode) trebuie să facă publicitate acestor valori în loc de `0`: un context zero dezactivează complet compactarea automată a opencode, lăsând sesiunile să crească până când curățarea istoricului gateway-ului distruge contextul. MAX este sigur pentru a face publicitate, deoarece prefiltrul de context combo automat direcționează cererile supradimensionate către candidații cu ferestre mari.
+Pentru descoperire, `GET /api/combos/auto` listează fiecare variantă cu pool-ul de candidați rezolvat plus `context_length` / `max_output_tokens` — MAX în ferestrele pool-ului de candidat. Clienții (de exemplu, pluginul opencode) trebuie să facă publicitate acestor valori în loc de `0`: un context zero dezactivează complet compactarea automată a opencode, lăsând sesiunile să crească până când curățarea istoricului gateway-ului distruge contextul. MAX este sigur pentru a face publicitate, deoarece prefiltrul de context auto-combo direcționează cererile supradimensionate către candidații cu ferestre mari.
 
 ```bash
 # Zero-config usage (no combo creation)
@@ -553,10 +623,10 @@ curl -X POST http://localhost:20128/api/combos \
 
 ### Strategii de ruter automat
 
-Combinările `strategy: "auto"` persistente pot seta `config.routerStrategy` (sau `config.auto.routerStrategy` moștenit) la una dintre:
+Combo-urile `strategy: "auto"` persistente pot seta `config.routerStrategy` (sau `config.auto.routerStrategy` moștenit) la unul dintre:
 
 - `rules` — punctaj ponderat implicit
-- `score` — selectează cel mai mare scor ponderat configurat. Legăturile exacte păstrează ordinea configurată a candidaților; mostrele `explorationRate` existente din grupul complet clasat.
+- `score` — selectează cel mai mare scor ponderat configurat. Legăturile exacte păstrează ordinea configurată a candidaților; mostrele `explorationRate` existente din grupul complet clasat. O conversație în desfășurare rămâne pe modelul său, cu excepția cazului în care altul obține un scor cu cel puțin 0,1 mai mare, fără să socotească un preț mai mic.
 - `cost` / `eco` — cel mai ieftin furnizor sănătos
 - `latency` / `fast` — cea mai mică latență p95 cu penalizare de fiabilitate
 - `sla-aware` / `sla` — preferă candidații care satisfac latența p95, rata de eroare și costul opțional SLOs
@@ -619,9 +689,9 @@ class CostStrategyImpl implements RouterStrategy {
 
 ---
 
-#### 3. `latency` / `fast` — cea mai mică latență p95 cu penalizare pentru fiabilitate
+#### 3. `latency` / `fast` — cea mai mică latență p95 cu penalizare de fiabilitate
 
-Sortează după `p95LatencyMs + (errorRate * 1000)`. Penalizarea ratei de eroare asigură că furnizorii de încredere sunt clasați mai jos, chiar dacă latența lor nominală este scăzută.
+Sortează după `p95LatencyMs + (errorRate * 1000)`. Penalizarea ratei de eroare asigură că furnizorii nesiguri sunt clasați mai jos, chiar dacă latența lor nominală este scăzută.
 
 ```ts
 class LatencyStrategyImpl implements RouterStrategy {
@@ -638,7 +708,7 @@ class LatencyStrategyImpl implements RouterStrategy {
 }
 ```
 
-**Când să utilizați** : sarcinile de lucru sensibile la latență, cum ar fi chatul în timp real, completarea automată sau asistenții de codare interactiv.
+**Când să utilizați** : sarcini de lucru sensibile la latență, cum ar fi chat în timp real, completare automată sau asistenți de codare interactiv.
 
 **Aliasuri** : `latency`, `fast`
 
@@ -695,6 +765,8 @@ class SLAStrategyImpl implements RouterStrategy {
 
 Încearcă** ultimul furnizor bun cunoscut** (dacă este setată) mai întâi, apoi revine la strategia `rules`. Util pentru adezivitatea sesiunii — același furnizor se ocupă de solicitările de urmărire într-o conversație.
 
+Când prețul are cea mai mare greutate (pachetul `cost-saver` sau greutăți personalizate care fac același lucru), acesta punctează modelele acelui furnizor și îl alege pe cel mai bun. Viteza contează doar odată ce fiecare dintre aceste modele are o latență măsurată. O conversație rămâne pe modelul actual, cu excepția cazului în care altul câștigă în mod clar. Cu orice alte greutăți, alege primul model din piscină.
+
 ```ts
 class LKGPStrategyImpl implements RouterStrategy {
   readonly name = "lkgp";
@@ -710,6 +782,17 @@ class LKGPStrategyImpl implements RouterStrategy {
         (c) => c.provider === context.lastKnownGoodProvider && c.circuitBreakerState !== "OPEN"
       );
       if (candidates.length > 0) {
+        if (weighsPriceMost(context.weights)) {
+          const guessed = candidates.some((c) => c.latencyAssumed);
+          const scored = getStrategy("score").select(candidates, {
+            ...context,
+            weights: guessed
+              ? { ...context.weights, latencyInv: 0, stability: 0 }
+              : context.weights,
+            explorationRate: 0,
+          });
+          return { ...scored, strategy: this.name /* ... */ };
+        }
         return { provider: candidates[0].provider /* ... */ };
       }
     }
@@ -804,7 +887,7 @@ Câmpuri (validate printr-o schemă strictă la salvare și din nou la momentul 
 
 Generatorul de combinații arată aceste câmpuri când strategia routerului este `decision`, cu descrierile generate ca substituenți și un** Decizia de testare** butonul care apelează `POST /api/combos/decision-preview` o dată cu setările nesalvate (același steag).
 
-**Când să utilizați** : trafic cu dificultăți mixte în care doriți ca nivelul să fie ales la cerere de către un clasificator pe care îl alegeți, nu de către Nadir în mod specific.
+**Când să utilizați** : trafic cu dificultăți mixte în care doriți ca nivelul selectat la cerere de către un clasificator pe care îl alegeți, nu de către Nadir în mod specific.
 
 **Alias** : `decision` (fără alias)
 

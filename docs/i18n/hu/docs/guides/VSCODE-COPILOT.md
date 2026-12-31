@@ -12,7 +12,7 @@
 | **Telepítés (Nyissa meg a VSX)** | [Open VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — requires compatible language-model provider and chat APIs |
 | **Forrás / problémák**           | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                              |
 | **Megköveteli**                  | VS Code 1.104 + (1.122 +, ha GitHub bejelentkezés vagy Copilot terv nélkül használhatod)                                        |
-| **Jelenlegi kiadás**             | OmniCopilot v1.5.5 mindkét boltban (megjelenés: 2026-12-13)                                                                     |
+| **Jelenlegi kiadás**             | OmniCopilot v1.5.6 mindkét boltban (megjelenés: 2026-12-29)                                                                     |
 
 Pillanatkép tárolása bekapcsolva** 2026-12-02 (13:25 UTC)** , jelenlegi kiadás:** 54 469 Marketplace-telepítés** és** 23 856 nyílt VSX letöltés** . Ezek különböző bolti mutatók, nem pedig kombinált felhasználók száma. Források: [Marketplace](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) és [Open VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
@@ -24,7 +24,7 @@ A nyílt VSX elérhetősége önmagában nem biztosítja a kompatibilitást az a
 
 ## Beállítás
 
-1. **Fuss OmniRoute** — `npm install -g omniroute && omniroute` (műszerfal a `http://localhost:20128`).
+1. **Fuss OmniRoute** : telepítse `npm install -g --ignore-scripts --include=optional omniroute`-vel, majd futtassa `omniroute` (műszerfal a `http://localhost:20128`).
 2. **Telepítse a bővítményt** — keressen a "OmniRoute" kifejezésre a Bővítmények nézetben.
 3. **Csatlakozás** — tartsa meg az alapértelmezett `http://localhost:20128`, vagy állítsa be a kiszolgálón URL és API kulcsot**OmniRoute: Kapcsolat kezelése** .
 4. **Válassz egy modellt** — Copilot Chat → modellválasztó →** Modellek kezelése…** →**OmniRoute** , majd jelölje be, amit szeretne.
@@ -32,9 +32,9 @@ A nyílt VSX elérhetősége önmagában nem biztosítja a kompatibilitást az a
 A csatlakozási beállításokhoz nyissa meg a**OmniRoute ikonra a tevékenységsávon** (vagy futtassa `OmniRoute: Manage Connection`), és állítsa be:
 
 - **URL szerver** — a kiszolgáló gyökerét, pl. `http://omniroute.example.com:20128`. A `/v1` utótagot a kiterjesztés fűzi hozzá; ne tartalmazza.
-- **API kulcs** — szükséges, ha a kiszolgáló következtetési hitelesítési szabályzata megköveteli. VS n keresztül tárolva SecretStorage kód, soha `settings.json` ben; munkaterület-specifikus kulcsok állnak rendelkezésre. Használjon a megjeleníteni kívánt modellekhez engedélyezett kulcsot.
+- **API kulcs** — szükséges, ha a kiszolgáló következtetési hitelesítési házirendje megköveteli. VS n keresztül tárolva SecretStorage kód, soha `settings.json` ben; munkaterület-specifikus kulcsok állnak rendelkezésre. Használjon a megjeleníteni kívánt modellekhez engedélyezett kulcsot.
 
-A bővítmény kapcsolatjelzőt, modellfrissítést, modellkörnyezet- és árképzési metaadatokat (kombinációkat is tartalmaz), streamelt érvelést egy** Gondolkodási erőfeszítés** menü VS Code 1.120 +-n, egy állapotsoros napi határérték-jelző és használati panel (OmniRoute 3.8.50 +), CLI konfiguráció és egy opcionális műszerfali lap. A kiválasztott modell és szerverházirend határozza meg a használható képességeket.
+A bővítmény kapcsolatjelzőt, modellfrissítést, modellkörnyezet- és árképzési metaadatokat (kombinációkat is tartalmaz), streamelt érvelést egy** Gondolkodási erőfeszítés** menü VS Code 1.120 +-n, egy állapotsoros napi határérték-jelző és használati panel (OmniRoute 3.8.50 +), CLI konfiguráció és egy opcionális műszerfali lap. A kiválasztott modell és kiszolgálóházirend határozza meg a használható képességeket.
 
 ---
 
@@ -74,9 +74,9 @@ A látható katalógus követi a szerver konfigurált kapcsolatait, a jogosult k
 
 ## Irányítópult a VS kód lapon belül
 
-A `omnicopilot.dashboardOpen: "editor"` a OmniRoute irányítópultját egy szerkesztő lapon jeleníti meg az egyszerű böngészőn keresztül külső böngésző helyett. A beágyazás az** feliratkozás a szerveren** `DASHBOARD_ALLOW_EMBED=vscode` keresztül, amely a HTML oldalakat `frame-ancestors 'self' vscode-webview:` vel szolgálja ki az alapértelmezett `frame-ancestors 'none'` + `X-Frame-Options: DENY` helyett. A API felület (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) mindkét esetben megtartja a szigorú fejléceket.
+A `omnicopilot.dashboardOpen: "editor"` a OmniRoute irányítópultját egy szerkesztő lapon jeleníti meg az egyszerű böngészőn keresztül, külső böngésző helyett. A beágyazás az** feliratkozás a szerveren** `DASHBOARD_ALLOW_EMBED=vscode` keresztül, amely a HTML oldalakat `frame-ancestors 'self' vscode-webview:` vel szolgálja ki az alapértelmezett `frame-ancestors 'none'` + `X-Frame-Options: DENY` helyett. A API felület (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) mindkét esetben megtartja a szigorú fejléceket.
 
-> **A beágyazáshoz építési idő jelző szükséges.** Next.js az útvonaljegyzékbe fordítja `headers()`, így `next.config.mjs` beolvassa a változót, miközben a köteg épül (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). — egy már felépített szerver elé exportálod, az nem változtat semmit.
+> **A beágyazáshoz építési időjelző szükséges.** Next.js az útvonaljegyzékbe fordítja `headers()`, így `next.config.mjs` beolvassa a változót, miközben a köteg épül (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). Exportálása egy már felépített szerver elé — változtat semmit.
 
 ```bash
 # the variable has to be present on the BUILD command
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Hogyan telepítetted        | Engedélyezheti a beágyazást?                                                                                                      |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| A forrásból                | Állítsa be a változót a build parancsban a fentiek szerint                                                                        |
-| `npm install -g omniroute` | A közzétett csomag egy előre elkészített — csomagot szállít a forrásból                                                           |
-| Docker kép                 | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — a Docker Hubon előre beépített kép nem beágyazható |
+| Hogyan telepítetted    | Engedélyezheti a beágyazást?                                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| A forrásból            | Állítsa be a változót a build parancsban a fentiek szerint                                                                        |
+| npm globális telepítés | A közzétett csomag egy előre elkészített — csomagot szállít a forrásból                                                           |
+| Docker kép             | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — a Docker Hubon előre beépített kép nem beágyazható |
 
 Beágyazott build nélkül az oldal megtagadja a keretezést, a kiterjesztés észleli, hogy a válaszfejlécekből, és visszakerül a külső böngészőbe, — semmi sem törik meg, és ezt egyszer ki is mondja. Lásd [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) és [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273) kiadás.
 

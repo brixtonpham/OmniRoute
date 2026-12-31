@@ -59,7 +59,9 @@ Nota: frases transitorias comunes como**`rate limit`** / `429` son manejados por
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - El partido es un** subcadena que no distingue entre mayúsculas y minúsculas** buscar en la respuesta** cuerpo** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** incorporado** La palabra clave cuenta sólo en las propias palabras del proveedor. Una página HTML proviene de un proxy o un CDN delante del proveedor, por lo que no es un veredicto. Una palabra clave cuyo error solo se repite entre comillas (`Unknown value: '...'`) tampoco lo es.** Costumbre** Las palabras clave no tienen excepción.
 - La terminal `banned` permanente se activa en un cuerpo de señal prohibida en cualquier estado HTTP** excepto 408, 429 y 5xx** (un estado transitorio que solo cita una frase de prohibición no es una prohibición), a través de `markAccountUnavailable` → `checkFallbackError`. el más estrecho**`deactivated`** La etiqueta (`isActive=false` cuando la conexión no tiene claves API de repuesto) se escribe mediante la ruta `chatCore.ts` en línea en**HTTP 401 / 403** (clasificado vía `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Tenga en cuenta que la ruta `markAccountUnavailable()` escribe un estado de terminal _diferente_ —**`expired`** — para la misma señal `ACCOUNT_DEACTIVATED` (a través de `resolveTerminalConnectionStatus`), por lo que la misma prohibición puede aparecer como `deactivated` o `expired` dependiendo de qué ruta manejó la respuesta. (El comentario del código anterior dice "cuando un cuerpo 401 contiene estas cadenas", — que subestima el comportamiento actual).
 - Una conexión `banned` se excluye de la selección en todos los lugares donde se filtran los estados del terminal (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

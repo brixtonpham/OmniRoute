@@ -54,9 +54,9 @@ Filă nouă pentru extragerea conținutului dintr-un URL prin `POST /v1/web/fetc
 
 - Intrare: URL + comutare pe pagină întreagă selector de format + (markdown / text / HTML).
 - Trimite → fetch → render `ScrapeResult.tsx`.
-- `ScrapeResult` redă previzualizarea markdownului + raw toggle.
+- `ScrapeResult` redă previzualizarea reducerii + comutatorul brut.
 - Cap: dacă corp de răspuns >** 256 KB** , UI arată `(truncated, view raw)` și se deschide brut într-un modal Monaco (D21).
-- Panoul de metadate: furnizor (firecrawl/jina-reader/tavily-search/tinyfish/nimble-search/anysearch-search/parallel-search/keenable-search), latență, cost, dimensiunea răspunsului, numărul de linkuri.
+- Panoul de metadate: furnizor (unul dintre `WEB_FETCH_PROVIDERS` în `open-sse/config/webFetchProviders.ts`), latență, cost, dimensiunea răspunsului, numărul de link-uri.
 - Folosește cârligul `useScrapeFetch.ts`.
 
 ### Tabă Comparare
@@ -101,25 +101,56 @@ Rulează același query/URL până la** 4 furnizori în paralel** (D22):
 
 ## Catalogul furnizorilor
 
+### Căutare și răzuire în Context.dev
+
+Alegeți `contextdev-search` pentru a găsi referințe și pentru a citi o pagină publică prin [Context.dev](https://docs.context.dev/keyless). Ambele rute apelează direct Context.dev. Ele rulează numai atunci când sunt selectate în mod explicit și nu folosesc conexiunea AI/ML API Toolbox. Utilizați numai interogări publice și URLs. În amonte primește termenii de căutare și filtrele sau pagina URL și opțiunile de randare.
+
+Cu OmniRoute rulând local, încercați aceste solicitări. Dacă gateway-ul dvs. necesită autentificare, adăugați antetul de autorizare client obișnuit la ambele comenzi.
+
+```sh
+curl -sS http://localhost:20128/v1/search \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"contextdev-search","query":"TypeScript narrowing handbook","max_results":3}'
+
+curl -sS http://localhost:20128/v1/web/fetch \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"contextdev-search","url":"https://www.iana.org/","format":"markdown","include_metadata":true}'
+```
+
+Primul răspuns listează sursele sub `results`. Pentru a citi unul dintre ele, înlocuiți URL din al doilea exemplu cu `url` și inspectați `content` și `metadata`.
+
+| Operațiunea                                                           | Fără o cheie Context.dev                           | Cu o cheie Context.dev                                      |
+| --------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------- |
+| [Căutare](https://docs.context.dev/api-reference/web-scraping/search) | Căutare web cu tarif limitat, până la 10 rezultate | Web sau știri, până la 100 de rezultate                     |
+| [Racla](https://docs.context.dev/api-reference/web-scraping/scrape)   | Markdown, HTML sau link-uri extrase local din HTML | De asemenea, capturi de ecran și așteptări ale selectorului |
+
+Pentru a utiliza o cheie, adăugați o conexiune Context.dev sub** Căutați furnizori** în `/dashboard/providers`. [Ia o cheie](https://www.context.dev/dashboard/api-keys) și ține-o pe gateway. Validarea rulează o căutare cu un singur rezultat. Solicitările cu cheie pot consuma credite, inclusiv validarea. Pentru o căutare cu cheie, gateway-ul înregistrează creditele raportate de Context.dev la prețul plătit pe măsură de 2 USD per 1.000, o estimare pentru alte planuri. Citirile paginilor sunt înregistrate fără preț.
+
+Fără o cheie, căutările și citirile de pagină au o cotă zilnică, destinată încercării serviciului. Când se epuizează, OmniRoute răspunde solicitărilor fără cheie cu HTTP 429 și nu apelează din nou Context.dev până la 00:00 UTC. Cererile cu cheie nu sunt reținute.
+
+Căutarea acceptă și alias-ul `contextdev`. Utilizați interogări de până la 500 de caractere, `language`, `time_range` și `filters.include_domains` sau `filters.exclude_domains`. Știri acceptă doar unul dintre cele 3 domenii incluse, `country` sau `language` și răspunde HTTP 400 la o combinație. Filtrează gazdele excluse la nivel local. Decalajele numerice nu sunt acceptate. Pentru a citi o pagină întreagă, utilizați ruta de preluare cu adâncimea 0. Limitează textul la 100.000 de caractere și răspunsurile din amonte la 4 MiB. Formatul `links` returnează URLs deduplicat în `links`. O captură de ecran este un URL de date în `screenshot_url`.
+
+**Înainte de a reveni la o versiune fără Context.dev** , examinați căutarea salvată și preluați combinațiile care folosesc `contextdev-search` sau aliasul său `contextdev`. O versiune mai veche poate sări peste acea țintă și să trimită cererea unui alt furnizor în combo. Dacă nu rămâne nicio țintă compatibilă, cererea poate eșua cu HTTP 400. Înainte de downgrade, comutați apelanții afectați la un combo cu furnizori aprobați sau întrerupeți-i. După rollback, testați fiecare combo cu o interogare nesensibilă sau URL public și verificați ce furnizor a gestionat-o înainte de a relua traficul. Verificați din nou combinațiile salvate la actualizare, deoarece o țintă Context.dev neschimbată poate deveni activă din nou.
+
 <a id="deepseek-search-and-fetch"></a>
 
 ### DeepSeek Căutare și preluare
 
-The**DeepSeek Căutare** cardul aparține sub** Căutați furnizori** la `/dashboard/providers`, cu funcții de căutare și preluare. Utilizează instrumentele DeepSeek independente APIs, independent de modelul de chat DeepSeek. Adăugați o cheie DeepSeek API la `deepseek-search` sau lăsați rutele de căutare și preluare să reutiliza o conexiune de chat `deepseek` activă. Restricțiile de conectare cu cheia API se aplică în continuare pentru acea rezervă.
+The**DeepSeek Căutare** cardul aparține sub** Căutați furnizori** la `/dashboard/providers`, cu funcții de căutare și de preluare. Utilizează instrumentele DeepSeek independente APIs, independent de modelul de chat DeepSeek. Adăugați o cheie DeepSeek API la `deepseek-search` sau lăsați rutele de căutare și preluare să refolosească o conexiune de chat `deepseek` activă. Restricțiile de conectare cu cheia API se aplică în continuare pentru acea rezervă.
 
 `POST /v1/search` folosește DeepSeek Search numai atunci când cererea îl numește. O solicitare fără `provider` continuă să aleagă dintre ceilalți furnizori de căutare, chiar și atunci când o conexiune DeepSeek este activă.
 
 Utilizați `provider: "deepseek-search"` cu `POST /v1/search` sau `POST /v1/web/fetch` (disponibil și prin instrumentele web existente MCP ). În plus, Căutarea acceptă alias-ul de solicitare `deepseek`. Căutarea acceptă rezultate web, 1–50 de rezultate și interogări de 1–128 de caractere Unicode, inclusiv filtre. `domain_filter`, `language` și day/week/month/year `time_range` mapează la operatorii de interogare. Operatorii de interogare existenți sunt păstrați. `provider_options` acceptă `need_content`, `ori_question` și `localization` bazat pe IP; `content_options.full_page` activează și `need_content`.
 
-Țara, decalajul de paginare, intervalele orare și `content_options.max_characters` sunt respinse în loc să fie ignorate în tăcere. Fetch acceptă HTTP(S) URLs fără acreditări încorporate, returnează numai Markdown, limitează conținutul returnat la 100.000 de caractere și nu acceptă adâncimea de accesare cu crawlere sau așteptarea selectoarelor. Ambele puncte finale din amonte sunt fixe și redirecționările sunt dezactivate pentru a proteja cheia API.
+Țara, compensarea de paginare, intervalele orare și `content_options.max_characters` sunt respinse în loc să fie ignorate în tăcere. Fetch acceptă HTTP(S) URLs fără acreditări încorporate, returnează numai Markdown, limitează conținutul returnat la 100.000 de caractere și nu acceptă adâncimea de accesare cu crawlere sau așteptarea selectoarelor. Ambele puncte finale din amonte sunt fixe și redirecționările sunt dezactivate pentru a proteja cheia API.
 
-Fiecare cerere reușită nevide în amonte costă** 0,00075 USD** , independent de numărul de rezultate. Rezultatele de căutare goale și eșecurile costă zero; răspunsurile de căutare stocate în cache nu fac un alt apel în amonte. Acesta este prețul API de sine stătător: căutările pe care modelul rulează prin instrumentele de pe serverul lui DeepSeek nu sunt facturate la cerere (numai jetoanele de model sunt). Consultați [ghidul oficial Căutare și preluare](https://api-docs.deepseek.com/guides/search/).
+Fiecare cerere reușită în amonte nevide costă** 0,00075 USD** , independent de numărul de rezultate. Rezultatele de căutare goale și eșecurile costă zero; răspunsurile de căutare stocate în cache nu fac un alt apel în amonte. Acesta este prețul API de sine stătător: căutările pe care modelul rulează prin instrumentele de pe serverul lui DeepSeek nu sunt facturate la cerere (numai simbolurile de model sunt). Consultați [ghidul oficial Căutare și preluare](https://api-docs.deepseek.com/guides/search/).
 
 ### Răspuns la catalog
 
 `ProviderCatalog.tsx` expune lista completă de furnizori din `GET /api/search/providers` (extinsă în F4 pentru a include furnizorii de preluare):
 
-| `kind` | `"search"` (24 de furnizori) sau `"fetch"` (firecrawl, jina-reader, tavily-search, tinyfish, nimble-search, anysearch-search, căutare paralelă, keenable-search) |
+| `kind` | `"search"` (`SEARCH_PROVIDERS` în `open-sse/config/searchRegistry.ts`) sau `"fetch"` (`WEB_FETCH_PROVIDERS` în `open-sse/config/webFetchProviders.ts`) |
 
 Starea este** derivate la momentul solicitării** verificând dacă există acreditări și dacă toate cheile sunt în prezent în curs de răcire.
 
@@ -143,7 +174,7 @@ A fost necesară o singură modificare de backend pentru această funcție:
 
 `src/app/api/search/providers/route.ts` a fost extins la:
 
-- Includeți fiecare furnizor de preluare (`firecrawl`, `jina-reader`, `tavily-search`, `tinyfish`, `nimble-search`, `anysearch-search`, `parallel-search`, `keenable-search`) în matrice.
+- Includeți fiecare furnizor de preluare (`WEB_FETCH_PROVIDERS` în `open-sse/config/webFetchProviders.ts`) în matrice.
 - Adăugați `kind: "search" | "fetch"` la fiecare articol.
 - Adăugați `status: "configured" | "missing" | "rate_limited"` derivat din starea acreditării live.
 - Menține compatibilitatea cu versiunea inversă — câmpurile existente (`id`, `name`, etc.) neschimbate.

@@ -59,7 +59,9 @@ Google Cloud Code/ Antigravity վերադարձրեք այն որպես `403 VAL
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - Խաղը ա** մեծատառերի նկատմամբ զգայուն ենթատող** որոնել պատասխանի վրա** մարմինը** (`isAccountDeactivated`, `accountFallback.ts`).
+- Ա** ներկառուցված** հիմնաբառը հաշվվում է միայն մատակարարի սեփական խոսքերով: HTML էջը գալիս է պրոքսիից կամ CDN ից՝ մատակարարի դիմաց, ուստի դա դատավճիռ չէ: Հիմնաբառը, որը սխալը կրկնվում է միայն չակերտների միջև (`Unknown value: '...'`) նույնպես մեկ չէ:** Պատվերով** հիմնաբառերը բացառություն չունեն:
 - `banned` մշտական տերմինալացումը կրակում է արգելված ազդանշանային մարմնի վրա ցանկացած HTTP կարգավիճակի դեպքում** բացառությամբ 408, 429 և 5xx** (անցողիկ կարգավիճակը, որը մեջբերում է միայն արգելքի արտահայտությունը, արգելք չէ), `markAccountUnavailable` → `checkFallbackError` միջոցով: Ավելի նեղ**`deactivated`** պիտակը (`isActive=false`, երբ կապը չունի պահեստային API ստեղներ) գրված է ներկառուցված `chatCore.ts` ճանապարհով**HTTP 401 / 403** (դասակարգված է `classifyProviderError` → `ACCOUNT_DEACTIVATED` միջոցով): Նկատի ունեցեք, որ `markAccountUnavailable()` ճանապարհը գրում է _different_ տերմինալի կարգավիճակ —**`expired`** — նույն `ACCOUNT_DEACTIVATED` ազդանշանի համար ( `resolveTerminalConnectionStatus` միջոցով), այնպես որ նույն արգելքը կարող է հայտնվել որպես `deactivated` կամ `expired` կախված նրանից, թե որ ճանապարհն է մշակել պատասխանը: (Հին կոդի մեկնաբանության մեջ ասվում է «երբ 401 մարմինը պարունակում է այս տողերը», —, որը թերագնահատում է ներկայիս վարքագիծը:)
 - `banned` կապը բացառվում է ընտրությունից ամենուր, որտեղ տերմինալի կարգավիճակները զտված են (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`):
 

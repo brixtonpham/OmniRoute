@@ -59,7 +59,9 @@ Google Cloud Code / Antigravity ត្រឡប់វាជា `403 VALIDATION_R
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - ការប្រកួតគឺ ក** ខ្សែអក្សររងដែលមិនប្រកាន់អក្សរតូចធំ** ស្វែងរកការឆ្លើយតប** រាងកាយ** (`isAccountDeactivated`, `accountFallback.ts`) ។
+- ក** ភ្ជាប់មកជាមួយ** ពាក្យគន្លឹះរាប់តែនៅក្នុងពាក្យផ្ទាល់របស់អ្នកផ្តល់សេវាប៉ុណ្ណោះ។ ទំព័រ HTML ចេញមកពីប្រូកស៊ី ឬ CDN នៅចំពោះមុខអ្នកផ្តល់សេវា ដូច្នេះវាមិនមែនជាសាលក្រមទេ។ ពាក្យគន្លឹះដែលកំហុសកើតឡើងម្តងទៀតរវាងសម្រង់ (`Unknown value: '...'`) មិនមែនជាមួយទេ។** ផ្ទាល់ខ្លួន** ពាក្យគន្លឹះក៏មិនមានករណីលើកលែងដែរ។
 - ការបញ្ចប់ `banned` ជាអចិន្ត្រៃយ៍នឹងឆេះនៅលើតួសញ្ញាហាមឃាត់នៅស្ថានភាព HTTP ណាមួយ។** លើកលែងតែ 408, 429 និង 5xx** (ស្ថានភាពបណ្តោះអាសន្នដែលគ្រាន់តែដកស្រង់ឃ្លាហាមឃាត់មិនមែនជាការហាមឃាត់) តាមរយៈ `markAccountUnavailable` → `checkFallbackError`។ តូចចង្អៀត**`deactivated`** ស្លាក (`isActive=false` នៅពេលដែលការតភ្ជាប់មិនមានគ្រាប់ចុច API ទំនេរ) ត្រូវបានសរសេរដោយផ្លូវ `chatCore.ts` ខាងក្នុង**HTTP 401/403** (ចាត់ថ្នាក់តាមរយៈ `classifyProviderError` → `ACCOUNT_DEACTIVATED`) ។ ចំណាំផ្លូវ `markAccountUnavailable()` សរសេរស្ថានភាពស្ថានីយ _different_ —**`expired`** — សម្រាប់សញ្ញា `ACCOUNT_DEACTIVATED` ដូចគ្នា (តាមរយៈ `resolveTerminalConnectionStatus`) ដូច្នេះការហាមឃាត់ដូចគ្នាអាចលេចចេញជា `deactivated` ឬ `expired` អាស្រ័យលើផ្លូវណាដែលគ្រប់គ្រងការឆ្លើយតប។ (សេចក្តីអធិប្បាយកូដចាស់និយាយថា "នៅពេលដែលតួ 401 មានខ្សែអក្សរទាំងនេះ" — ដែលបង្ហាញពីអាកប្បកិរិយាបច្ចុប្បន្ន។ )
 - ការភ្ជាប់ `banned` ត្រូវបានដកចេញពីការជ្រើសរើសគ្រប់ទីកន្លែងដែលស្ថានភាពស្ថានីយត្រូវបានត្រង (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`)។
 
@@ -151,12 +154,12 @@ Fail-safe៖ ប្រសិនបើការស្វែងរក flag ឬ set
 
 ## ឯកសារប្រភព
 
-| ចំណុចពាក់ព័ន្ធ                                        | ឯកសារ                                                                                                         |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| តារាងសញ្ញា + ការផ្គូផ្គង                              | `open-sse/services/accountFallback.ts`                                                                        |
-| ការកំណត់ស្ថានភាពចុងក្រោយ / ការរក្សាទុក                | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
-| វិសាលភាពនៃការបិទដោយស្វ័យប្រវត្តិ                      | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
-| ការចាត់ថ្នាក់ក្នុងបន្ទាត់                             | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
+| ចំណុចពាក់ព័ន្ធ                                  | ឯកសារ                                                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| តារាងសញ្ញា + ការផ្គូផ្គង                       | `open-sse/services/accountFallback.ts`                                                                        |
+| ការកំណត់ស្ថានភាពចុងក្រោយ / ការរក្សាទុក            | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
+| វិសាលភាពនៃការបិទដោយស្វ័យប្រវត្តិ                  | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
+| ការចាត់ថ្នាក់ក្នុងបន្ទាត់                         | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
 | ការមិនរាប់បញ្ចូលការស្ដារឡើងវិញសម្រាប់ស្ថានភាពចុងក្រោយ | `src/lib/quota/connectionRecovery.ts`                                                                         |
-| ការផ្ទុកពាក្យគន្លឹះផ្ទាល់ខ្លួននៅពេលដំណើរការ           | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
-| ចំណុចប្រទាក់អ្នកប្រើសម្រាប់ការកំណត់                   | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |
+| ការផ្ទុកពាក្យគន្លឹះផ្ទាល់ខ្លួននៅពេលដំណើរការ          | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
+| ចំណុចប្រទាក់អ្នកប្រើសម្រាប់ការកំណត់                  | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |

@@ -52,7 +52,9 @@ Google Cloud Code / Antigravity آن را به صورت `403 VALIDATION_REQUIRED
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -63,8 +65,9 @@ upstream error response
 ```
 
 - مسابقه یک است** رشته فرعی حساس به حروف کوچک و بزرگ** جستجو در پاسخ** بدن** (`isAccountDeactivated`، `accountFallback.ts`).
-- ترمینال دائمی `banned` در هر وضعیت HTTP روی بدنه سیگنال ممنوعه شلیک می کند** به جز 408، 429 و 5xx** (وضعیت گذرا که فقط یک عبارت ممنوعیت را نقل می کند، ممنوعیت نیست)، از طریق `markAccountUnavailable` → `checkFallbackError`. باریک تر**`deactivated`** برچسب (`isActive=false` هنگامی که اتصال کلید API یدکی ندارد) توسط مسیر `chatCore.ts` درون خطی در**HTTP 401 / 403** (طبقه بندی شده از طریق `classifyProviderError` → `ACCOUNT_DEACTIVATED`). توجه داشته باشید که مسیر `markAccountUnavailable()` وضعیت ترمینال _different_ — را می نویسد**`expired`** — برای همان سیگنال `ACCOUNT_DEACTIVATED` (از طریق `resolveTerminalConnectionStatus`)، بنابراین بسته به مسیری که پاسخ را مدیریت میکند، همان ممنوعیت میتواند به صورت `deactivated` یا `expired` ظاهر شود. (نظر کد قدیمی تر می گوید "زمانی که بدنه 401 حاوی این رشته ها باشد" — که رفتار فعلی را کمتر نشان می دهد.)
-- هر جا که وضعیت ترمینال فیلتر شود، یک اتصال `banned` از انتخاب حذف می شود (`isTerminalConnectionStatus`، combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
+- الف** ساخته شده است** کلمه کلیدی فقط در کلمات خود ارائه دهنده حساب می شود. یک صفحه HTML از یک پروکسی یا یک CDN در مقابل ارائه دهنده می آید، بنابراین یک حکم نیست. کلمه کلیدی که خطا فقط بین نقل قول ها تکرار می شود (`Unknown value: '...'`) نیز یکی نیست.** سفارشی** کلمات کلیدی هیچ استثنایی ندارند.
+- ترمینال دائمی `banned` در هر وضعیت HTTP روی بدنه سیگنال ممنوعه شلیک می شود** به جز 408، 429 و 5xx** (وضعیت گذرا که فقط یک عبارت ممنوعیت را نقل می کند، ممنوعیت نیست)، از طریق `markAccountUnavailable` → `checkFallbackError`. باریک تر**`deactivated`** برچسب (`isActive=false` هنگامی که اتصال کلید API یدکی ندارد) توسط مسیر `chatCore.ts` درون خطی در**HTTP 401 / 403** (طبقه بندی شده از طریق `classifyProviderError` → `ACCOUNT_DEACTIVATED`). توجه داشته باشید که مسیر `markAccountUnavailable()` وضعیت ترمینال _different_ — را می نویسد**`expired`** — برای همان سیگنال `ACCOUNT_DEACTIVATED` (از طریق `resolveTerminalConnectionStatus`)، بنابراین بسته به مسیری که پاسخ را مدیریت میکند، همان ممنوعیت میتواند به صورت `deactivated` یا `expired` ظاهر شود. (نظر کد قدیمی تر می گوید "زمانی که بدنه 401 حاوی این رشته ها باشد" — که رفتار فعلی را کمتر نشان می دهد.)
+- هر جا که وضعیت ترمینال فیلتر شود، یک اتصال `banned` از انتخاب حذف می شود (`isTerminalConnectionStatus`، `QUOTA_BLOCKING_CONNECTION_STATUSES` ترکیبی).
 
 ## دامنه — کدام ارائهدهندگان اسکن میشوند
 

@@ -13,97 +13,66 @@ u r-reġistrazzjoni ta' aġenti personalizzati. Dawn huma rotot ta' ġestjoni lo
 API pubblika biex jitnedew proċessi jew jintbagħtu prompts. L-`AcpManager` intern
 ma jsirx awtomatikament alternattiva ta' fornitur HTTP.
 
-## Kuntratti rreġistrati
+## Kuntratti reġistrati
 
-`config/cli-tools-manifest.json` huwa s-sors awtorevoli għall-binarji, l-argumenti,
-u l-modalitajiet backend integrati għat-tnedija. Ir-reġistru jidderiva d-definizzjonijiet tiegħu
-minn dak il-manifest. Is-sejbien jinżamm fil-cache għal 60 sekonda.
+`config/cli-tools-manifest.json` huwa s-sors tal-verità għal binarji tat-tnedija, argumenti u modi ta 'backend integrati. Ir-reġistru joħroġ id-definizzjonijiet tiegħu minn dak il-manifest. Is-sejbien huwa cache għal 60 sekonda.
 
-- `acp`: il-kuntratt ta' Gemini jniedi `gemini --experimental-acp` u jikkomunika
-  permezz ta' ACP JSON-RPC delimitat b'linji ġodda bl-użu tal-SDK uffiċjali ta' TypeScript.
-- `stdio-adapter`: kuntratti rreġistrati oħra jżommu l-adapter tradizzjonali b'input
-  delimitat b'linji ġodda u output fuq stdout. Perjodu ta' inattività tal-output ta' żewġ sekondi jtemm ir-risposta tiegħu.
-  Dan l-adapter **ma** jiċċertifikax appoġġ nattiv għal ACP għal dawk is-CLIs.
+- `acp`: il-kuntratt Gemini iniedi `gemini --acp`. L-entrata separata Antigravity CLI (`agy`) tinvestiga `agy --version` u tniedi `agy acp`. It-tnejn jużaw ACP JSON-RPC delimitat minn linja ġdida permezz tal- TypeScript SDK uffiċjali.
+- `stdio-adapter`: kuntratti reġistrati oħra jżommu l-adapter newline-input, stdout-output legacy. Perjodu inattiv tal-output ta' żewġ sekondi jispiċċa r-rispons tiegħu. Dan l-adapter jagħmel** le** jiċċertifika appoġġ nattiv ACP għal dawk CLIs.
 
-Gemini jiddokumenta l-flag tat-tnedija fir-[referenza tas-CLI](https://geminicli.com/docs/cli/cli-reference/).
-Il-klijent juża l-[SDK uffiċjali ta' ACP](https://github.com/agentclientprotocol/typescript-sdk)
-għall-inizjalizzazzjoni, il-ħolqien ta' sessjoni, it-talbiet ta' prompts, in-notifiki, u l-kanċellazzjoni.
+Ara d-dokumentazzjoni tat-tnedija uffiċjali għal [Gemini CLI](https://geminicli.com/docs/cli/cli-reference/) u [Antigravity CLI](https://antigravity.google/docs/ide/extensions/acp/). Il-klijent juża l- [ACP SDK uffiċjali](https://github.com/agentclientprotocol/typescript-sdk) għall-inizjalizzazzjoni, il-ħolqien ta 'sessjoni, talbiet fil-pront, notifiki, u kanċellazzjoni.
 
-Id-definizzjonijiet ta' aġenti personalizzati jibqgħu kuntratti ta' tnedija kkontrollati mill-amministratur.
-Ir-reġistrazzjoni ta' binarju u argumenti tagħti lil dak il-proċess il-privileġġi ta'
-eżekuzzjoni lokali tal-utent tas-server; ir-reġistrazzjoni mhijiex sandbox. Is-sondi tal-verżjoni jaċċettaw
-biss l-eżegwibbli rreġistrat u flag tal-verżjoni rikonoxxut.
+Id-definizzjonijiet tad-dwana tal-aġent jibqgħu kuntratti tat-tnedija kkontrollati mill-amministratur. Ir-reġistrazzjoni ta 'binarju u argumenti għotjiet li jipproċessaw il-privileġġi ta' eżekuzzjoni lokali tal-utent tas-server; ir-reġistrazzjoni mhix sandbox. Is-sondi tal-verżjoni jaċċettaw biss l-eżekutibbli reġistrat u l-marka tal-verżjoni rikonoxxuta.
 
-## API interna tat-tnedija
+## Tnedija interna API
 
 ```typescript
 import { acpManager } from "@/lib/acp";
 
 const session = acpManager.spawn("gemini", {
   cwd: process.cwd(),
-  // Għaddi biss il-varjabbli tal-fornitur assenjati apposta lil dan l-aġent.
+  // Pass only the provider variables deliberately assigned to this agent.
   env: {
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
   },
 });
 
 try {
-  const response = await acpManager.sendPrompt(session.id, "Spjega dan il-proġett", 120_000);
-  // Uża r-risposta fl-applikazzjoni li għamlet is-sejħa.
+  const response = await acpManager.sendPrompt(session.id, "Explain this project", 120_000);
+  // Consume response in the calling application.
 } finally {
   acpManager.kill(session.id);
 }
 ```
 
-`spawn(agentId, options)` jirriżolvi l-eżegwibbli u l-argumenti mid-definizzjoni
-rreġistrata. L-uniċi għażliet tas-sejjieħ huma `cwd` u `env`; il-firma l-antika
-`spawn(agentId, binary, args, env)` u s-sostituzzjonijiet tal-eżegwibbli
-jiġu rrifjutati. Il-kuntratti ta' tnedija HTTP mhumiex appoġġati minn dan il-manager.
+`spawn(agentId, options)` issolvi l-eżekutibbli u l-argumenti mid-definizzjoni reġistrata u jaċċetta `cwd` u `env` bħala l-għażliet ta 'tnedija tiegħu. Kodiċi tal-applikazzjoni affidabbli jista 'jgħaddi t-tielet argument separat `httpMcpServers` u callback tal-aġġornament tal-għodda għal sessjoni nattiva. L-għotja awtomatika hija vojta. L-aġent għandu jirreklama l-appoġġ HTTP MCP qabel ma jirċievi xi deskritturi tas-server `session/new`. Il-maniġer jaqbad l-għotja fit-tnedija u juża l-istess valuri għall-ħolqien tas-sessjoni. It-tnedija ta ' Antigravity tuża `--process-per-session` għal għotja bħal din.
 
-Il-proċess child jiret l-istess allowlist tas-sistema operattiva, tat-terminal, tal-locale,
-u taċ-ċertifikati bħall-lanċjaturi tas-CLI. Is-sigrieti tas-server/tal-fornitur ma jiġux ikkupjati
-mill-ambjent parent. Il-kredenzjali meħtieġa mis-CLI magħżul għandhom jiġu mgħoddija
-b'mod espliċitu jew ipprovduti permezz tal-awtentikazzjoni lokali ta' dik is-CLI stess. Il-proċess child
-xorta jkollu l-permessi tas-sistema tal-fajls tal-utent lokali u jista' jaqra l-konfigurazzjoni tiegħu stess.
+It-tifel jiret l-istess sistema operattiva, terminali, lokali, u lista ta' permessi taċ-ċertifikati bħall-lanċjaturi CLI. sigrieti Server/provider mhumiex ikkupjati mill-ambjent ġenitur. Il-kredenzjali meħtieġa mill- CLI magħżul għandhom jiġu mgħoddija b'mod espliċitu jew ipprovduti permezz tal-awtentikazzjoni lokali ta' dak CLI stess. It-tifel għad għandu l-permessi tas-sistema tal-fajls tal-utent lokali u jista' jaqra l-konfigurazzjoni tiegħu stess.
 
-## Ċiklu tal-ħajja nattiv u limiti
+## Ċiklu tal-ħajja indiġeni u limiti
 
-1. Niedi l-binarju rreġistrat, inizjalizza ACP, u oħloq sessjoni b'għerqha
-   fid-direttorju tax-xogħol magħżul. L-inizjalizzazzjoni għandha limitu ta' għaxar sekondi.
-2. Ibgħat prompt u iġbor in-notifiki testwali għal dik is-sessjoni biss.
-   It-tlestija hija r-risposta RPC tal-prompt, mhux perjodu ta' silenzju fuq stdout.
-3. Uża skadenza waħda għall-prompt, inkluża kwalunkwe inizjalizzazzjoni mhux mitmuma; il-valur
-   predefinit huwa 120 sekonda. Prompts konkorrenti fl-istess proċess jiġu rrifjutati.
-4. Meta jinqabeż il-limitu taż-żmien nattiv, ipprova `session/cancel` u waqqaf il-proċess. Tieqa
-   limitata ta' 100 ms tippermetti li n-notifika tintbagħat kollha qabel it-twaqqif.
-5. Agħlaq l-istat tat-trasport u neħħi s-sessjoni meta l-inizjalizzazzjoni tfalli, il-
-   konnessjoni tingħalaq, il-proċess jintemm, jew is-sejjieħ iwaqqfu.
+1. Spawn il-binarju reġistrat, inizjalizza ACP, u oħloq sessjoni msejsa fid-direttorju tax-xogħol magħżul. L-inizjalizzazzjoni għandha limitu ta' għaxar sekondi.
+2. Ibgħat notifiki fil-pront u iġbor test għal dik is-sessjoni biss. `sendPromptResult` jirritorna t-test maqbud u r-raġuni rapportata fir-rispons RPC fil-pront nattiv. `sendPrompt` jirritorna test għal kwalunkwe backend.
+3. Uża skadenza waħda fil-pront, inkluż kwalunkwe inizjalizzazzjoni mhux mitmuma; l-inadempjenza hija 120 sekonda. Promps konkorrenti fl-istess proċess huma miċħuda.
+4. Fuq native timeout, ipprova `session/cancel` u ittemm il-proċess. Tieqa delimitata ta' 100 ms tħalli n-notifika titlaħlaħ qabel it-terminazzjoni.
+5. Agħlaq l-istat tat-trasport u neħħi s-sessjoni meta l-inizjalizzazzjoni tfalli, il-konnessjoni tagħlaq, il-proċess joħroġ, jew min iċempel joqtolha.
 
-It-talbiet għall-permessi tal-għodod jiġu miċħuda. Ma jiġu ddikjarati l-ebda kapaċitajiet tal-klijent
-għas-sistema tal-fajls jew għat-terminal. Dawn ir-restrizzjonijiet ma jpoġġux il-binarju child innifsu
-f'sandbox u lanqas ma jissostitwixxu s-settings ta' awtorizzazzjoni tas-CLI stess.
+It-talbiet għal permess għall-għodda huma miċħuda. L-ebda sistema ta 'fajls jew kapaċitajiet ta' klijent terminali huma reklamati. Dawn ir-restrizzjonijiet ma sandbox il-binarju tat-tfal innifsu jew jissostitwixxu s-settings ta 'awtorizzazzjoni ta' CLI stess.
 
-Kemm it-test nattiv kif ukoll stdout/stderr tradizzjonali jżommu mhux aktar minn 1 MiB ta' karattri,
-filwaqt li jżommu l-output l-aktar reċenti flimkien ma' avviż ta' qtugħ. Frame nattiv individwali
-fuq il-wire huwa limitat għal 2 MiB ta' bytes qabel l-ipproċessar mill-SDK. Il-buffers jiġu ssettjati mill-ġdid għal kull prompt.
+Kemm it-test nattiv kif ukoll stdout/stderr -legat iżommu l-iktar 1 MiB ta’ karattri, u jżommu l-aktar output ġdid b’avviż ta’ truncation. Qafas tal-wajer indiġenu individwali huwa limitat għal 2 MiB ta 'bytes qabel SDK parsing. Buffers reset kull pront.
 
-`kill(sessionId)` jibgħat SIGTERM, imbagħad SIGKILL wara ħames sekondi jekk il-proċess
-ma jkunx intemm. Meta l-prompts tradizzjonali jaqbżu l-limitu taż-żmien, il-listeners u t-timers jiġu rilaxxati iżda
-s-sessjoni tibqa' disponibbli għal prompt ieħor; is-sejjieħa jibqgħu responsabbli biex jużaw
-`kill()` jew `killAll()` meta jispiċċaw.
+`kill(sessionId)` jibgħat SIGTERM, imbagħad SIGKILL wara ħames sekondi jekk il-proċess ma jkunx ħareġ. Il-timeouts fil-pront tal-wirt jirrilaxxaw lis-semmiegħa u t-tajmers iżda jħallu s-sessjoni disponibbli għal pront ieħor; min iċempel jibqa' responsabbli għal `kill()` jew `killAll()` meta jkun lest.
 
 ## Avvenimenti u spezzjoni
 
-Il-manager jarmi `stdout`, `stderr`, u `exit`, kull wieħed b'`sessionId`.
-`sessionError` jirrapporta żball tat-trasport sanitizzat. L-avveniment ta' kompatibbiltà `error`
-jinħareġ biss meta jkollu abbonat, sabiex binarju nieqes ma jkunx jista'
-jikkawża żball EventEmitter mhux immaniġġjat.
+Il-maniġer jarmi `stdout`, `stderr`, u `exit`, kull wieħed bi `sessionId`. `sessionError` jirrapporta żball tat-trasport sanitizzat. L-avveniment `error` tal-kompatibilità jiġi emess biss meta jkollu abbonat, għalhekk binarju nieqes ma jistax jikkawża żball EventEmitter mhux immaniġġjat.
+
+Is-callback tal-aġġornament tal-għodda fakultattiva josserva notifiki `tool_call` u `tool_call_update` għad-dawran attwali tas-sessjoni ta' oriġini. Kull aġġornament iġorr is-sejħa ta' l-għodda ID u jista' jinkludi data dwar ir-riżultat jew l-iżball. Il-ħaddiem iwettaq is-sejħa tal-għodda u jirċievi r-riżultat tiegħu direttament. Ittratta t-tagħbija kollha osservata bħala dejta mhux fdata.
 
 - `getSession(sessionId)` jirritorna sessjoni ġestita jew `undefined`.
-- `getActiveSessions()` jeskludi sessjonijiet imwaqqfa jew li qed jitwaqqfu.
-- `sendInput(sessionId, input)` huwa disponibbli biss għal adapter tradizzjonali attiv;
-  ACP nattiv jirrifjuta input mhux ipproċessat biex jipproteġi l-fluss JSON-RPC tiegħu.
-- `killAll()` itemm kull sessjoni ġestita minn dik l-istanza.
+- `getActiveSessions()` jeskludi sessjonijiet imwaqqaf jew waqfien.
+- `sendInput(sessionId, input)` huwa disponibbli biss għal adapter wirt ħaj; ACP nattiv jirrifjuta l-input mhux ipproċessat biex jipproteġi n-nixxiegħa JSON-RPC tiegħu.
+- `killAll()` itemm kull sessjoni mmexxija minn dik l-istanza.
 
 ## Limiti tal-validazzjoni
 

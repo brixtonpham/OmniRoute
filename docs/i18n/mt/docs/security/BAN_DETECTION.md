@@ -51,7 +51,9 @@ Nota: frażijiet temporanji komuni bħal**`rate limit`** / `429` huma ttrattati 
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -62,6 +64,7 @@ upstream error response
 ```
 
 - Il-logħba hija a** substring insensittiv għall-każ** fittex fuq ir-rispons** korp** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** inkorporat** keyword jgħodd biss fi kliem il-fornitur stess. Paġna HTML tiġi minn prokura jew CDN quddiem il-fornitur, għalhekk mhix verdett. Keyword li l-iżball jirrepeti biss bejn il-kwotazzjonijiet (`Unknown value: '...'`) mhix waħda lanqas.** Custom** keywords m'għandhom l-ebda eċċezzjoni.
 - It-terminalizzazzjoni permanenti `banned` tispara fuq korp ta 'sinjal ipprojbit fi kwalunkwe status HTTP** ħlief 408, 429 u 5xx** (status temporanju li jikkwota biss frażi ta' projbizzjoni mhuwiex projbizzjoni), permezz `markAccountUnavailable` → `checkFallbackError`. L-idjaq**`deactivated`** it-tikketta (`isActive=false` meta l-konnessjoni ma jkollha l-ebda ċwievet API żejda) hija miktuba mill-mogħdija `chatCore.ts` inline fuq**HTTP 401 / 403** (klassifikati permezz `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Innota l-passaġġ `markAccountUnavailable()` jikteb status terminali _differenti_ —**`expired`** — għall-istess sinjal `ACCOUNT_DEACTIVATED` (permezz `resolveTerminalConnectionStatus`), għalhekk l-istess projbizzjoni tista' tispiċċa jew `deactivated` jew `expired` skont liema mogħdija ttrattat ir-rispons. (Il-kumment tal-kodiċi antik jgħid "meta korp 401 ikun fih dawn il-kordi" — li jissottovaluta l-imġieba attwali.)
 - Konnessjoni `banned` hija eskluża mill-għażla kull fejn l-istatus tat-terminal huma ffiltrati (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

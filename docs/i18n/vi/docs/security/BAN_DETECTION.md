@@ -59,7 +59,9 @@ Lưu ý: các cụm từ thoáng qua phổ biến như**`rate limit`** / `429` �
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - Trận đấu là một** chuỗi con không phân biệt chữ hoa chữ thường** tìm kiếm trên phản hồi** thân hình** (`isAccountDeactivated`, `accountFallback.ts`).
+- MỘT** tích hợp sẵn** từ khóa chỉ được tính theo lời nói của chính nhà cung cấp. Trang HTML đến từ proxy hoặc CDN trước nhà cung cấp nên đây không phải là phán quyết. Một từ khóa mà lỗi chỉ lặp lại giữa các dấu ngoặc kép (`Unknown value: '...'`) cũng không phải là một từ khóa.** Phong tục** từ khóa không có ngoại lệ.
 - Thiết bị đầu cuối `banned` vĩnh viễn kích hoạt trên phần thân tín hiệu bị cấm ở bất kỳ trạng thái HTTP** ngoại trừ 408, 429 và 5xx** (trạng thái nhất thời chỉ trích dẫn một cụm từ cấm không phải là lệnh cấm), qua `markAccountUnavailable` → `checkFallbackError`. Càng hẹp**`deactivated`** nhãn (`isActive=false` khi kết nối không có khóa API dự phòng) được ghi bởi đường dẫn `chatCore.ts` nội tuyến trên**HTTP 401 / 403** (được phân loại qua `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Lưu ý đường dẫn `markAccountUnavailable()` ghi trạng thái đầu cuối _other_ —**`expired`** — cho cùng một tín hiệu `ACCOUNT_DEACTIVATED` (thông qua `resolveTerminalConnectionStatus`), do đó, cùng một lệnh cấm có thể xuất hiện dưới dạng `deactivated` hoặc `expired` tùy thuộc vào đường dẫn nào xử lý phản hồi. (Nhận xét mã cũ hơn cho biết "khi nội dung 401 chứa các chuỗi này" — thể hiện rõ hành vi hiện tại.)
 - Kết nối `banned` bị loại khỏi lựa chọn ở mọi nơi trạng thái thiết bị đầu cuối được lọc (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

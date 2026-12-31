@@ -10,6 +10,8 @@ OmniRoute memiliki tiga mekanisme ketahanan yang berbeda namun terkait. Masing-m
 
 > Sumber: [diagrams/resilience-3layers.mmd](../diagrams/resilience-3layers.mmd)
 
+<!-- -->
+
 > **Prioritas env-vs-dashboard untuk peralihan ketahanan.** Tombol ketahanan keikutsertaan yang diunggulkan dari lingkungan — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — hanya menyediakan _default_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`). Boolean bertahan di `resilienceSettings` (Dashboard →** Pengaturan → Ketahanan** / `PATCH /api/resilience`, disimpan dalam `key_value`) memenangkan nilai env: normalisasi (`toBoolean`, `src/lib/resilience/settings/normalize.ts`) mempertahankan boolean yang disimpan setiap kali ada. Menyetel env var ke `true` pada penerapan di mana dasbor sudah menyimpan `false` oleh karena itu tidak mengubah apa pun — balikkan tombolnya** Pengaturan → Ketahanan** (atau kosongkan bidang yang disimpan) sebagai gantinya.
 
 ## 1. Penyedia Pemutus Arus
@@ -84,7 +86,7 @@ Di bawah ambang batas penyedianya** bukan** dianggap pendinginan; kesuksesan mem
 
 - basis OAuth : 5 detik
 - Basis kunci API: 3 detik
-- Kunci API 429: lebih memilih `Retry-After` hulu /reset headers/parseable teks reset
+- Kunci API 429: lebih memilih teks pengaturan ulang `Retry-After` /reset headers/parseable hulu
 - Mundur: `baseCooldownMs * 2 ** failureIndex`
 
 **Penundaan percobaan ulang per penyedia.** Halaman detail penyedia memiliki a** Coba lagi penundaan** pilih (Otomatis, 15 detik hingga 1 jam). Ini menghemat `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, hingga `PATCH /api/resilience`). Ketika kesalahan batas kecepatan tidak membawa petunjuk percobaan ulang upstream, nilai tersebut menggantikan backoff berskala untuk penyedia dan mengatur ulang `backoffLevel` ke 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Prioritas untuk kesalahan dengan tingkat terbatas, tertinggi terlebih dahulu: petunjuk percobaan ulang upstream, lalu per koneksi `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, lalu penundaan percobaan ulang per penyedia, lalu env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, lalu backoff berskala. Menghapus bidang secara otomatis. Ini hanya mempengaruhi alasan batas tarif, tidak pernah mempengaruhi keadaan terminal.
@@ -101,7 +103,7 @@ Di bawah ambang batas penyedianya** bukan** dianggap pendinginan; kesuksesan mem
 
 **Batas konkurensi 429 tidak menaiki tangga kemunduran.** `429` yang tubuhnya melaporkan batas konkurensi ("terlalu banyak permintaan bersamaan", "batas konkurensi", "batas permintaan paralel", GLM `并发数过高`) berarti akun tersebut sehat tetapi sibuk. `checkFallbackError()` mengembalikan alasan `concurrency_limited`: failover ke koneksi berikutnya sekarang, dinginkan yang ini untuk `CONCURRENCY_LIMIT_COOLDOWN_MS` (1s) tetap atau petunjuk coba lagi upstream, pertahankan `backoffLevel` tidak berubah, dan setel `skipProviderBreaker`. Badan kuota yang eksplisit tetap menang, sehingga badan yang juga cocok dengan pola kuota tetap merupakan keputusan kuota. Deteksi: `looksLikeConcurrencyLimit()` di `src/shared/utils/classify429.ts`; putusan: `open-sse/services/accountFallback/concurrencyLimit429.ts`. `classify429()` ( `FailureKind` breaker) tidak berubah dan masih terbaca `rate_limit` untuk badan ini.
 
-**Konten streaming terhenti tidak mendinginkan akun.** Ketika pengawas kios konten (`open-sse/utils/streamHandler.ts`) menyerah pada aliran yang tidak mengirimkan keluaran model tepat waktu, `markAccountUnavailable()` mencatat kesalahan pada koneksi tetapi tidak menyetel cooldown: kios tersebut termasuk dalam permintaan tersebut, paling sering merupakan putaran penalaran yang panjang tanpa keluaran. Operator dapat ikut serta kembali dengan `resilienceSettings.streamStallCooldown.enabled` (default `false`).
+**Konten streaming terhenti tidak mendinginkan akun.** Ketika pengawas kios konten (`open-sse/utils/streamHandler.ts`) menyerah pada aliran yang tidak mengirimkan keluaran model tepat waktu, `markAccountUnavailable()` mencatat kesalahan pada koneksi tetapi tidak menyetel cooldown: penghentian tersebut termasuk dalam permintaan tersebut, paling sering merupakan putaran penalaran yang panjang tanpa keluaran. Operator dapat ikut serta kembali dengan `resilienceSettings.streamStallCooldown.enabled` (default `false`).
 
 **Sinyal latensi ikut serta untuk pemilihan akun `p2c`.** Setiap upaya yang dikirim mencatat waktu hingga byte pertama dan hasil per koneksi (dan model + per koneksi) dalam jendela bergulir dalam memori: 20 sampel terakhir dalam waktu 15 menit (`open-sse/services/connectionLatencyTracker.ts`, direkam dari `safeLogEvents()` di `src/sse/handlers/chatHelpers.ts`). Ketika `resilienceSettings.p2cLatency.weight` berada di atas `0` (kisaran 0-20, `0` = nonaktif secara default), `compareP2CConnections()` di `src/sse/services/auth.ts` menambahkan hingga `weight` poin ke setiap kandidat pasangan. Setengahnya berasal dari latensi sebagai rasio terhadap kandidat yang lebih cepat (dua kali lebih lambat berarti setengahnya) dan setengahnya lagi dari tingkat kesalahan bergulir. Istilah ini hanya berlaku jika kedua kandidat memiliki setidaknya 3 sampel, sehingga akun baru tidak dikenakan sanksi, dan batas maksimumnya tetap di bawah hukuman pemblokiran kuota dan kuota habis. Aturan itu berarti akun yang lambat akan terus memenangkan perbandingan dengan akun yang belum pernah dicoba, sehingga akun yang belum pernah dicoba tidak akan pernah mendapatkan sampel pertamanya. `p2cLatency.oneSidedFloorMs` (rentang 0-600000, default `0` = off) memilih untuk melakukan perbandingan satu sisi: jika hanya satu kandidat yang memiliki 3 sampel, dibutuhkan penalti latensi jika rata-rata TTFB berada di atas nilai minimum, diukur terhadap nilai minimum (dua kali nilai minimum mengambil setengah penuh), ditambah tingkat kesalahannya setengah. Kandidat yang belum diadili tidak pernah dihukum. Ia tidak menambahkan sirkuitnya sendiri: akun yang gagal masih ditangani oleh lapisan cooldown, lockout, dan breaker. Atur dengan `PATCH /api/resilience` `{ "p2cLatency": { "weight": 10 } }`, atau `{ "p2cLatency": { "weight": 10, "oneSidedFloorMs": 20000 } }` untuk menambahkan lantai satu sisi.
 
@@ -131,7 +133,7 @@ Status terminal (`banned`, `expired`, `credits_exhausted`, `deactivated`) masih 
 
 ### dinding penggunaan Claude OAuth : jalur prioritas lebih rendah pengaturan ulang batas sesi +
 
-**Cakupan:** satu koneksi langganan Claude (OAuth). Kedua fitur tersebut** ikut serta per koneksi** (Edit koneksi → Claude bagian → `lowPriorityMode` / `autoLimitReset` di `providerSpecificData`, keduanya default nonaktif) dan mencerminkan perintah `/low-priority` dan `/limit-reset` Kode Claude (kontrak kawat diambil dari Kode Claude 2.1.263).
+**Cakupan:** satu koneksi berlangganan Claude (OAuth). Kedua fitur tersebut** ikut serta per koneksi** (Edit koneksi → Claude bagian → `lowPriorityMode` / `autoLimitReset` di `providerSpecificData`, keduanya default nonaktif) dan mencerminkan perintah `/low-priority` dan `/limit-reset` Kode Claude (kontrak kawat diambil dari Kode Claude 2.1.263).
 
 **Pelaksanaan:**
 
@@ -206,7 +208,7 @@ Penjaga regresi: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/banked-re
 
 - resolusi TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Pin baru: `fill-first`, `priority` dan `cost-optimized` menyematkan sesi baru ke akun pertama yang memenuhi syarat dalam urutan prioritas (melewati akun pada batas konkurensinya), sehingga prioritas yang lebih rendah tetap hanya untuk failover. Strategi akun lainnya menyematkannya ke akun yang terakhir digunakan (`startsNewSessionsOnLru()`).
+- Pin baru: `fill-first`, `priority` dan `cost-optimized` menyematkan sesi baru ke akun pertama yang memenuhi syarat dalam urutan prioritas (melewati akun pada batas konkurensinya), sehingga prioritas yang lebih rendah tetap hanya untuk failover. `expiry-first` dengan `expiryFirstOrder: "deadline"` menyematkannya ke akun yang kuotanya direset terlebih dahulu. Strategi akun lainnya, dan `expiry-first` dalam urutan `rate` defaultnya, sematkan ke akun yang terakhir digunakan (`startsNewSessionsOnLru()`).
 - Ekstraksi header (generik, penyedia apa pun): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Tabel pin yang bertahan: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Setelan: `sessionAffinityTtlMs` ( TTL global dalam ms, `0` menonaktifkan) — `src/lib/db/settings.ts`. Berganti nama dari `codexSessionAffinityTtlMs` khusus Codex dengan migrasi `124_generic_session_affinity_ttl.sql`, yang membawa Codex TTL yang dikonfigurasi sebelumnya sebagai default baru.
@@ -221,7 +223,7 @@ Tiga header afinitas sesi tidak pernah diteruskan ke hulu — pelaksana membuat 
 
 **Tujuan:** ketika sebuah akun menjawab dengan kelas pencabutan 401 (`token_invalidated`, `token_revoked`, token penyegaran yang ditolak, akun yang dinonaktifkan), router default memutar ulang permintaan pada akun berikutnya. Untuk kursi OAuth yang berbagi satu ruang kerja upstream (misalnya beberapa kursi ChatGPT Business/Team ), yang memutar ulang percakapan yang dimulai pada kursi yang dicabut pada kursi saudara di ruang kerja yang sama. Operator yang lebih memilih menampilkan 401 dapat membatasi atau mematikan failover tersebut.
 
-- Setelan: `revokedCredentialFailover: { mode, providers }` — `mode` adalah `any-account` (default), `other-workspace` (lewati akun dengan `providerSpecificData.workspaceId` yang sama, nilai Codex dikirimkan sebagai `chatgpt-account-id`) atau `none` (tidak ada akun penyedia lain; klien mendapatkan 401). `providers` menimpa `mode` per id penyedia. Skema: `src/shared/validation/settingsSchemas.ts`; resolusi: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
+- Setelan: `revokedCredentialFailover: { mode, providers }` — `mode` adalah `any-account` (default), `other-workspace` (lewati akun dengan `providerSpecificData.workspaceId` yang sama, nilai Codex dikirimkan sebagai `chatgpt-account-id`) atau `none` (tidak ada akun penyedia lain; klien mendapat 401). `providers` menimpa `mode` per id penyedia. Skema: `src/shared/validation/settingsSchemas.ts`; resolusi: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
 - Penegakan: `src/sse/handlers/chat/revokedCredentialFailover.ts` (pengklasifikasi dan penjaga cakupan permintaan), dihubungkan ke `handleSingleModelChat` di `src/sse/handlers/chat.ts`. Target kombo yang diblokir penjaga dijawab secara lokal dengan `revoked_credential_failover_blocked`, kode cakupan permintaan, sehingga akun yang tidak pernah dihubungi tidak akan didinginkan.
 - Hanya failover dalam permintaan yang berubah. Akun yang dicabut masih ditandai dengan `markAccountUnavailable` dan jalur penyegaran seperti sebelumnya, dan permintaan selanjutnya disalurkan secara normal. Akun tanpa id ruang kerja tidak pernah diperlakukan sebagai akun berbagi; gunakan `none` jika itu terlalu permisif.
 
@@ -386,6 +388,8 @@ Akun langganan (GLM, MiniMax, dll.) sering kali hanya menerima ~ 1–3 permintaa
 
 Setiap koneksi penyedia dapat mendeklarasikan plafon `max_concurrent` (`provider_connections.max_concurrent`, diatur dalam modal koneksi / API / DB). Biarkan kosong tanpa batas. Ini adalah tombol tunggal yang menggerakkan lapisan serialisasi di bawah — mengaturnya ke konkurensi nyata akun (misalnya GLM ~ 1, MiniMax ~ 2).
 
+Dalam kombo dengan strategi terurut, target yang semua koneksinya berada pada batasnya akan dilewati sementara target lain dapat melayani permintaan tersebut. Ketika langkah menyebutkan tidak ada koneksi, strategi akun penyedia memilih di antara koneksi yang masih memiliki slot. Ketika tidak ada yang bisa, atau ketika kombo memiliki satu target, langkah yang menyebutkan tidak ada koneksi menunggu slot. Sebuah langkah yang memberi nama pada koneksinya, atau strategi yang diperluas menjadi satu target per koneksi, tidak akan menunggu kecuali penyedianya memiliki antrean akunnya sendiri: ketika setiap langkah dilewati dengan cara ini, jawabannya adalah `429 concurrency_limited`. Dengan `queueDepth` di atas `0` pada kombo, kedua jenis langkah menunggu hingga `queueTimeoutMs` untuk sebuah slot sebelum kombo berlanjut.
+
 ### Batas konkurensi per model (`modelConcurrency`)
 
 Koneksi juga dapat mendeklarasikan batas konkurensi per model yang tepat di dalam peta `rateLimitOverrides` -nya:
@@ -412,6 +416,21 @@ glm-5=1
 glm-4.7=3
 ```
 
+### Batas permintaan harian per koneksi (`rpd`)
+
+`rateLimitOverrides.rpd` membatasi jumlah permintaan obrolan yang dikirimkan koneksi per hari. Atur di modal koneksi (** Batas nilai menggantikan → RPD** ) atau melalui API; `0` atau kolom kosong berarti tidak ada batasan:
+
+```json
+{ "rateLimitOverrides": { "rpd": 200, "rpdResetMode": "fixed", "rpdResetTime": "08:30" } }
+```
+
+- **Mengatur ulang:** `rolling` (default) menghitung 24 jam terakhir; `fixed` memulai hari baru di `rpdResetTime` (UTC, default `00:00`).
+- **Jendela:** `rpdWindowHours` (1–24, default 24) memperpendek periode yang dicakup oleh batas tersebut. Penggulungan menghitung beberapa jam yang lalu. Memperbaiki jumlah jendela sepanjang itu dari `rpdResetTime` dan dimulai di sana setiap hari: `5` dari `00:00` direset pada 05, 10, 15, 20 dan 00 jam.
+- **Yang penting:** setiap upaya obrolan diserahkan ke penyedia, termasuk yang gagal dan pengujian model dasbor. Permintaan yang ditolak antrean lokal akan mengembalikan slotnya.
+- **Di bagian tutupnya:** koneksi mendapat `rate_limited_until` = reset berikutnya, dan permintaan diteruskan ke akun lain atau target kombo. Karena tidak ada lagi yang tersisa, klien mendapat kesalahan batas tarif. Ini adalah penolakan lokal: tidak ada kegagalan pemutus, tidak ada penguncian model.
+- **Mengganti tutupnya** menghilangkan jeda yang ditulis lama dan terus menghitung. Cooldown lebih lama yang ditetapkan oleh penyedia tidak pernah dipersingkat atau dicabut.
+- **Mulai ulang:** hitungan disimpan dalam `key_value` (namespace `rpdCounters`), ditulis dalam waktu 15 detik dan saat dimatikan.
+
 ### Serialisasi permintaan pembagian kuota
 
 Ketika pengiriman pembagian kuota menargetkan koneksi yang mendeklarasikan `max_concurrent` positif, permintaan akan dilakukan secara bersamaan** akun** diserialkan melalui semaphore per koneksi (kunci `qsconn:<connectionId>`): permintaan berlebih** tunggu di antrian** daripada membanjiri akun. Dia** gagal-terbuka** — antrian jenuh atau batas waktu berlangsung tanpa slot daripada menolak permintaan yang dapat dikirim. Aktifkan** Pengaturan → Ketahanan → Pembagian kuota per konkurensi koneksi** (`resilienceSettings.quotaShareConcurrencyLimit.enabled`, default aktif). Tanpa batas `max_concurrent` perilakunya tidak akan berubah.
@@ -420,7 +439,7 @@ Ketika pengiriman pembagian kuota menargetkan koneksi yang mendeklarasikan `max_
 
 ### Coba lagi dengan sadar cooldown kombo
 
-Untuk setiap strategi kombo (bila diaktifkan), permintaan yang akan mengkristalkan 429 untuk cooldown sementara SHORT akan menunggunya dan mengirimkannya kembali alih-alih mengembalikan 429 — Ini mencakup jendela TPM/RPM kelas Gemini (~ 60s coba lagi setelahnya) pada kombo multi-model, misalnya kedua target dari kombo 2 model mencapai batas kecepatan per model. Dibatasi oleh `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) di** Pengaturan → Ketahanan** . Itu tidak pernah menunggu alasan `quota_exhausted` (terkunci sampai tengah malam) atau auth/not-found. Dengan `comboTimeoutMs` disetel, penantian yang tidak dapat diselesaikan sebelum batas waktu tersebut tidak dimulai (#18998): kombo menjawab sekaligus dengan respons terminalnya, bukan `COMBO_TIMEOUT` 504.
+Untuk setiap strategi kombo (bila diaktifkan), permintaan yang akan mengkristalkan 429 untuk cooldown sementara SHORT akan menunggunya dan mengirimkannya kembali alih-alih mengembalikan 429 — Ini mencakup jendela TPM/RPM kelas Gemini (~ 60s coba lagi setelahnya) pada kombo multi-model, misalnya kedua target dari kombo 2 model mencapai batas kecepatan per model. Dibatasi oleh `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) di** Pengaturan → Ketahanan** ; `COMBO_COOLDOWN_WAIT_*` env vars menyetel default hingga nilai disimpan di sana. Itu tidak pernah menunggu alasan `quota_exhausted` (terkunci sampai tengah malam) atau auth/not-found. Dengan `comboTimeoutMs` disetel, penantian yang tidak dapat diselesaikan sebelum batas waktu tersebut tidak dimulai (#18998): kombo menjawab sekaligus dengan respons terminalnya, bukan `COMBO_TIMEOUT` 504.
 
 Kombo dapat memilih untuk tidak ikut dengan `config.comboCooldownWaitEnabled: false`. Hanya `false` literal yang menonaktifkan penantian kombo bersama ini (cooldown pasca-pengiriman dan penantian circuit-open/model-lock pra-pengiriman) dan perpanjangan batas waktu tunggu anggarannya. Hilang atau `true` mempertahankan kebijakan global; `true` tidak dapat mengaktifkan penantian yang dinonaktifkan secara global. `targetTimeoutMs` eksplisit masih menang. Penyisihan ini tidak mengubah waktu tunggu pra-pengiriman turn-pin Codex asli yang terpisah.
 
@@ -801,9 +820,9 @@ Penyedia di `EGRESS_BUCKETED_LOCK_PROVIDERS` (keluarga opencode) diperlakukan se
 
 - **22 strategi perutean** (prioritas, berbobot, round-robin, relai konteks, isi terlebih dahulu, p2c, acak, paling jarang digunakan, dioptimalkan biaya, sadar-reset, jendela-reset, kedaluwarsa-pertama, ruang kepala, berbobot kuota, acak ketat, otomatis, lkgp, dioptimalkan konteks, dioptimalkan cache, fusion, pipeline, jev) — lihat [AUTO-COMBO.md](../routing/AUTO-COMBO.md).
 - **Perutean yang sadar akan pengaturan ulang** (v3.8.0) — memprioritaskan koneksi berdasarkan waktu reset kuota.
-- **Degradasi mode latar belakang** — Responses API `background: true` terdegradasi untuk disinkronkan dengan peringatan.
+- **Degradasi mode latar belakang** — a Responses permintaan API yang melewati Penyelesaian Obrolan kehilangan `background: true` dan selesai secara sinkron, dengan peringatan di log. Penyedia yang menggunakan Responses API secara langsung belum mendukungnya: lihat [Pemecahan Masalah](../guides/TROUBLESHOOTING.md#responses-api-background-true-fails-or-is-ignored).
 - **Deteksi batas alat dinamis** — mundur dari penyedia ketika batas jumlah alat tercapai.
-- **Penggantian darurat** — dikendalikan oleh `OMNIROUTE_EMERGENCY_FALLBACK`; operator dapat menimpanya dari halaman Feature Flags tanpa memulai ulang. Target kombo dan pemeriksaan otomatis (pengujian akun dasbor, pengujian langsung kombo, penilaian) tidak pernah dilakukan, sehingga pengujian melaporkan kesalahan akun yang diuji itu sendiri.
+- **Penggantian darurat** — dikendalikan oleh `OMNIROUTE_EMERGENCY_FALLBACK`; operator dapat menimpanya dari halaman Feature Flags tanpa memulai ulang. Target kombo dan pemeriksaan otomatis (pengujian akun dasbor, pengujian langsung kombo, penilaian) tidak pernah dilakukan, jadi pengujian melaporkan kesalahan akun yang diuji itu sendiri.
 
 ---
 

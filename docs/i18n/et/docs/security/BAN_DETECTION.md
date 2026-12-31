@@ -59,7 +59,9 @@ Märkus: tavalised mööduvad fraasid nagu**`rate limit`** / `429` käideldakse 
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - Matš on a** tõstutundlik alamstring** otsi vastusest** keha** (`isAccountDeactivated`, `accountFallback.ts`).
-- Püsiv `banned` terminal vallandab keelatud signaaliga keha mis tahes HTTP olekus** välja arvatud 408, 429 ja 5xx** (mööduv olek, mis tsiteerib ainult keelufraasi, ei ole keeld), `markAccountUnavailable` → `checkFallbackError` kaudu. Mida kitsam**`deactivated`** silt (`isActive=false` kui ühendusel pole varu API klahve) kirjutatakse tekstisisese `chatCore.ts` teega**HTTP 401/403** (klassifitseeritud `classifyProviderError` → `ACCOUNT_DEACTIVATED` kaudu). Pange tähele, et `markAccountUnavailable()` tee kirjutab _eri_ terminali oleku —**`expired`** — sama `ACCOUNT_DEACTIVATED` signaali jaoks ( `resolveTerminalConnectionStatus` kaudu), nii et sama keeld võib ilmneda kas `deactivated` või `expired` olenevalt sellest, milline tee vastust käsitles. (Vanem koodikommentaar ütleb "kui 401 keha sisaldab neid stringe" —, mis alahinnab praegust käitumist.)
+- A** sisseehitatud** märksõna loeb ainult pakkuja enda sõnadega. HTML leht pärineb teenusepakkuja ees olevalt puhverserverilt või CDN, seega pole see kohtuotsus. Märksõna, mida viga kordub ainult jutumärkide vahel (`Unknown value: '...'`), ei ole ka üks.** Kohandatud** märksõnadel pole kumbagi erandit.
+- Püsiv `banned` terminal vallandab keelatud signaaliga keha mis tahes HTTP olekus** välja arvatud 408, 429 ja 5xx** (mööduv olek, mis tsiteerib ainult keelufraasi, ei ole keeld), `markAccountUnavailable` kaudu → `checkFallbackError`. Mida kitsam**`deactivated`** silt (`isActive=false` kui ühendusel pole varu API klahve) kirjutatakse tekstisisese `chatCore.ts` teega**HTTP 401/403** (klassifitseeritud `classifyProviderError` → `ACCOUNT_DEACTIVATED` kaudu). Pange tähele, et `markAccountUnavailable()` tee kirjutab terminali oleku _erinev_ —**`expired`** — sama `ACCOUNT_DEACTIVATED` signaali jaoks ( `resolveTerminalConnectionStatus` kaudu), nii et sama keeld võib ilmneda kas `deactivated` või `expired` olenevalt sellest, milline tee vastust käsitles. (Vanem koodikommentaar ütleb "kui 401 keha sisaldab neid stringe" —, mis alahinnab praegust käitumist.)
 - `banned` ühendus jäetakse valikust välja kõikjal, kus terminali olekud filtreeritakse (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Ulatus — milliseid pakkujaid kontrollitakse

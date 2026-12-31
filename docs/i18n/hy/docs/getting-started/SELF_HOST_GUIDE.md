@@ -6,11 +6,13 @@
 
 > **TL;DR** — երեք հրաման, մեկ տեղական վերջնակետ, զրոյական ամսական վճար: Ոչ SaaS վճարում, ոչ մի քանի վարձակալների մեկուսացում, ոչ հյուրընկալված արագ մշակման հոփ: Ձեր հուշումները գնում են անմիջապես ձեր ընտրած մատակարարին:
 
-> **Տարբերակի նշում.** այս հոսքը վերաբերում է** v3.8.51** վրա. Նրա օգտագործած երկու ֆայլերը (`docker-compose.selfhost.yml` և `.env.selfhost.example`) v3.8.50 կամ ավելի վաղ պիտակում չեն: v3.8.50-ում փոխարենը օգտագործեք [`docker run` ի մեկ կոնտեյներային հոսքը Docker ուղեցույցում](../guides/DOCKER_GUIDE.md#quick-run) :
+<!-- -->
+
+> **Տարբերակի նշում.** այս հոսքը վերաբերում է** v3.8.51** վրա. Նրա օգտագործած երկու ֆայլերը (`docker-compose.selfhost.yml` և `.env.selfhost.example`) v3.8.50 կամ ավելի վաղ պիտակում չեն: V3.8.50-ում փոխարենը օգտագործեք [`docker run` մեկ տարայով հոսքը Docker ուղեցույցում](../guides/DOCKER_GUIDE.md#quick-run) :
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ OmniRoute առաքում է պրոֆիլներով բարդ `docker-compose.yml`
 
 ## Քայլ 1 — կազմաձևում (1 րոպե)
 
-Ներբեռնեք երկու ինքնակառավարվող ֆայլերը դատարկ գրացուցակում, ամրացված թողարկման պիտակին և ստեղծեք ձեր `.env` ձևանմուշից.
+Ներբեռնեք երկու ինքնակառավարվող ֆայլերը դատարկ գրացուցակի մեջ և ձևանմուշից ստեղծեք ձեր `.env` : `main` մասնաճյուղն ունի վերջին թողարկումը.
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -74,7 +76,7 @@ APP_BIND_HOST=127.0.0.1       # keep loopback; see "Exposing" only if needed
 docker logs omniroute | grep BOOTSTRAP
 ```
 
-Մյուս փոփոխականները (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEMORY_MB`) արդեն ունեն նորմալ լռելյայն: Թողեք դրանք, եթե չգիտեք, որ պետք է փոխել դրանք:
+Մյուս փոփոխականները (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEMORY_MB`) արդեն ունեն առողջ լռելյայններ: Թողեք դրանք, եթե չգիտեք, որ պետք է փոխել դրանք:
 
 ---
 
@@ -84,9 +86,9 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Ձգում է `cheaperinference/omniroute:latest` (բազմաթոռ AMD64 + ARM64, ~ 530 MB սեղմված) և `redis:8.8.5-alpine`, մեկնարկում է երկուսն էլ և սպասում, որ Redis առողջ լինի, նախքան հավելվածը կգործարկվի:
+Ձգում է `cheaperinference/omniroute:latest` (բազմաթոռ AMD64 + ARM64, ~ 530 MB սեղմված) և `redis:8.8.6-alpine`, մեկնարկում է երկուսն էլ և սպասում, որ Redis առողջ լինի, նախքան հավելվածը կգործարկվի:
 
-### Քայլ 3 — Ստուգեք (30 վրկ)
+### Քայլ 3 — Ստուգել (30 վրկ)
 
 ```bash
 # process lifecycle + readiness
@@ -151,11 +153,11 @@ OMNIROUTE_MEMORY_MB=4096
 Նախընտրում եք երկուականը Docker ից: npm փաթեթը նույն կոդը է.
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
-Սա գործարկում է Next.js ինքնուրույն սերվերը անմիջապես ձեր հոսթի վրա, նույն նավահանգիստների վրա: Այն լռելյայնորեն պահում է իր տվյալները և `.env` ն `~/.omniroute` ում (երբ `~/.omniroute` գոյություն չունի. `%APPDATA%\omniroute` վրա Windows, կամ `$XDG_CONFIG_HOME/omniroute`, երբ այդ փոփոխականը սահմանված է, `$DATA_DIR` վերացնում է այս բոլորը), ոչ թե `./data` գրացուցակում, որ Docker հոսքը տեղադրվում է: Օգտագործեք այն, երբ չեք կարող գործարկել Docker (օրինակ՝ կողպված VM): Վերևում գտնվող կոնտեյների ուղին առաջարկվող լռելյայն է, քանի որ այն միավորում է ճշգրիտ գործարկման ժամանակը, որով փորձարկվել է պատկերը:
+Սա գործարկում է Next.js ինքնուրույն սերվերը անմիջապես ձեր հոսթի վրա, նույն նավահանգիստների վրա: Այն լռելյայնորեն պահում է իր տվյալները և `.env` ն `~/.omniroute` ում (երբ `~/.omniroute` գոյություն չունի. `%APPDATA%\omniroute` վրա Windows, կամ `$XDG_CONFIG_HOME/omniroute`, երբ այդ փոփոխականը սահմանված է, `$DATA_DIR` վերացնում է այս բոլորը), ոչ թե `./data` գրացուցակում, որ Docker հոսքը տեղադրվում է: Օգտագործեք այն, երբ չեք կարող գործարկել Docker (օրինակ՝ կողպված VM): Վերևում գտնվող կոնտեյների ուղին առաջարկվող լռելյայն է, քանի որ այն միավորում է աշխատանքի ճշգրիտ ժամանակը, որի հետ փորձարկվել է պատկերը:
 
 Աղբյուրից (զարգացումը միայն — չէ տեղակայման ուղի).
 
@@ -172,9 +174,9 @@ npm run build && npm start
 
 **Մի՛** մատով խփել `APP_BIND_HOST=0.0.0.0` իսկ `REQUIRE_API_KEY=false`. Այն հրապարակում է բաց `/v1` վստահված անձ յուրաքանչյուր LAN/WAN ինտերֆեյսի վրա — ցանցի ցանկացած ոք կարող է այրել ձեր մատակարարի քվոտաները: Պատվերը ամրագրված է.
 
-1. Սահմանել `REQUIRE_API_KEY=true` է `.env`.
+1. Տեղադրեք `REQUIRE_API_KEY=true` `.env` ում, այնուհետև վերագործարկեք OmniRoute. այն կարդում է այդ ֆայլը միայն այն ժամանակ, երբ այն սկսվում է: Docker Compose-ով նորից գործարկեք `docker compose -f docker-compose.selfhost.yml up -d`, քանի որ `docker restart` պահպանում է հին արժեքը։
 2. Ստեղծեք մուտքի գաղտնաբառը inboarding wizard-ում (տես վերևում) և մուտք գործեք:
-3. _Միայն այն ժամանակ_ սահմանեք `APP_BIND_HOST=0.0.0.0` (կամ առջևում դրեք վավերացման հակադարձ պրոքսի և պահեք loopback):
+3. _Միայն այն ժամանակ_ սահմանեք `APP_BIND_HOST=0.0.0.0` (կամ դրեք հավատարմագրող հակադարձ պրոքսի առջևում և պահեք loopback):
 
 TLS / a տիրույթի համար գործարկեք Caddy-ն կամ Traefik-ը առջևում և թողեք `APP_BIND_HOST` `127.0.0.1` ում: Տեսեք [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) և [Cloudflare Quick Tunnel](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel) բաժինները՝ պատճենահանել-տեղադրել հակադարձ վստահված անձի կազմաձևերը:
 
@@ -184,15 +186,23 @@ TLS / a տիրույթի համար գործարկեք Caddy-ն կամ Traefik-�
 
 - **Տվյալների ռեժ** `./data` (կապել-մոնտաժված է `/app/data` ին): Բոլոր SQLite DBs, միգրացիաները, աուդիտի հետքը և գաղտնագրված մատակարարի բանալիներն ապրում են այստեղ:
 - **Կրկնօրինակումներ** SQLite ավտոմատ պահուստավորումը լռելյայն միացված է (`DISABLE_SQLITE_AUTO_BACKUP` անջատված է → միացված է): Ձեռքով նկարի համար՝
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Վերականգնել `./bin/restore-data.sh` ով:
-- **Վերականգնել վահանակի գաղտնաբառը** :
+
+- **Վերականգնել վահանակի գաղտնաբառը** (v3.8.57 կամ ավելի ուշ):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Մի քանի վայրկյան անց կարող եք մուտք գործել նոր գաղտնաբառով: Ավելի հին պատկերների, npm-ի և աշխատասեղանի հավելվածի համար տես [Մոռացել եմ վահանակի գաղտնաբառը](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password) :
+
 - **Վերականգնել քաղաքականությունը** (routing/failover/quota դեպի գործարանային լռելյայն):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ TLS / a տիրույթի համար գործարկեք Caddy-ն կամ Traefik-�
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Ինքնահոսթ ֆայլերը ձեր ընթացիկ գրացուցակում չեն: Ներբեռնեք դրանք նախ (տես [Քայլ 1](#step-1--configure-1-min) ); դրանք առաքվում են v3.8.51-ից սկսած, ուստի պիտակով ամրացված URLs գոյություն չունի v3.8.50 կամ ավելի վաղ տարբերակի համար: v3.8.50-ում օգտագործեք [`docker run` հոսքը](../guides/DOCKER_GUIDE.md#quick-run) :
+Ինքնահոսթ ֆայլերը ձեր ընթացիկ գրացուցակում չեն: Նախ ներբեռնեք դրանք (տես [Քայլ 1](#step-1--configure-1-min) ): Դրանք նախատեսված են v3.8.51 և ավելի նոր տարբերակի համար: v3.8.50-ում օգտագործեք [`docker run` հոսքը](../guides/DOCKER_GUIDE.md#quick-run) :
 </details>
 
 <details>
@@ -263,7 +273,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 <summary>Վեբ թխուկների մատակարարները (Gemini Web, Claude Turnstile) ձախողվում են
 <code>Executable doesn't exist at .../ms-playwright/chromium</code></summary>
 
-`base` պատկերը առաքվում է առանց Chromium-ի: Ինքնահոսթային կոմպոզիցիան օգտագործում է հրապարակված `base` պատկերը: Վեբ թխուկների մատակարարների համար անցեք ամբողջական կազմման՝ `web` պրոֆիլով (որը միավորում է Playwright/Chromium):
+`base` պատկերը առաքվում է առանց Chromium-ի: Ինքնահոսթային կոմպոզիցիան օգտագործում է հրապարակված `base` պատկերը: Վեբ թխուկների մատակարարների համար անցեք ամբողջական կազմման՝ `web` պրոֆիլով (որը փաթեթավորում է Playwright/Chromium):
 
 ```bash
 docker compose --profile web up -d

@@ -59,7 +59,9 @@ Nóta: frásaí coitianta neamhbhuan cosúil le**`rate limit`** / `429` láimhse
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - Is é an cluiche a** fotheaghrán cás-íogair** cuardach ar an bhfreagra** comhlacht** (`isAccountDeactivated`, `accountFallback.ts`).
-- Tinte an críochfort buan `banned` ar chomhlacht comhartha toirmisc ag aon stádas HTTP** seachas 408, 429 agus 5xx** (ní cosc é stádas neamhbhuan a luann ach frása toirmeasc), via `markAccountUnavailable` → `checkFallbackError`. An níos cúinge**`deactivated`** lipéad (`isActive=false` nuair nach bhfuil aon eochracha API spártha ag an nasc) scríofa ag an cosán inlíne `chatCore.ts` ar**HTTP 401/403** (rangaithe trí `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Tabhair faoi deara go scríobhann an cosán `markAccountUnavailable()` stádas teirminéil _different_ —**`expired`** — don chomhartha `ACCOUNT_DEACTIVATED` céanna (trí `resolveTerminalConnectionStatus`), mar sin is féidir leis an gcosc céanna dromchla mar `deactivated` nó `expired` ag brath ar an gcosán a láimhseáil an freagra. (Deir an trácht cód níos sine "nuair a bhíonn na teaghráin seo i gcorp 401" — a thugann béim ar an iompar reatha.)
+- A** ionsuite** ní áirítear eochairfhocal ach i bhfocail an tsoláthraí féin. Tagann leathanach HTML ó seachfhreastalaí nó CDN os comhair an tsoláthraí, mar sin ní fíorasc é. Níl eochairfhocal nach ndéanann an earráid ach athuair idir comharthaí athfhriotail (`Unknown value: '...'`) ná ceann amháin ach an oiread.** Saincheaptha** níl aon eisceacht ag eochairfhocail.
+- Tinte an críochfort buan `banned` ar chomhlacht comharthaí toirmisc ag aon stádas HTTP** seachas 408, 429 agus 5xx** (ní cosc é stádas neamhbhuan a luann ach frása toirmeasc), via `markAccountUnavailable` → `checkFallbackError`. An níos cúinge**`deactivated`** lipéad (`isActive=false` nuair nach bhfuil aon eochracha API spártha ag an nasc) scríofa ag an cosán inlíne `chatCore.ts` ar**HTTP 401/403** (rangaithe trí `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Tabhair faoi deara go scríobhann an cosán `markAccountUnavailable()` stádas teirminéil _different_ —**`expired`** — don chomhartha `ACCOUNT_DEACTIVATED` céanna (trí `resolveTerminalConnectionStatus`), agus mar sin is féidir leis an gcosc céanna dromchla mar `deactivated` nó `expired` ag brath ar an gcosán a láimhseáil an freagra. (Deir an trácht cód níos sine "nuair a bhíonn na teaghráin seo i gcorp 401" — a thugann béim ar an iompar reatha.)
 - Tá nasc `banned` eisiata ón roghnú gach áit a ndéantar stádas teirminéil a scagadh (`isTerminalConnectionStatus`, teaglama `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Raon feidhme — cé na soláthraithe a scanadh

@@ -58,7 +58,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### ਪ੍ਰੋਜੈਕਟ ਦਸਤਾਵੇਜ਼
 
-| ਫਾਈਲ                     | ਮਕਸਦ                                                     |
+| ਫਾਈਲ                     | ਉਦੇਸ਼                                                      |
 | ------------------------ | -------------------------------------------------------- |
 | `README.md`              | ਲੈਂਡਿੰਗ ਪੰਨਾ: ਵਿਸ਼ੇਸ਼ਤਾ ਸੰਖੇਪ ਜਾਣਕਾਰੀ, ਤੇਜ਼ ਸ਼ੁਰੂਆਤ, ਸਥਾਪਨਾ ਵਿਧੀਆਂ      |
 | `CHANGELOG.md`           | ਪ੍ਰਤੀ-ਰਿਲੀਜ਼ ਚੇਂਜਲੌਗ ( `changelog.d/` ਦੇ ਟੁਕੜੇ ਇੱਥੇ ਫੋਲਡ ਕੀਤੇ ਗਏ ਹਨ) |
@@ -72,17 +72,17 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### AI-ਸਹਾਇਕ ਨਿਰਦੇਸ਼
 
-| ਫਾਈਲ        | ਮਕਸਦ                                                          |
+| ਫਾਈਲ        | ਉਦੇਸ਼                                                           |
 | ----------- | ------------------------------------------------------------- |
 | `AGENTS.md` | ਹਰੇਕ AI ਸਹਾਇਕ ਲਈ ਸੱਚਾਈ ਦਾ ਇੱਕ ਸਰੋਤ: ਸੰਮੇਲਨ, ਗੁਣਵੱਤਾ ਦੇ ਦਰਵਾਜ਼ੇ, ਸਖ਼ਤ ਨਿਯਮ |
-| `CLAUDE.md` | ਕਲਾਉਡ ਕੋਡ-ਵਿਸ਼ੇਸ਼ ਡੈਲਟਾ; `AGENTS.md` ਆਯਾਤ ਕਰਦਾ ਹੈ                   |
+| `CLAUDE.md` | Claude ਕੋਡ-ਵਿਸ਼ੇਸ਼ ਡੈਲਟਾ; `AGENTS.md` ਆਯਾਤ ਕਰਦਾ ਹੈ                  |
 | `GEMINI.md` | ਜੈਮਿਨੀ-ਵਿਸ਼ੇਸ਼ ਡੈਲਟਾ; `AGENTS.md` ਵੱਲ ਇਸ਼ਾਰਾ ਕਰਦਾ ਹੈ                  |
 
 ਨੇਸਟਡ ਗਾਈਡ ਉਹਨਾਂ ਦੁਆਰਾ ਵਰਣਨ ਕੀਤੇ ਗਏ ਕੋਡ ਦੇ ਅੱਗੇ ਵੀ ਮੌਜੂਦ ਹਨ: `open-sse/services/AGENTS.md` ਅਤੇ `src/lib/db/AGENTS.md`।
 
 ### ਪੈਕੇਜ ਮੈਨੀਫੈਸਟ ਅਤੇ ਨੋਡ ਟੂਲਚੇਨ
 
-| ਫਾਈਲ                       | ਮਕਸਦ                                                                     |
+| ਫਾਈਲ                       | ਉਦੇਸ਼                                                                      |
 | -------------------------- | ------------------------------------------------------------------------ |
 | `package.json`             | npm ਮੈਨੀਫੈਸਟ: ਸਕ੍ਰਿਪਟਾਂ, ਨਿਰਭਰਤਾਵਾਂ, `engines`, `workspaces`, ਪ੍ਰਕਾਸ਼ਿਤ `files` |
 | `package-lock.json`        | ਤਾਲਾਬੰਦ ਨਿਰਭਰਤਾ ਰੁੱਖ                                                        |
@@ -94,7 +94,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### TypeScript, Next.js ਅਤੇ ਡੌਕਸ ਬਿਲਡ
 
-| ਫਾਈਲ                                      | ਮਕਸਦ                                                                    |
+| ਫਾਈਲ                                      | ਉਦੇਸ਼                                                                     |
 | ----------------------------------------- | ----------------------------------------------------------------------- |
 | `tsconfig.json`                           | ਬੇਸ TypeScript ਸੰਰਚਨਾ ਅਤੇ ਮਾਰਗ ਉਪਨਾਮ (`@/*`, `@omniroute/open-sse`)        |
 | `tsconfig.typecheck-core.json`            | `npm run typecheck:core` ਟੁਕੜਾ                                           |
@@ -109,19 +109,19 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### ਲਿੰਟ ਅਤੇ ਫਾਰਮੈਟਿੰਗ
 
-| ਫਾਈਲ                                      | ਮਕਸਦ                                                                                    |
-| ----------------------------------------- | --------------------------------------------------------------------------------------- |
-| `eslint.config.mjs`                       | ਮੁੱਖ ESLint ਫਲੈਟ ਸੰਰਚਨਾ (`npm run lint`, `config/quality/eslint-suppressions.json` ਨਾਲ )    |
-| `eslint.complexity-ratchets.config.mjs`   | ਇੱਕ ESLint ਪਾਸ ਵਿੱਚ ਜਟਿਲਤਾ ਅਤੇ ਬੋਧਾਤਮਕ-ਗੁੰਝਲਤਾ ਰੈਚੇਟ ਦੁਆਰਾ ਵਰਤੀ ਗਈ ਸਟੈਂਡਅਲੋਨ ਸੰਰਚਨਾ                  |
-| `eslint.complexity.config.mjs`            | ਸਿਰਫ਼ ਕੋਰ `complexity` + `max-lines-per-function` ਨਾਲ ਸਟੈਂਡਅਲੋਨ ਕੌਂਫਿਗ (ਟੈਸਟਾਂ ਦੁਆਰਾ ਵਰਤੀ ਜਾਂਦੀ ਹੈ) |
-| `prettier.config.mjs` / `.prettierignore` | Prettier ਨਿਯਮ ਅਤੇ ਬੇਦਖਲੀ                                                                  |
-| `.editorconfig`                           | ਐਡੀਟਰ ਡਿਫੌਲਟ (2-ਸਪੇਸ ਇੰਡੈਂਟੇਸ਼ਨ)                                                               |
-| `.markdownlint.json`                      | ਸਲਾਹਕਾਰੀ ਮਾਰਕਡਾਊਨ ਲਿੰਟ (`npm run lint:md`)                                               |
-| `.vale.ini`                               | ਸਲਾਹਕਾਰੀ ਗੱਦ ਲਿੰਟ (`npm run lint:prose`), `.vale/` ਵਿੱਚ ਸ਼ਬਦਾਵਲੀ                            |
+| ਫਾਈਲ                                      | ਉਦੇਸ਼                                                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `eslint.config.mjs`                       | ਮੁੱਖ ESLint ਫਲੈਟ ਸੰਰਚਨਾ (`npm run lint`, `config/quality/eslint-suppressions.json` ਨਾਲ )             |
+| `eslint.complexity-ratchets.config.mjs`   | ਇੱਕ ESLint ਪਾਸ ਵਿੱਚ ਗੁੰਝਲਦਾਰਤਾ ਅਤੇ ਬੋਧਾਤਮਕ-ਜਟਿਲਤਾ ਰੈਚੇਟ ਦੁਆਰਾ ਵਰਤੀ ਗਈ ਸਟੈਂਡਅਲੋਨ ਸੰਰਚਨਾ                        |
+| `eslint.complexity.config.mjs`            | ਸਿਰਫ਼ ਕੋਰ `complexity` + `max-lines-per-function` ਨਾਲ ਸਟੈਂਡਅਲੋਨ ਕੌਂਫਿਗ (ਟੈਸਟਾਂ ਦੁਆਰਾ ਵਰਤੀ ਜਾਂਦੀ ਹੈ)          |
+| `prettier.config.mjs` / `.prettierignore` | Prettier ਨਿਯਮ ਅਤੇ ਬੇਦਖਲੀ                                                                           |
+| `.editorconfig`                           | ਐਡੀਟਰ ਡਿਫੌਲਟ (2-ਸਪੇਸ ਇੰਡੈਂਟੇਸ਼ਨ)                                                                        |
+| `.markdownlint.json`                      | ਐਡਵਾਈਜ਼ਰੀ ਮਾਰਕਡਾਊਨ ਲਿੰਟ (`npm run lint:md`), ਫਾਈਲਾਂ ਇਸ ਨੂੰ `.markdownlint-cli2.jsonc` ਵਿੱਚ ਛੱਡ ਦਿੰਦੀਆਂ ਹਨ |
+| `.vale.ini`                               | ਸਲਾਹਕਾਰੀ ਗੱਦ ਲਿੰਟ (`npm run lint:prose`), `.vale/` ਵਿੱਚ ਸ਼ਬਦਾਵਲੀ                                     |
 
 ### ਟੈਸਟ, ਮੁਲਾਂਕਣ ਅਤੇ ਕਵਰੇਜ
 
-| ਫਾਈਲ                          | ਮਕਸਦ                                                                                      |
+| ਫਾਈਲ                          | ਉਦੇਸ਼                                                                                       |
 | ----------------------------- | ----------------------------------------------------------------------------------------- |
 | `vitest.config.ts`            | jsdom Vitest ਸੂਟ: `npm run test:vitest:ui` (ਡੈਸ਼ਬੋਰਡ `.tsx`, ਹੁੱਕ, memory/skills ਟੈਸਟ)           |
 | `vitest.mcp.config.ts`        | ਨੋਡ Vitest ਸੂਟ: `npm run test:vitest` (MCP ਸਰਵਰ, autoCombo, ਕੰਬੋ, API `.spec.ts`)             |
@@ -135,7 +135,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### Docker ਅਤੇ ਤੈਨਾਤੀ
 
-| ਫਾਈਲ                              | ਮਕਸਦ                                                                     |
+| ਫਾਈਲ                              | ਉਦੇਸ਼                                                                      |
 | --------------------------------- | ------------------------------------------------------------------------ |
 | `Dockerfile`                      | ਮਲਟੀ-ਸਟੇਜ ਚਿੱਤਰ (`builder` → `runner-base` → `runner-web` / `runner-cli*`) |
 | `Dockerfile.bun`                  | Bun ਰਨਟਾਈਮ 'ਤੇ ਵਿਕਲਪਕ ਚਿੱਤਰ ( `docker-publish.yml` ਦੁਆਰਾ ਬਣਾਇਆ ਗਿਆ)         |
@@ -148,7 +148,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### ਸੁਰੱਖਿਆ, ਸਪਲਾਈ ਚੇਨ ਅਤੇ ਰਿਪੋਜ਼ਟਰੀ ਬੋਟ
 
-| ਫਾਈਲ                                         | ਮਕਸਦ                                                                     |
+| ਫਾਈਲ                                         | ਉਦੇਸ਼                                                                      |
 | -------------------------------------------- | ------------------------------------------------------------------------ |
 | `.gitleaks.toml`                             | gitleaks ਗੁਪਤ-ਸਕੈਨ ਨਿਯਮ ਅਤੇ ਆਗਿਆ ਸੂਚੀ                                        |
 | `.trivyignore`                               | ਕੰਟੇਨਰ ਚਿੱਤਰ ਸਕੈਨ ਲਈ ਸਵੀਕਾਰ-ਜੋਖਮ ਦਬਾਓ                                         |
@@ -164,13 +164,13 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### ਵਾਤਾਵਰਣ ਟੈਂਪਲੇਟਸ, ਸਟੇਟ ਅਤੇ ਫੀਡਸ
 
-| ਫਾਈਲ                        | ਮਕਸਦ                                                               |
+| ਫਾਈਲ                        | ਉਦੇਸ਼                                                                |
 | --------------------------- | ------------------------------------------------------------------ |
 | `.env.example`              | ਪਹਿਲੀ ਸਥਾਪਨਾ 'ਤੇ `.env` ਤੇ ਨਮੂਨਾ ਕਾਪੀ ਕੀਤਾ ਗਿਆ; env vars ਦੀ ਹਵਾਲਾ ਸੂਚੀ |
 | `.env.selfhost.example`     | `docker-compose.selfhost.yml` ਲਈ ਟੈਂਪਲੇਟ                              |
 | `.env.homolog.example`      | ਸਮਰੂਪਤਾ ਦੌੜਾਕ ਲਈ ਟੈਪਲੇਟ (`npm run homolog`)                            |
 | `.env.devin-bridge.example` | Devin ਬ੍ਰਿਜ ਸੈੱਟਅੱਪ ਲਈ ਉਦਾਹਰਨ env ਫਾਈਲ                                 |
-| `.i18n-state.json`          | ਵਧੀ ਹੋਈ ਅਨੁਵਾਦ ਸਥਿਤੀ (ਸਰੋਤ ਹੈਸ਼ ਪ੍ਰਤੀ ਦਸਤਾਵੇਜ਼ ਅਤੇ ਲੋਕੇਲ)                     |
+| `.i18n-state.json`          | ਵਧਦੀ ਅਨੁਵਾਦ ਸਥਿਤੀ (ਸਰੋਤ ਹੈਸ਼ ਪ੍ਰਤੀ ਦਸਤਾਵੇਜ਼ ਅਤੇ ਲੋਕੇਲ)                       |
 | `news.json`                 | ਡੈਸ਼ਬੋਰਡ ਦੁਆਰਾ ਪੜ੍ਹੀ ਗਈ ਸਥਾਨਕ ਘੋਸ਼ਣਾ ਫੀਡ (ਸਕੀਮਾ v2)                       |
 
 ---
@@ -210,13 +210,13 @@ src/
 
 ### `src/app/` — ਐਪ ਰਾਊਟਰ
 
-| ਮਾਰਗ                                                                | ਮਕਸਦ                                                                                                                          |
+| ਮਾਰਗ                                                                | ਉਦੇਸ਼                                                                                                                           |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `app/api/v1/`                                                       | ਪਬਲਿਕ ਓਪਨਏਆਈ-ਅਨੁਕੂਲ API: ਚੈਟ, ਸੰਪੂਰਨਤਾ, ਜਵਾਬ, ਸੁਨੇਹੇ, ਏਮਬੈਡਿੰਗ, ਚਿੱਤਰ, ਆਡੀਓ, ਵੀਡੀਓ, ਸੰਗੀਤ, ਰੀਰੈਂਕ, ਸੰਚਾਲਨ, ਖੋਜ, ਫਾਈਲਾਂ, ਬੈਚ, ਡਬਲਯੂਐਸ, ਮਾਡਲ, ...  |
 | `app/api/v1beta/`                                                   | ਮਿਥੁਨ-ਸ਼ੈਲੀ ਦੇ ਅੰਤ ਬਿੰਦੂ                                                                                                             |
 | `app/api/` (ਹੋਰ ਫੋਲਡਰ)                                                | ਪ੍ਰਬੰਧਨ ਅਤੇ ਪ੍ਰਸ਼ਾਸਕ ਰੂਟ: ਪ੍ਰਦਾਤਾ, ਕੰਬੋਜ਼, ਸੈਟਿੰਗਾਂ, ਕੁੰਜੀਆਂ, ਵਰਤੋਂ, ਲੌਗਸ, ਐਮਸੀਪੀ, ਏ2ਏ, ਏਸੀਪੀ, ਮੈਮੋਰੀ, ਹੁਨਰ, ਈਵਲਸ, ਵੈਬਹੁੱਕ, ਟਨਲ, ਪਲੱਗਇਨ, ਰਾਡਾਰ, ਟੂਲ, ... |
 | `app/api/tools/agent-bridge/`                                       | AgentBridge REST API — [AGENTBRIDGE.md](../frameworks/AGENTBRIDGE.md)                                                         |
-| `app/api/tools/traffic-inspector/`                                  | ਟ੍ਰੈਫਿਕ ਇੰਸਪੈਕਟਰ REST API — ਦੇਖੋ [TRAFFIC_INSPECTOR.md](../frameworks/TRAFFIC_INSPECTOR.md)                                         |
+| `app/api/tools/traffic-inspector/`                                  | [TRAFFIC_INSPECTOR](../frameworks/TRAFFIC_INSPECTOR.md) — API REST                                                            |
 | `app/(dashboard)/dashboard/`                                        | ਡੈਸ਼ਬੋਰਡ ਸੈਕਸ਼ਨ ਪ੍ਰਤੀ ਇੱਕ ਫੋਲਡਰ (ਪ੍ਰਦਾਤਾ, ਕੰਬੋਜ਼, ਲੌਗਸ, ਵਰਤੋਂ, ਖਰਚੇ, ਕੈਸ਼, ਕੰਪਰੈਸ਼ਨ, ਮੈਮੋਰੀ, ਖੇਡ ਦਾ ਮੈਦਾਨ, ਖੋਜ-ਟੂਲ, ਸੈਟਿੰਗ, ਟੂਲ, ...)                       |
 | `app/(dashboard)/home/`                                             | ਹੋਮ ਸਕ੍ਰੀਨ ਅਤੇ ਇਸਦੇ ਵਿਜੇਟਸ                                                                                                         |
 | `app/docs/`                                                         | ਡੌਕਸ ਦਰਸ਼ਕ `source.config.ts` ਵਿੱਚ ਸੂਚੀਬੱਧ Fumadocs ਭਾਗਾਂ ਨੂੰ ਪੇਸ਼ ਕਰਦਾ ਹੈ                                                               |
@@ -250,7 +250,7 @@ API ਰੂਟ `Route → CORS → Zod validation → optional auth → policy �
 
 ਜਾਣਨ ਯੋਗ ਸਿਖਰ-ਪੱਧਰ ਦੇ ਮੋਡੀਊਲ:
 
-| ਫਾਈਲ                                                           | ਮਕਸਦ                                                           |
+| ਫਾਈਲ                                                           | ਉਦੇਸ਼                                                            |
 | -------------------------------------------------------------- | -------------------------------------------------------------- |
 | `cacheLayer.ts`, `idempotencyLayer.ts`, `semanticCache.ts`     | ਰਿਸਪਾਂਸ ਕੈਚਿੰਗ ਅਤੇ ਇਮਪੋਟੈਂਸੀ                                          |
 | `webhookDispatcher.ts`                                         | HMAC-ਦਸਤਖਤ ਵੈੱਬਹੁੱਕ ਡਿਲੀਵਰੀ                                        |
@@ -262,7 +262,7 @@ API ਰੂਟ `Route → CORS → Zod validation → optional auth → policy �
 
 ### `src/lib/db/` — ਡਾਟਾਬੇਸ
 
-| ਮਾਰਗ                  | ਮਕਸਦ                                                                                          |
+| ਮਾਰਗ                  | ਉਦੇਸ਼                                                                                           |
 | --------------------- | --------------------------------------------------------------------------------------------- |
 | `db/core.ts`          | `getDbInstance()` ਸਿੰਗਲਟਨ (WAL ਜਰਨਲਿੰਗ)                                                         |
 | `db/migrations/`      | ਸੰਖਿਆਬੱਧ, ਅਯੋਗ `.sql` ਮਾਈਗ੍ਰੇਸ਼ਨ (ਲਿਖਣ ਦੇ ਸਮੇਂ 281 ਫਾਈਲਾਂ; `check-migration-numbering.mjs` ਗਾਰਡਸ ਨੰਬਰਿੰਗ) |
@@ -273,7 +273,7 @@ API ਰੂਟ `Route → CORS → Zod validation → optional auth → policy �
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
-| ਮਾਰਗ                                                           | ਮਕਸਦ                                                                                                                                            |
+| ਮਾਰਗ                                                           | ਉਦੇਸ਼                                                                                                                                             |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `domain/policyEngine.ts`                                       | ਨੀਤੀ ਇੰਜਣ                                                                                                                                        |
 | `domain/fallbackPolicy.ts`, `lockoutPolicy.ts`, `costRules.ts` | ਫਾਲਬੈਕ ਫੈਸਲੇ, ਤਾਲਾਬੰਦੀ ਨੀਤੀ, ਲਾਗਤ ਨਿਯਮ                                                                                                              |
@@ -557,11 +557,12 @@ scripts/
 
 ## `deploy/` — ਕੁਬਰਨੇਟਸ
 
-| ਮਾਰਗ                                               | ਮਕਸਦ                                                                                  |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | ਹੈਲਮ ਚਾਰਟ (`Chart.yaml`, `values.yaml`, ਤੈਨਾਤੀ ਲਈ ਟੈਂਪਲੇਟਸ, ਸੇਵਾ, ਪ੍ਰਵੇਸ਼, PVC, ਗੁਪਤ, ਸੰਰਚਨਾ ਮੈਪ) |
-| `deploy/kubernetes/base/`                          | ਕਸਟਮਾਈਜ਼ ਬੇਸ (ਨੇਮਸਪੇਸ, ਡਿਪਲਾਇਮੈਂਟ, ਸਰਵਿਸ, PVC, configmap, `secret.example.yaml`)            |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | ਕਲੱਸਟਰ-ਵਿਸ਼ੇਸ਼ ਓਵਰਲੇ (ਪ੍ਰਵੇਸ਼, ਸਟੋਰੇਜ਼ ਕਲਾਸ, ਸਰੋਤ, ਪੜਤਾਲ)                                         |
+| ਮਾਰਗ                                               | ਉਦੇਸ਼                                                                                      |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `deploy/helm/omniroute/`                           | ਹੈਲਮ ਚਾਰਟ (`Chart.yaml`, `values.yaml`, ਤੈਨਾਤੀ ਲਈ ਟੈਂਪਲੇਟਸ, ਸੇਵਾ, ਪ੍ਰਵੇਸ਼, PVC, ਗੁਪਤ, ਸੰਰਚਨਾ ਮੈਪ)    |
+| `deploy/kubernetes/base/`                          | ਕਸਟਮਾਈਜ਼ ਬੇਸ (ਨੇਮਸਪੇਸ, ਡਿਪਲਾਇਮੈਂਟ, ਸਰਵਿਸ, PVC, configmap, ਨੈੱਟਵਰਕ ਨੀਤੀ, `secret.example.yaml`)   |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | ਕਲੱਸਟਰ-ਵਿਸ਼ੇਸ਼ ਓਵਰਲੇ (ਸਟੋਰੇਜ ਕਲਾਸ, ਸਰੋਤ, ਪੜਤਾਲ)                                                  |
+| `deploy/kubernetes/components/`                    | ingress-nginx ਜਾਂ Traefik ਲਈ Ingress ਦੀ ਚੋਣ ਕਰੋ, ਹਰ ਇੱਕ ਨੂੰ ਇਸਦੇ NetworkPolicy ਅਨੁਮਤੀ ਨਿਯਮ ਦੇ ਨਾਲ |
 
 ਦੇਖੋ [KUBERNETES_DEPLOYMENT_GUIDE](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

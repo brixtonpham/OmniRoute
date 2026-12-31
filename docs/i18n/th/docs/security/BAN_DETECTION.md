@@ -58,7 +58,9 @@ Google Cloud Code / Antigravity ส่งคืนเป็น `403 VALIDATION_R
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -69,6 +71,7 @@ upstream error response
 ```
 
 - การแข่งขันคือก** สตริงย่อยที่ไม่คำนึงถึงขนาดตัวพิมพ์** ค้นหาคำตอบ** ร่างกาย** (`isAccountDeactivated`, `accountFallback.ts`).
+- ก** ในตัว** คำหลักจะนับเฉพาะในคำพูดของผู้ให้บริการเท่านั้น หน้า HTML มาจากพร็อกซีหรือ CDN ที่อยู่หน้าผู้ให้บริการ ดังนั้นจึงไม่ใช่คำตัดสิน คีย์เวิร์ดที่ข้อผิดพลาดเกิดขึ้นซ้ำระหว่างเครื่องหมายคำพูด (`Unknown value: '...'`) ไม่ใช่คีย์เวิร์ดอย่างใดอย่างหนึ่งเช่นกัน** กำหนดเอง** คำหลักก็ไม่มีข้อยกเว้น
 - เทอร์มินัล `banned` แบบถาวรจะเริ่มทำงานบนเนื้อหาสัญญาณที่ถูกแบนที่สถานะ HTTP ใดๆ** ยกเว้น 408, 429 และ 5xx** (สถานะชั่วคราวที่อ้างอิงเฉพาะวลีการแบนเท่านั้น ไม่ใช่การแบน) ผ่าน `markAccountUnavailable` → `checkFallbackError` ยิ่งแคบ.**`deactivated`** label (`isActive=false` เมื่อการเชื่อมต่อไม่มีคีย์ API สำรอง) ถูกเขียนโดยพาธ `chatCore.ts` แบบอินไลน์บน**HTTP 401/403** (จำแนกตาม `classifyProviderError` → `ACCOUNT_DEACTIVATED`) โปรดทราบว่าเส้นทาง `markAccountUnavailable()` เขียนสถานะเทอร์มินัล _different_ —**`expired`** — สำหรับสัญญาณ `ACCOUNT_DEACTIVATED` เดียวกัน (ผ่าน `resolveTerminalConnectionStatus`) ดังนั้นการแบนเดียวกันสามารถปรากฏเป็น `deactivated` หรือ `expired` ขึ้นอยู่กับเส้นทางที่จัดการการตอบสนอง (ความคิดเห็นโค้ดเก่าบอกว่า "เมื่อเนื้อหา 401 มีสตริงเหล่านี้" — ที่ understates พฤติกรรมปัจจุบัน)
 - การเชื่อมต่อ `banned` ไม่รวมอยู่ในการเลือกทุกที่ที่สถานะของเทอร์มินัลถูกกรอง (`isTerminalConnectionStatus`, คำสั่งผสม `QUOTA_BLOCKING_CONNECTION_STATUSES`)
 
@@ -149,12 +152,12 @@ upstream error response
 
 ## ไฟล์ต้นฉบับ
 
-| ประเด็น                                | ไฟล์                                                                                                          |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| ตารางสัญญาณ + การจับคู่                | `open-sse/services/accountFallback.ts`                                                                        |
-| การกำหนดสถานะสิ้นสุด / การคงข้อมูล     | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
-| ขอบเขตการปิดใช้งานอัตโนมัติ            | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
-| การจำแนกประเภทแบบอินไลน์               | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
-| การยกเว้นการกู้คืนสถานะสิ้นสุด         | `src/lib/quota/connectionRecovery.ts`                                                                         |
+| ประเด็น                           | ไฟล์                                                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| ตารางสัญญาณ + การจับคู่              | `open-sse/services/accountFallback.ts`                                                                        |
+| การกำหนดสถานะสิ้นสุด / การคงข้อมูล    | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
+| ขอบเขตการปิดใช้งานอัตโนมัติ           | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
+| การจำแนกประเภทแบบอินไลน์           | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
+| การยกเว้นการกู้คืนสถานะสิ้นสุด          | `src/lib/quota/connectionRecovery.ts`                                                                         |
 | การโหลดคีย์เวิร์ดแบบกำหนดเองขณะรันไทม์ | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
-| UI การตั้งค่า                          | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |
+| UI การตั้งค่า                       | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |

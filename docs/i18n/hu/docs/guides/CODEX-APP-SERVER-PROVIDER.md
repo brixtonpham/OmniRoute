@@ -51,13 +51,13 @@ Nincs szükség a token kézi bekötésére.
 
 1. Az irányítópulton adjon hozzá egy kapcsolatot a következőhöz:**OpenAI Codex (alkalmazás-szerver)** . Nincs szükség API kulcsra vagy tokenre (ez egy hitelesítés nélküli szolgáltató — az oldalkocsi a hitelesítés tulajdonosa).
 2. Ha az oldalkocsi Codex CLI az** még nincs bejelentkezve** , a kapcsolat állapotellenőrzése azt jelenti, hogy _"fut, de nincs bejelentkezve"_ (nem piros hitelesítési hiba). Használat** Jelentkezzen be a ChatGPT** : ez futtatja a szabványos Codex device-OAuth parancsot a böngészőben, majd beírja `~/.codex/auth.json` a megosztott kötetbe** Hitelesítés alkalmazása** (ugyanaz a bejelentkezés szolgálja a `codex` és `codex-app-server` szolgáltatókat is).
-3. A bejelentkezés után futtassa a kapcsolódási tesztet. Ahhoz, hogy `/readyz` visszaadja HTTP 200-at, és OmniRouteWebSocket átvitele elérhető legyen. Megvizsgálja `account/read`, és bejelentkezési kötelezettséget jelent, ha a CLI ismert, hogy ki van jelentkezve. A nem meggyőző fiókvizsgálat továbbra is zölden hagyhatja el a tesztet.
+3. A bejelentkezés után futtassa a kapcsolódási tesztet. Ahhoz, hogy `/readyz` visszaadja HTTP 200-at, és OmniRouteWebSocket átvitele elérhető legyen. Megvizsgálja `account/read`, és bejelentkezési igényt jelent, ha a CLI ismert, hogy ki van jelentkezve. A nem meggyőző fiókvizsgálat továbbra is zölden hagyhatja el a tesztet.
 
 A műszerfal soha nem zárja le az egészséges `~/.codex/auth.json` — csak akkor ír, ha a fájl hiányzik, vagy a token elavult (mindig készül biztonsági másolat).
 
 ### Számlahasználat és jóváírások
 
-Nyitott** Használati → Szolgáltatói korlátok** hogy megtekinthesse a bejelentkezett Codex App Server-fiók használati ablakait, a kifizetett egyenleget és a banki visszaállítási jóváírásokat, ha Codex biztosítja. Ez olyan Codex kapcsolatoknál is működik, amelyek kifejezetten az App Server átvitelére vannak konfigurálva. Jelentkezzen be az irányítópultra, majd válassza ki és erősítse meg a banki jóváírást a hitelválasztóban az App Server-fiók használati korlátainak visszaállításához. API ügyfeleknek vezetői hitelesítő adatokra van szükségük a banki hitelek listázásához vagy beváltásához. Azon App Server-verziók vagy fiókok, amelyek nem tartalmazzák a visszaállítási jóváírás részleteit, a visszaállítás felajánlása nélkül is megjeleníthetnek számot.
+Nyitott** Használati → Szolgáltatói korlátok** a bejelentkezett Codex App Server-fiók használati ablakainak, kifizetett egyenlegének és banki visszaállítási jóváírásainak megtekintéséhez, ha Codex biztosítja. Ez olyan Codex kapcsolatoknál is működik, amelyek kifejezetten az App Server átvitelére vannak konfigurálva. Jelentkezzen be az irányítópultra, majd válassza ki és erősítse meg a banki jóváírást a hitelválasztóban az App Server-fiók használati korlátainak visszaállításához. API ügyfeleknek vezetői hitelesítő adatokra van szükségük a banki hitelek listázásához vagy beváltásához. Azon App Server-verziók vagy fiókok, amelyek nem tartalmazzák a visszaállítási jóváírás részleteit, a visszaállítás felajánlása nélkül is megjeleníthetnek számot.
 
 A megerősített visszaállítás alapértelmezés szerint nem törli OmniRoute helyi kvóta-lehűtését a kapcsolathoz: a leállás a végére fut. Kapcsolja be a `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` funkciójelzőt a törléséhez, valamint a kapcsolat Codex kvóta-családmodell zárolását, amint ugyanabból a démonból és fiókból származó friss olvasat azt jelzi, hogy a szokásos használat ismét engedélyezett.
 
@@ -65,7 +65,7 @@ A megerősített visszaállítás alapértelmezés szerint nem törli OmniRoute 
 
 Küldje el `persistent_mode: true` (vagy `reasoning.effort: "persistent"`) `POST /v1/responses` re, hogy egy kanyar akár 24 órán keresztül működjön. Az alkalmazásszervernek Codex CLI 0.178.0-s vagy újabb verzióját kell futtatnia, be kell jelentkeznie, és fel kell tüntetnie `persistent` a modell által támogatott erőfeszítések között. Ellenkező esetben a kérés `persistent_*` hibakóddal meghiúsul a kör megkezdése előtt.
 
-Nem streaming kérés esetén adja hozzá `background: true`, hogy visszakapja a válaszazonosítót, miközben a kör fut. Használja ezt az azonosítót az állapot leolvasásához, a kanyar megszakításához vagy a kormányzáshoz. Lásd: [Háttér és állandó válaszok](../reference/API_REFERENCE.md#background-and-persistent-responses).
+A kérelmet a `stream: true` küldje el. A `background: true` vel nem közvetített kérés 502-vel meghiúsul, miközben a kör fut, és egy futó kört még nem lehet olvasni, törölni vagy irányítani az id által. Lásd: [Háttér és állandó válaszok](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Üzembe helyezési forgatókönyvek
 

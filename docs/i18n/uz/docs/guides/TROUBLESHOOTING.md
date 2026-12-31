@@ -12,24 +12,25 @@ OmniRoute uchun keng tarqalgan muammolar va ularning yechimlari.
 
 ---
 
-## Tezkor maʼlumotnoma
+## Tezkor havola
 
-**OmniRoute bilan endi tanishyapsizmi?** Shu yerdan boshlang — bular muammolarning 90%ini hal qiladi:
+**OmniRoute uchun yangimisiz?** Bu erda — boshlang, ular 90% muammolarni hal qiladi:
 
-| Men buni koʻryapman                      | Bu nimani anglatadi                                     | Nima qilish kerak                                                                                                              |
-| ---------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| "Ulanib boʻlmadi"                        | OmniRoute ishlamayapti                                  | `omniroute` buyrugʻini yoki `docker restart omniroute` buyrugʻini ishga tushiring                                              |
-| "API kaliti yaroqsiz"                    | Kalitingiz notoʻgʻri yoki muddati tugagan               | Kalitni provayder veb-saytidan qayta nusxalang                                                                                 |
-| "Soʻrovlar tezligi chegarasidan oshildi" | Juda koʻp soʻrov yuboryapsiz                            | 1 daqiqa kuting yoki avtomatik zaxira variantiga oʻtish uchun `model: "auto"`dan foydalaning                                   |
-| "Kvota tugadi"                           | Bepul/pullik kvotangizni sarflab boʻldingiz             | Koʻproq provayder ulang yoki bepul provayderlardan (Kiro, Pollinations) foydalaning                                            |
-| "Javoblar sekin"                         | Provayder band yoki uzoqda joylashgan                   | `model: "auto/fast"`dan foydalaning yoki tezroq provayderni (Groq, Cerebras) ulang                                             |
-| "Notoʻgʻri provayder ishlatildi"         | `auto` boshqa provayderni tanladi                       | Bu odatiy holat! `auto` eng yaxshisini tanlaydi. `model: "openai/gpt-4o"` orqali muayyan provayderdan foydalanishga majburlang |
-| "502 Bad Gateway"                        | Provayder ishlamayapti                                  | Kutib, qayta urinib koʻring yoki provayderni almashtirish uchun `model: "auto"`dan foydalaning                                 |
-| "401 Unauthorized"                       | Hisob maʼlumotlaringiz notoʻgʻri                        | API kalitingizni tekshiring yoki OAuth orqali qayta autentifikatsiyadan oʻting                                                 |
-| "omniroute tanilmadi"                    | Windows PATH global node modullarini oʻz ichiga olmaydi | npm global prefiksini Windows PATH tarkibiga qoʻshing. Uni `npm config get prefix` orqali toping.                              |
-| "429 Too Many Requests"                  | Soʻrovlar tezligi cheklangan                            | 1 daqiqa kuting yoki koʻproq provayder ulang                                                                                   |
+| Men buni ko'raman                    | Bu nimani anglatadi                              | Nima qilsa bo'ladi                                                                                       |
+| ------------------------------------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| "Ulanish imkonsiz"                   | OmniRoute ishlamayapti                           | `omniroute` yoki `docker restart omniroute` ni ishga tushiring                                           |
+| " API kaliti noto'g'ri"              | Sizning kalitingiz noto'g'ri yoki muddati o'tgan | Kalitni provayder veb-saytidan qayta nusxalang                                                           |
+| "Tarif chegarasidan oshib ketdi"     | Siz juda koʻp soʻrov yuboryapsiz                 | 1 daqiqa kuting yoki avtomatik qayta tiklash uchun `model: "auto"` foydalaning                           |
+| "Kvota oshib ketdi"                  | Siz free/paid kvotasidan foydalandingiz          | Ko'proq provayderlarni ulang yoki bepul provayderlardan foydalaning (Kiro, Pollinations)                 |
+| "Sekin javoblar"                     | Provayder band yoki uzoqda                       | `model: "auto/fast"` foydalaning yoki tezroq provayderga ulang (Groq, Cerebras)                          |
+| "Noto'g'ri provayder ishlatilgan"    | `auto` boshqa provayderni tanladi                | Bu normal! `auto` eng yaxshisini tanlaydi. Muayyan provayderni `model: "openai/gpt-4o"` bilan majburlash |
+| "502 noto'g'ri shlyuz"               | Provayder ishlamayapti                           | Kutib turing va qayta urinib ko'ring yoki provayderlarni almashtirish uchun `model: "auto"` foydalaning  |
+| "401 Ruxsatsiz"                      | Hisob maʼlumotlaringiz notoʻgʻri                 | API kalitingizni tekshiring yoki OAuth bilan qayta autentifikatsiya qiling                               |
+| "omniroute tan olinmaydi"            | Windows PATH npm global papkasi etishmayapti     | Ushbu jildni PATH-ga qo'shing. [Qadamlarni](#windows-omniroute-is-not-recognized) ko'ring.               |
+| Boshqaruv paneli parolini unutdingiz | Parolni qayta o'qib bo'lmaydi                    | Terminaldan yangisini o'rnating. [Qadamlarni](#forgot-the-dashboard-password) ko'ring.                   |
+| "429 juda ko'p so'rov"               | Narx cheklangan                                  | 1 daqiqa kuting yoki boshqa provayderlarni ulang                                                         |
 
-**Hali ham muammo hal boʻlmadimi?** Quyidagi [batafsil nosozliklarni bartaraf etish](#detailed-troubleshooting) boʻlimiga qarang yoki [Discord](https://discord.gg/U47eFqAXCn) orqali soʻrang.
+**Hali ham qotib qoldingizmi?** Quyidagi [batafsil muammolarni bartaraf etishni](#detailed-troubleshooting) ko'ring yoki [Discord](https://discord.gg/U47eFqAXCn) orqali so'rang.
 
 ---
 
@@ -77,26 +78,24 @@ Cheklovni oshirish uchun `/dashboard/settings/advanced` da yuqoriroq qiymatni sa
 
 <a id="npm-install-warnings-eresolve--peer--deprecated"></a>
 
-## npm install ogohlantirishlari (ERESOLVE / peer / deprecated)
+## npm o'rnatish ogohlantirishlari (ERESOLVE / peer / eskirgan)
 
-`npm install -g omniroute` buyrugʻini ishga tushirganingizda, `npm warn ERESOLVE`, peer-bogʻliqlik bildirishnomalari va `deprecated` xabarlari kabi koʻplab ogohlantirishlarni koʻrishingiz mumkin. **Bular kutilgan va zararsiz ogohlantirishlardir.** Agar chiqishda `added <N> packages` yozuvini koʻrsangiz, oʻrnatish muvaffaqiyatli yakunlangan.
+OmniRoute npm bilan o'rnatganingizda, `npm warn ERESOLVE`, tengdoshlarga bog'liqlik bildirishnomalari va `deprecated` xabarlari kabi ogohlantirishlar devorini ko'rishingiz mumkin.** Bular kutilgan va zararsizdir.** Agar siz chiqishda `added <N> packages` ko'rsangiz, o'rnatishingiz muvaffaqiyatli bo'ldi.
 
-Peer-bogʻliqliklarni aniqlash ogohlantirishlarini yashirish uchun OmniRoute tomonidan qoʻllab-quvvatlanadigan oʻrnatish shaklidan foydalaning:
+Tengdoshlarga bog'liqlik ruxsati haqida ogohlantirishlarni bostirish uchun o'rnatish buyrug'iga `--legacy-peer-deps` qo'shing:
 
 ```bash
-npm install -g omniroute --legacy-peer-deps
+npm install -g --ignore-scripts --include=optional --legacy-peer-deps omniroute
 ```
 
-`--legacy-peer-deps` faqat `ERESOLVE` va peer-bogʻliqlik bildirishnomalarini yashiradi. Eskirish haqidagi bildirishnomalar koʻrinishda davom etadi, chunki ular tranzitiv uchinchi tomon paketlaridan keladi; ular oʻrnatish muvaffaqiyatsiz tugaganini anglatmaydi.
+`--legacy-peer-deps` faqat `ERESOLVE` va tengdoshlarga bog'liqlik bildirishnomalarini bostiradi. Eskirganlik toʻgʻrisidagi bildirishnomalar koʻrinadigan boʻlib qoladi, chunki ular uchinchi tomon paketlaridan keladi; ular o'rnatish muvaffaqiyatsiz bo'lganligini bildirmaydi.
 
-Ogohlantirishlar OmniRoute nazorat qilmaydigan uchinchi tomon paketlaridagi eskirgan peer-bogʻliqlik diapazonlaridan kelib chiqadi:
+Ogohlantirishlar OmniRoute nazorat qilmaydigan uchinchi tomon paketlaridagi eski tengdoshlarga bog'liqlik diapazonlaridan kelib chiqadi:
 
-1. **`marked-terminal` uchun `marked >=1 <16` kerak, ammo `marked@18` topildi** — amalda muammosiz ishlaydi; yuqori oqimdagi peer diapazoni shunchaki eskirgan.
-2. **`deprecated prebuild-install@7.1.3`** — mahalliy ikkilik fayllarni yuklab olish uchun tranzitiv yordamchi. U mahkamlangan `wreq-js` transport bogʻlanishini oʻrnatishda
-   ishlatilmaydi va web-cookie provayderi transportini sozlash muvaffaqiyatsiz
-   tugaganini anglatmaydi.
+1. **`marked-terminal` `marked >=1 <16` xohlaydi, `marked@18` topildi** — amalda yaxshi ishlaydi; upstream peer diapazoni faqat eskirgan.
+2. **`deprecated prebuild-install@7.1.3`** — tranzitiv mahalliy-binar olish yordamchisi. U qadalgan `wreq-js` transport bog'lanishini o'rnatish uchun ishlatilmaydi va veb-cookie provayderi transportini sozlash muvaffaqiyatsiz ekanligini bildirmaydi.
 
-**Hech qanday amal talab qilinmaydi** — yuqori oqimdagi paketlarni fork qilmasdan ogohlantirishlarni toʻliq yashirib boʻlmaydi.
+**Harakat kerak emas** — yuqoridagi paketlarni ajratmasdan ogohlantirishlarni to'liq o'chirib bo'lmaydi.
 
 ---
 
@@ -144,27 +143,97 @@ To'lov sukut bo'yicha hayot aylanish ilgaklarini bloklaydi. `setup:dev` ko'rib c
 
 ---
 
+## Windows: `omniroute` tan olinmaydi
+
+O'rnatish tugallandi, lekin Windows npm global buyruqlar qo'yadigan papkaga qaramaydi.
+
+1. Ushbu jildni ko'rsating:
+
+   ```bash
+   npm config get prefix
+   ```
+
+   Bu odatda `C:\Users\<you>\AppData\Roaming\npm`.
+
+2. Boshlash menyusini oching va qidiring** Hisobingiz uchun muhit o'zgaruvchilarini tahrirlang** . `Path` → ni tanlang** Tahrirlash** →** Yangi** , jildni joylashtiring va tasdiqlang.
+3. Yangi terminalni oching. Allaqachon ochiq bo'lgan terminallar eski `PATH` saqlaydi. Agar siz VS Code terminalidan foydalansangiz, VS Code-ni butunlay yoping va uni qayta oching.
+4. Tekshiring:
+
+   ```bash
+   omniroute --version
+   ```
+
+Agar u hali ham topilmasa, `npm list -g omniroute` ishga tushiring. Bo'sh ro'yxat o'rnatish tugallanmaganligini anglatadi, shuning uchun [o'rnatish buyrug'ini](#npm-install-scripts-blocked-warning-global-install) qayta ishga tushiring.
+
+### PowerShell "bu tizimda skriptlarni ishga tushirish o'chirilgan" deydi
+
+npm va `omniroute` PowerShell dagi skript fayllari orqali boshlanadi va Windows PowerShell sukut bo'yicha skript fayllarini bloklaydi. Buning o'rniga Buyruqlar satrida bir xil buyruqlarni bajaring: Boshlash menyusini oching, `cmd` yozing va Enter tugmasini bosing. Xavfsizlik siyosatini o'zgartirishingiz shart emas.
+
+---
+
+## Boshqaruv paneli parolini unutdingiz
+
+OmniRoute o'z ma'lumotlar bazasida parolning faqat xeshini saqlaydi, shuning uchun siz eskisini o'qiy olmaysiz. Siz kamida 8 ta belgidan iborat yangisini o'rnatishingiz mumkin. Sizning provayderlaringiz, API kalitlari va kalitlari avvalgidek qoladi. Qayta tiklashdan so'ng, asboblar paneli tizimga kirishni so'raydi va tizimga kirish o'chirilgan bo'lsa ham yoki faqat kalitlarga ruxsat berilgan bo'lsa ham, yangi parolni qabul qiladi.
+
+Agar siz hali ham parolni bilsangiz va faqat uni o'zgartirmoqchi bo'lsangiz, foydalaning** Sozlamalar** →** Xavfsizlik** asboblar panelida.
+
+O'rnatish uchun buyruqni ishga tushiring va yangi parolni ikki marta kiriting. Bir necha soniyadan so'ng siz u bilan tizimga kirishingiz mumkin. Odatda OmniRoute qayta ishga tushirishingiz shart emas, garchi buyruq buni taklif qilsa. Kirish sahifasida "Juda ko'p muvaffaqiyatsiz urinishlar" deb yozilgan bo'lsa, 15 daqiqa kuting yoki OmniRoute qayta ishga tushiring, keyin tizimga kiring. Agar u yangi parolni rad etsa, [Yangi parol ishlamaydi](#the-new-password-does-not-work) ga qarang.
+
+### npm yoki manba
+
+Buni OmniRoute o'rnatilgan kompyuterda ishga tushiring:
+
+```bash
+npx omniroute reset-password
+```
+
+### Docker
+
+Konteyner ishlayotgan bo'lsa, uni o'z ichiga olgan kompyuterda ishga tushiring. Konteyneringiz boshqa nomga ega bo'lsa, `omniroute` almashtiring:
+
+```bash
+docker exec -it omniroute node bin/reset-password.mjs
+```
+
+Rasmda v3.8.57 dan boshlab ushbu buyruq mavjud. Agar `Cannot find module` ko'rsangiz, rasmingiz eskiroq: uni yangilang, keyin buyruqni qayta ishga tushiring.
+
+### Ish stoli ilovasi
+
+Ilova `omniroute` buyrug'ini o'rnatmaydi, shuning uchun npx uni yuklab oladi. Xuddi shu kompyuterda [qo'llab-quvvatlanadigan Node.js versiyasi](#nodejs-compatibility) kerak va birinchi yuklab olish bir necha daqiqa vaqt olishi mumkin. Buni terminalda ishga tushiring va agar npx paketni o'rnatishni so'rasa, `y` javob bering:
+
+```bash
+npx omniroute reset-password
+```
+
+### "Ma'lumotlar bazasi topilmadi"
+
+Buyruq server va ish stoli ilovasi bilan bir xil ma'lumotlar papkasida ko'rinadi va xabar qaysi birini ko'rsatadi. Agar siz OmniRoute maxsus `DATA_DIR` bilan boshlasangiz, buyruqni ishga tushirishdan oldin terminalda bir xil `DATA_DIR` o'rnating. Ish stoli ilovasida** Parolni unutdingizmi?** sahifa foydalanadigan papkani ko'rsatadi.
+
+### Yangi parol ishlamaydi
+
+- Agar boshqaruv paneli faqat OIDC tizimiga kirishni qabul qilsa, yangi parol buni o'zgartirmaydi. OIDC bilan tizimga kiring.
+- Agar OmniRoute ishga tushirish jurnalida `Driver: sql.js` ko'rsatilsa, OmniRoute to'xtating, buyruqni qayta ishga tushiring, so'ngra OmniRoute ishga tushiring. Ushbu drayver yordamida ishlaydigan server ma'lumotlar bazasini xotirada saqlaydi va eski parolni qayta yozishi mumkin.
+
+---
+
 <a id="gemini-web-and-playwright-chromium"></a>
 
 ## Gemini Web va Playwright Chromium
 
-Agar Gemini Web soʻrovi Playwright Chromium oʻrnatilmaganligi haqidagi xabar bilan `503`
-xatosini qaytarsa, npm paketi mavjud, ammo brauzerning ikkilik fayli yoʻq.
-Playwright brauzer yuklab olishlarini ataylab npm paketini oʻrnatishdan
-alohida saqlaydi, shuning uchun brauzer oʻrnatilmaguncha bu javob kutilgan holatdir.
+`gemini-web` va `gweb` uchun OmniRoute fikrlash byudjeti va foydali yuk qoidalarini qo'llaganidan so'ng, `xhigh` yoki `max` ning samarali fikrlash harakatini `high` bilan taqqoslaydi. Agar bu sozlamalar kuchni kamaytirsa yoki olib tashlasa, bu tanlov hali ham ustunlik qiladi. Boshqa qo'llab-quvvatlanmaydigan boshqaruv elementlari hali ham `400 unsupported_control_for_provider` ishlab chiqarishi mumkin.
 
-Global npm oʻrnatilishi uchun Chromium brauzerini OmniRoute paketining
-katalogidan oʻrnating, shunda brauzer keshi ayni Playwright oʻrnatilishiga tegishli boʻladi:
+Odatiy bo'lib, bu harakat Kengaytirilgan fikrlashni yoqadi. Buning o'rniga Past, O'rta yoki Yuqori fikrlash darajasini tanlash uchun `OMNIROUTE_GEMINI_WEB_THINKING_LEVELS_ENABLED=1` o'rnating va OmniRoute qayta ishga tushiring. Daraja fikrlash harakatlaridan, fikrlash byudjetidan yoki model identifikatoridagi `-low`, `-medium` yoki `-high` qo'shimchasidan kelib chiqishi mumkin. Agar hisob darajani taklif qilmasa yoki OmniRoute uni Gemini sahifasida tasdiqlay olmasa, so'rov `400` qaytaradi. Darajali menyu hali jonli hisob bilan tekshirilmagan, shuning uchun so'rovlaringiz bajarilmasa, opsiyani yana o'chirib qo'ying.
+
+Agar Gemini Web so'rovi Playwright Chromium o'rnatilmaganligi haqidagi xabar bilan `503` qaytarsa, npm paketi mavjud, lekin brauzerning ikkilik fayli yo'q. Playwright ataylab brauzer yuklamalarini npm paketini o'rnatishdan alohida saqlaydi, shuning uchun brauzer o'rnatilguncha bu javob kutiladi.
+
+Global npm o'rnatilishi uchun Chromium-ni OmniRoute paketi katalogidan o'rnating, shunda brauzer keshi bir xil Playwright o'rnatilishiga tegishli bo'ladi:
 
 ```bash
 cd "$(npm root -g)/omniroute"
 npx playwright install chromium
 ```
 
-Oʻrnatishdan keyin OmniRoute xizmatini qayta ishga tushiring, soʻng Gemini Web soʻrovini qayta yuboring. Agar
-OmniRoute xizmatini Docker tasviridan ishga tushirsangiz, Chromium va uning bogʻliqliklari kiritilgan
-`-web` tasviridan (yoki `runner-web` yigʻish maqsadidan) foydalaning; asosiy tasvirda
-ular mavjud emas.
+O'rnatishdan so'ng OmniRoute qayta ishga tushiring, so'ngra Gemini Web so'rovini qaytadan urinib ko'ring. Agar OmniRoute Docker tasviridan ishga tushirsangiz, Chromium va uning bog'liqliklarini birlashtirgan `-web` tasviridan (yoki `runner-web` qurish maqsadi) foydalaning; asosiy tasvir unday emas.
 
 ---
 
@@ -221,14 +290,17 @@ U belgilagan fayllar ish stoli ilovasi bilan birlashtirilgan e'lon qilingan, och
 **Nima qilsa bo'ladi:**
 
 1. **Avval yuklab olishingizni tasdiqlang** (buzilgan faylni istisno qiladi). Har bir nashr `latest.yml` nashr etadi, uning `sha512` maydoni (base64) `OmniRoute.Setup.<version>.exe` o'rnatuvchisini qamrab oladi. PowerShell da, o'rnatuvchini o'z ichiga olgan papkadan:
+
    ```powershell
    $b = [System.Security.Cryptography.SHA512]::Create().ComputeHash(
      [System.IO.File]::ReadAllBytes("$PWD\OmniRoute.Setup.<version>.exe"))
    [Convert]::ToBase64String($b)
    ```
+
    Chiqish `latest.yml` → `sha512` mos kelishi kerak. Agar shunday bo'lmasa, faylni o'chiring va faqat [GitHub relizlar sahifasidan](https://github.com/cheaper-inference/OmniRoute/releases) qayta yuklab oling.
+
 2. **Qayta tiklash + istisno** — qaytarib olingan narsalarni karantindan tiklang va `%LOCALAPPDATA%\Programs\OmniRoute` uchun istisno qo‘shing (Kaspersky → Settings → Threats and Exclusions), so‘ng qayta o‘rnating.
-3. **Noto'g'ri pozitiv haqida xabar bering** — <https://opentip.kaspersky.com/>. Foydalanuvchi tomonidan taqdim etilgan FP hisobotlari ruxsat etilgan ro'yxatni tezlashtiradi.
+3. **Noto'g'ri pozitiv haqida xabar bering** — <https://opentip.kaspersky.com/>. Foydalanuvchi tomonidan taqdim etilgan FP hisobotlari ruxsat etilgan roʻyxatni tezlashtiradi.
 
 ---
 
@@ -249,12 +321,14 @@ U belgilagan fayllar ish stoli ilovasi bilan birlashtirilgan e'lon qilingan, och
 **Tuzatish:**
 
 1. Qo'llab-quvvatlanadigan Node.js LTS versiyasini o'rnating (tavsiya etiladi: Node.js 24.x):
+
    ```bash
    nvm install 24
    nvm use 24
    ```
+
 2. Versiyangizni tasdiqlang: `node --version` 24.x LTS qatorida `v24.0.0` yoki undan yangiroq ko‘rinishi kerak
-3. OmniRoute qayta o'rnating: `npm install -g omniroute`
+3. OmniRoute qayta o'rnating: `npm install -g --ignore-scripts --include=optional omniroute`
 4. Qayta ishga tushirish: `omniroute`
 
 > **Qo'llab-quvvatlanadigan xavfsiz versiyalar:** `>=22.22.2 <23` yoki `>=24.0.0 <27`. Node.js 24.x LTS (Krypton) va Node.js 26 to'liq qo'llab-quvvatlanadi.
@@ -394,36 +468,38 @@ To‘liq tafsilotlar va ikkita Kiro hisobini yonma-yon qo‘shish bo‘yicha bos
 
 ---
 
-## Docker bilan bogʻliq muammolar
+## Docker muammolari
 
-### Docker IPv6 / Ulanishning uzilishi
+### Docker IPv6 / Ulanishni tiklash
 
 <a name="docker-ipv6"></a>
 
-**Alomatlar:** `curl http://localhost:20128/v1/models` buyrugʻi `curl: (56) Recv failure: Connection reset by peer` xatosini qaytaradi. Boshqaruv paneli va autentifikatsiya talab qilmaydigan endpointlar ishlaydi, ammo autentifikatsiya talab qiladigan endpointlar ishlamaydi — bu autentifikatsiya muammosiga oʻxshaydi, lekin aslida unday emas.
+**Alomatlar:** `curl http://localhost:20128/v1/models` `curl: (56) Recv failure: Connection reset by peer` ni qaytaradi. Boshqaruv paneli va autentifikatsiya qilinmagan so'nggi nuqtalar ishlaydi, lekin autentifikatsiya qilingan so'nggi nuqtalar muvaffaqiyatsiz tugadi — bu autentifikatsiya muammosiga o'xshaydi, lekin unday emas.
 
-**Sabab:** `docker run -p 20128:20128` portni ham `0.0.0.0` (IPv4), ham `::` (IPv6) manzillarida eʼlon qiladi, ammo konteyner ichidagi jarayon faqat IPv4 orqali tinglaydi. `localhost` avval `::1` manziliga aniqlanadigan xostlarda ulanish ortida tinglovchi boʻlmagan eʼlon qilingan IPv6 portiga tushadi → ulanish uziladi.
+**Sabab:** `docker run -p 20128:20128` ikkala `0.0.0.0` (IPv4) va `::` (IPv6) da nashr etadi, lekin konteyner ichidagi jarayon faqat IPv4 da tinglaydi. `localhost` birinchi bo'lib `::1` ga o'tadigan xostlarda ulanish IPv6 nashr etilgan portga tushadi, uning orqasida tinglovchi yo'q, → ulanish qayta tiklanadi.
 
 **Tuzatish:**
 
-1. **Tezkor diagnostika:** `curl -4 http://localhost:20128/v1/models` buyrugʻini ishga tushiring. Agar u `-4` bilan ishlasa, ammo usiz ishlamasa, sizda IPv6 bogʻlash nomuvofiqligi mavjud.
-2. **Doimiy tuzatish:** `docker run` buyrugʻida `-p 127.0.0.1:20128:20128` dan foydalanib, IPv4 manziliga aniq bogʻlang:
+1. **Tez diagnostika:** `curl -4 http://localhost:20128/v1/models` ishga tushiring. Agar u `-4` bilan ishlayotgan bo'lsa, lekin u holda muvaffaqiyatsiz bo'lsa, sizda IPv6 ulanishi mos kelmasligi mavjud.
+2. **Doimiy tuzatish:** `docker run` buyrug'ida `-p 127.0.0.1:20128:20128` dan foydalanib, IPv4 -ga aniq bog'lang:
+
    ```bash
    docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 \
      -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
    ```
-   Bu IPv4 bogʻlanishini majburlaydi va proksining xostdagi barcha interfeyslarda ochiq boʻlishiga ham yoʻl qoʻymaydi.
+
+   Bu IPv4 ulanishini majburlaydi va barcha xost interfeyslarida proksi-serverni ochishdan qochadi.
 
 ---
 
-### CLI vositasi oʻrnatilmagan deb koʻrsatiladi
+### CLI Tool Shows o'rnatilmagan
 
-1. Bajarilish muhiti maydonlarini tekshiring: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
-2. Portativ rejim uchun: `runner-cli` obraz nishonidan foydalaning (CLI vositalari ichiga kiritilgan)
-3. Xostni ulash rejimi uchun: `CLI_EXTRA_PATHS` ni sozlang va xostdagi bin katalogini faqat oʻqish rejimida ulang
-4. Agar `installed=true` va `runnable=false` boʻlsa: bajariladigan fayl topilgan, ammo holat tekshiruvidan oʻta olmagan
+1. Ish vaqti maydonlarini tekshiring: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
+2. Portativ rejim uchun: tasvir maqsadli `runner-cli` (jamlangan CLIs) dan foydalaning
+3. Xost o'rnatish rejimi uchun: `CLI_EXTRA_PATHS` va mount host bin katalogini faqat o'qish uchun qilib belgilang
+4. Agar `installed=true` va `runnable=false`: binar topildi, lekin sog'liqni tekshirish muvaffaqiyatsiz tugadi
 
-### Bajarilish muhitini tezkor tekshirish
+### Tez ish vaqtini tekshirish
 
 ```bash
 curl -s http://localhost:20128/api/cli-tools/codex-settings | jq '{installed,runnable,commandPath,runtimeMode,reason}'
@@ -500,18 +576,18 @@ Agar provayder qayta-qayta OPEN holatiga o‘tsa:
 
 ---
 
-## Audio transkripsiya bilan bogʻliq muammolar
+## Audio transkripsiya muammolari
 
-### "Qoʻllab-quvvatlanmaydigan model" xatosi
+### "Qo'llab-quvvatlanmaydigan model" xatosi
 
-- Birinchi segmenti hisob ma’lumotlaringiz mavjud bo‘lgan provayderni bildiruvchi model id identifikatoridan foydalaning (`openai/whisper-1`, `openrouter/deepgram/nova-3`). Oddiy `deepgram/nova-3` uchun mahalliy Deepgram kaliti talab qilinadi.
-- Provayder **Boshqaruv paneli → Provayderlar** bo‘limida ulanganini tekshiring
+- Birinchi segmenti hisob maʼlumotlariga ega boʻlgan provayder (`openai/gpt-transcribe`, `openrouter/deepgram/nova-3`) yoki boshqa ulangan provayder roʻyxatida boʻlgan model identifikatoridan foydalaning.
+- Provayder ulanganligini tekshiring** Boshqaruv paneli → provayderlari**
 
-### Transkripsiya bo‘sh qaytmoqda yoki bajarilmayapti
+### Transkripsiya bo'sh qaytariladi yoki bajarilmaydi
 
-- Qo‘llab-quvvatlanadigan audio formatlarni tekshiring: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
-- Fayl hajmi provayder cheklovlari doirasida ekanini tekshiring (odatda < 25MB)
-- Provayder kartasida API kaliti haqiqiyligini tekshiring
+- Qo'llab-quvvatlanadigan audio formatlarini tekshiring: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
+- Fayl hajmi provayder chegaralari ichida ekanligini tekshiring (odatda < 25MB)
+- Provayder kartasida provayder API kalitining amal qilishini tekshiring
 
 ---
 
@@ -673,96 +749,96 @@ Agar OmniRoute ortida RAG yoki agent konveyerlarini ishlatmasangiz, bu boʻlimni
 
 ---
 
-## v3.8.0 versiyasidagi maʼlum muammolar
+## v3.8.0 Ma'lum muammolar
 
-v3.8.0 reliziga xos muammolar va ularning joriy vaqtinchalik yechimlari. Agar tuzatish keyingi yamoq versiyasiga kiritilsa, tegishli band yangilanadi yoki olib tashlanadi.
+v3.8.0 versiyasiga xos muammolar va ularning joriy yechimlari. Agar tuzatish keyingi yamoqqa tushsa, yozuv yangilanadi yoki o'chiriladi.
 
-### Devin CLI autentifikatsiyasi bilan bogʻliq nosozliklar
+### Devin CLI autentifikatsiya xatosi
 
 **Alomatlar:**
 
-- Devin asosidagi vositalar chaqirilganda "Devin CLI topilmadi" yoki "autentifikatsiya muvaffaqiyatsiz tugadi" xabari chiqadi
-- CLI ish muhiti tekshiruvi `installed=false` deb xabar beradi
+- Devin tomonidan qo'llab-quvvatlanadigan vositalarni chaqirganda "Devin CLI topilmadi" yoki "auth amalga oshmadi"
+- CLI ish vaqtini tekshirish hisobotlari `installed=false`
 
-**Sabablar:**
+**Sabablari:**
 
-- `CLI_DEVIN_BIN` mavjud boʻlmagan yoʻlni koʻrsatadi
-- Devin CLI xostga oʻrnatilmagan
+- `CLI_DEVIN_BIN` mavjud bo'lmagan yo'lga ishora qiladi
+- Devin CLI xostda o'rnatilmagan
 
 **Tuzatish:**
 
-1. Platformangiz uchun Devin CLI’ni oʻrnating
-2. `.env` faylida `CLI_DEVIN_BIN=/usr/local/bin/devin` (yoki haqiqiy yoʻl) qiymatini belgilang
-3. OmniRoute’ni qayta ishga tushiring va **Boshqaruv paneli → CLI vositalari** orqali qayta sinang
+1. Platformangiz uchun Devin CLI ni o'rnating
+2. `.env`-da `CLI_DEVIN_BIN=/usr/local/bin/devin` (yoki haqiqiy yo'lni) o'rnating
+3. OmniRoute qayta ishga tushiring va dan qayta sinovdan o'tkazing** Boshqaruv paneli → CLI asboblari**
 
-### Modelning sovitish davri tugamay qolishi (qoʻlda tiklash)
-
-**Alomatlar:**
-
-- Tugash vaqti oʻtganidan keyin ham model sovitish holatida koʻrsatiladi
-- Vaqt tamgʻasi oʻtmishda boʻlishiga qaramay, kombinatsiyalangan marshrutlash hali ham modelni chetlab oʻtadi
-
-**Qoʻlda tiklash:**
-
-- **Boshqaruv paneli:** **Sozlamalar → Modellarning sovitish davrlari** → taʼsirlangan kartadagi **Qayta yoqish** tugmasini bosing
-- **API:** boshqaruv autentifikatsiyasi sarlavhalari bilan `DELETE /api/resilience/model-cooldowns`
-
-### Command Code provayderiga ulanish 403 xatosi bilan tugaydi
+### Modelning sovishi yopildi (qo'lda tiklash)
 
 **Alomatlar:**
 
-- Command Code provayderi ulanishini sinashda 403 xatosi chiqadi
-- Yangi qoʻshilgandan keyin provayder kartasida "avtorizatsiyadan oʻtilmagan" holati koʻrsatiladi
+- Yaroqlilik muddati o'tganidan keyin ham model sovutish rejimida ro'yxatda qoladi
+- Vaqt tamg'asi o'tmishda bo'lishiga qaramay, so'rovlar hali ham birlashgan marshrutlashda modelni o'tkazib yuboradi
 
-**Sabab:** OAuth jarayoni yakunlanmagan (qayta chaqiruv olinmagan yoki token saqlanmagan).
+**Qo'lda tiklash:**
+
+- **Boshqaruv paneli:**** Sozlamalar → Modelni sovutish** → tugmasini bosing** Qayta yoqish** ta'sirlangan kartada
+- **API:** boshqaruv auth sarlavhalari bilan `DELETE /api/resilience/model-cooldowns`
+
+### Buyruq kodi provayderi ulanishi 403 bilan bajarilmaydi
+
+**Alomatlar:**
+
+- Buyruq kodi provayderi ulanishini sinab ko'rishda 403
+- Yangi qo'shilgandan keyin provayder kartasi "ruxsatsiz" ko'rinadi
+
+**Sabab:** OAuth oqimi tugallanmadi (qayta qo'ng'iroq olinmadi yoki token davom etmadi).
 
 **Tuzatish:**
 
-- OAuth jarayonini qayta boshlash uchun CLI’dan `omniroute providers` buyrugʻini ishga tushiring yoki
-- OAuth’ni **Boshqaruv paneli → Provayderlar → Command Code → Qayta ulanish** orqali qayta ishga tushiring
+- OAuth oqimini qayta ishga tushirish uchun CLI dan `omniroute providers` ishga tushiring yoki
+- OAuth ni qayta ishga tushiring** Boshqaruv paneli → Provayderlar → Buyruq kodi → Qayta ulanish**
 
-### ModelScope haddan tashqari agressiv 429 sovitish davrlarini qaytaradi
-
-**Alomatlar:**
-
-- Kichik soʻrovlar oqimidan keyin ModelScope’da juda qisqa yoki darhol boshlanadigan sovitish davrlari paydo boʻladi
-- Kombinatsiyalangan marshrutlash ModelScope’ni kutilganidan ertaroq chetlab oʻtadi
-
-**Sabab:** ModelScope provayderga xos `Retry-After` sarlavhalarini yuboradi. v3.8.0 ushbu sarlavhalar uchun maxsus ishlov berishni oʻz ichiga oladi, shuning uchun eski versiyalar ularni umumiy tezlik cheklovi koʻrsatmalari sifatida notoʻgʻri talqin qiladi.
-
-**Tuzatish:**
-
-- v3.8.0 yoki undan keyingi versiyada ekaningizga ishonch hosil qiling
-- **Sozlamalar → Barqarorlik** boʻlimida `useUpstream429BreakerHints` almashtirgichi yoqilganini tekshiring
-
-### Ishlab chiqarish muhitida OMNIROUTE_WS_BRIDGE_SECRET mavjud emas
+### ModelScope agressiv 429 ta sovutishni qaytaradi
 
 **Alomatlar:**
 
-- Masofaviy ishlab chiqarish xostida ishlaganda har bir Codex/Responses WebSocket koʻprigi soʻrovida 401 xatosi chiqadi
-- WebSocket koʻprigining ulanish kelishuvi ulanilgandan soʻng darhol yopiladi
+- Kichkina so'rovlardan so'ng ModelScope da juda qisqa yoki darhol sovutish
+- Kombo marshrutlash ModelScope kutilganidan erta o'tkazib yuboradi
 
-**Sabab:** Ishlab chiqarish muhitida `OMNIROUTE_WS_BRIDGE_SECRET` muhit oʻzgaruvchisi mavjud emas.
+**Sabab:** ModelScope provayderga xos `Retry-After` sarlavhalarini chiqaradi. v3.8.0 ushbu sarlavhalar uchun maxsus ishlov beradi, shuning uchun eski versiyalar ularni umumiy tarif chegarasi ko'rsatmalari sifatida noto'g'ri o'qiydi.
 
 **Tuzatish:**
 
-1. Tasodifiy maxfiy qiymat yarating: `openssl rand -hex 32`
-2. Ishlab chiqarish serveri muhitida (va koʻprik bilan bogʻlanadigan har qanday mijozda) `OMNIROUTE_WS_BRIDGE_SECRET=<random-secret>` qiymatini belgilang
-3. OmniRoute’ni qayta ishga tushiring
+- v3.8.0 yoki undan keyingi versiyada ekanligingizga ishonch hosil qiling
+- ostida `useUpstream429BreakerHints` o'tish tugmasi yoqilganligini tekshiring** Sozlamalar → Resilience**
 
-### Responses API: fon rejimi sinxron ishlashga tushirilgan
+### ishlab chiqarishda OMNIROUTE_WS_BRIDGE_SECRET etishmayotgan
 
 **Alomatlar:**
 
-- Jurnalga quyidagi ogohlantirish yoziladi: `background mode degraded to synchronous`
-- `background: true` soʻrovi fon vazifasi deskriptori oʻrniga odatiy sinxron javobni qaytaradi
+- Masofaviy ishlab chiqarish hostida ishlayotganda har bir Codex/Responses WebSocket ko'prigi so'rovida 401
+- WebSocket ko'prik qo'l siqish ulanishdan so'ng darhol yopiladi
 
-**Sabab:** v3.8.0 versiyasida Responses API’dagi `background: true` ataylab sinxron bajarishga tushiriladi va bunda ogohlantirish chiqariladi. Toʻliq asinxron fon rejimida bajarish kelajakda taqdim etiladi.
+**Sabab:** Ishlab chiqarish muhitida `OMNIROUTE_WS_BRIDGE_SECRET` env var mavjud emas.
 
 **Tuzatish:**
 
-- Mijozni `background` parametrisiz chaqiradigan qilib sozlang yoki
-- Toʻliq asinxron fon rejimini taqdim etuvchi keyingi relizni kuting (oʻzgarishlar jurnalini kuzating)
+1. Tasodifiy sirni yarating: `openssl rand -hex 32`
+2. Ishlab chiqarish serveri env (va ko'prik bilan gaplashadigan har qanday mijoz) `OMNIROUTE_WS_BRIDGE_SECRET=<random-secret>` o'rnating.
+3. OmniRoute qayta ishga tushiring
+
+### Javoblar API: `background: true` bajarilmaydi yoki e'tiborga olinmaydi
+
+**Alomatlar:**
+
+- Oqimsiz `background: true` so‘rovi OpenAI ulanishida 502, maxsus Responses so‘nggi nuqtasi yoki Codex ilova serverining doimiy burilishi bilan bajarilmaydi
+- Boshqa provayder fon ishi dastagi o'rniga oddiy sinxron javobni qaytaradi; so'rov Chat yakunlari orqali o'tganda, jurnalda `BACKGROUND_DEGRADE provider=... model=...` ko'rsatiladi
+
+**Sabab:** OmniRoute fonda bajarilishini hali qo'llab-quvvatlamaydi. U Responses provayderi qaytaradigan tugallanmagan javobni rad etadi va boshqa provayderlar uchun `background` olib tashlaydi.
+
+**Tuzatish:**
+
+- So'rovni `stream: true` bilan yoki `background` yuboring
+- 502-ni avtomatik ravishda qayta urinmang: provayder hali ham ishlayotgan bo'lishi mumkin va hisob-kitob, birinchi vazifa
 
 ---
 

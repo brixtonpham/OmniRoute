@@ -10,38 +10,38 @@ OmniRoute boshqaruv panelining har bir bo‘limi uchun vizual qo‘llanma.
 
 ---
 
-## ✨ v3.8.0 asosiy yangiliklari
+## ✨ v3.8.0 Eng muhim nuqtalar
 
-v3.7.x → v3.8.0 siklida sozlashni talab qilmaydigan avtomatik marshrutlash, yangi provayderlar, OAuth oqimlari, yanada yuqori chidamlilik va ancha boyitilgan CLI tajribasi qoʻshildi. Asosiy imkoniyatlar quyida — toʻliq tafsilotlar hujjatning keyingi qismlarida va havola qilingan spetsifikatsiyalarda keltirilgan.
+v3.7.x → v3.8.0 tsikli nol konfiguratsiyali avtomatik marshrutlash, yangi provayderlar, OAuth oqimlari, chuqurroq moslashuvchanlik va ancha boy CLI tajribasini qo'shdi. Quyidagi sarlavha xususiyatlari — to'liq tafsilotlar hujjatda va bog'langan spetsifikatsiyalarda.
 
-- 🤖 **Auto Combo / Sozlashni talab qilmaydigan avtomatik marshrutlash** — `auto/coding`, `auto/fast`, `auto/cheap`, `auto/offline`, `auto/smart`, `auto/lkgp`, `auto/chaos` prefikslaridan foydalaning. 16 omilli baholash mexanizmi va puxta saralangan 6 ta **rejim toʻplami** (ship-fast, cost-saver, quality-first, offline-friendly, reliability-first, chaos-mode) asosida ishlaydi
-- 🆕 **Command Code provayderi** (#2199) — modellar katalogi va kvotani kuzatish bilan birga toʻliq integratsiyalangan roʻyxatdan oʻtkazish
-- 🆕 **Z.AI provayderi** — kvota yorliqlariga ega yangi bepul tarifli provayder
-- 🎬 **KIE media imkoniyatlari kengaytirildi** — video yaratish modellari ham kiritilgan kengaytirilgan katalog
-- 🔐 **Devin autentifikatsiyasi** — Desktop mavjud Devin API kalitini import qiladi; CLI esa mahalliy `devin auth login` hisob maʼlumotlaridan foydalanadi
-- 🆓 **8 ta yangi bepul provayder** — LLM7, Lepton, UncloseAI, BazaarLink, Completions, Enally, FreeTheAi, Command Code
-- 🎯 **Manifestni hisobga oluvchi W1–W4 darajali marshrutlash** — provayder manifestlari vaznli daraja tanlovini boshqaradi
-- 🎨 **Cursor uchun OpenAI bilan toʻliq tenglik** — vosita chaqiruvlari, oqimli uzatish va seanslarni boshqarish boshidan oxirigacha qoʻllab-quvvatlanadi
-- 📊 **Cursor Pro rejasi sarfi** — kvota va sikl maʼlumotlari provayder cheklovlari boshqaruv panelida koʻrsatiladi
-- ⚡ **Xizmat darajalari boʻyicha tafsilotlar / Codex tezkor darajasi tahlili** — har bir daraja kesimida sarfni koʻrish imkoniyati
-- 📌 **Har bir seans uchun biriktirilgan marshrutlash** — Codex seanslari soʻrovlar oraligʻida ayni hisobga biriktiriladi
-- 🔊 **Inworld TTS takomillashtirishlari** — ovoz kataloglari, oqimli uzatish va kechikish yaxshilanishlari
-- 🔑 **Kiro brauzersiz autentifikatsiyasi** — brauzer talab qilinmasdan, mahalliy `kiro-cli` SQLite ombori orqali kirish
-- 📉 **DeepSeek kvotasi va cheklovlarini kuzatish** — kunlik/oylik sarf boshqaruv panelida koʻrsatiladi
-- 🔄 **Tiklanish vaqtini hisobga oluvchi marshrutlash strategiyasi** — kombinatsiyalar endi kvota oynasi eng tez tiklanadigan hisoblarni afzal koʻradi
-- ⏱️ **`fallbackDelayMs`** va **vositalar limitini dinamik aniqlash** — zaxira variantga oʻtish vaqtini aniqroq sozlash + har bir provayder uchun vositalar soni cheklovlari
-- 🔧 **Fon rejimini pasaytirish (Responses API)** — yuqori oqim xizmati fon soʻrovlarini qoʻllab-quvvatlamasa, tuzilmaviy ogohlantirish bilan sinxron rejimga oʻtadi
-- 🚦 **Har bir provayder uchun 429 tasnifi** + `useUpstream429BreakerHints` almashtirgichi — yuqori oqim tezlik cheklovi ishoralari yordamida uzgich xatti-harakatini aniqroq boshqarish
-- 🩺 **Model sovish davrlari boshqaruv paneli** — har bir model bloklanishini kuzatish va uni interfeys orqali qoʻlda qayta yoqish
-- 🔒 **MITM uchun Linux sertifikatlarini dinamik aniqlash** — Debian/Ubuntu, Fedora/RHEL, Arch va boshqa distributivlarda ishlaydi
-- 💻 **CLI takomillashtirishlari toʻplami** — 20 dan ortiq buyruq, jumladan `omniroute providers`, `omniroute combos`, `omniroute doctor`, `omniroute setup`
-- 🔍 **Qdrant embedding modelini aniqlash** — vektor ombori modelini avtomatik tekshirish
-- 🔑 **`manage` doirasiga ega API kalitlari / Bearer kalitlari** — API orqali administrator amallarini dasturiy tarzda bajarish
-- 🏥 **Kombinatsiya maqsadlari holati tahlili** + **tuzilmaviy kombinatsiya konstruktori** — har bir maqsad holati va `(provider, model, connection)` bosqichlarini yigʻish uchun UI konstruktori
-- 🤝 **GitLab Duo OAuth provayderi** — GitLab hisob maʼlumotlari bilan kirish
-- 🧠 **Reasoning Replay Cache** — mulohaza izlarini xotirada va SQLiteʼda gibrid saqlash
+- 🤖** Avtomatik kombinatsiya / nol konfiguratsiyali avtomatik marshrutlash** — `auto/coding`, `auto/fast`, `auto/cheap`, `auto/offline`, `auto/smart`, `auto/lkgp`, `auto/chaos` prefikslaridan foydalaning. 16 faktorli skoring dvigateli va 6 ta kurator bilan quvvatlanadi** rejim paketlari** (kema uchun tez, tejamkorlik, sifat birinchi navbatda, oflayn rejimda qulay, ishonchlilik birinchi navbatda, tartibsizlik rejimi)
+- 🆕** Buyruq kodi provayderi** (#2199) — modellar katalogi va kvotani kuzatish bilan birinchi darajali ro'yxatdan o'tish
+- 🆕** Z.AI provayderi** kvota belgilariga ega — yangi bepul provayder
+- 🎬**KIE media kengayishi** — kengaytirilgan katalogi, shu jumladan video yaratish modellari
+- 🔐**Devin autentifikatsiyasi** — Desktop mavjud Devin API kalitini import qiladi; CLI mahalliy `devin auth login` hisob ma'lumotlaridan foydalanadi
+- 🆓** 8 ta yangi bepul provayderlar** — LLM7, Lepton, UncloseAI, BazaarLink, Tugallashlar, Enally, FreeTheAi, Buyruqlar kodi
+- 🎯** W1–W4 manifestli darajali marshrutlash** — provayderi haydovchining vaznli daraja tanlashini ko'rsatadi
+- 🎨**Cursor to'liq OpenAI pariteti** — asbob qo'ng'iroqlari, oqim, sessiyani oxirigacha boshqarish
+- 📊**Cursor Pro rejasidan foydalanish** — kvotasi va sikl ma'lumotlari provayder cheklovlari boshqaruv panelida paydo bo'ldi
+- ⚡** Xizmat darajasini taqsimlash / Codex tezkor bosqichli tahlil** — har bir darajali iste'mol ko'rinishi
+- 📌** Har bir sessiya uchun yopishqoq marshrutlash** — Codex seanslari navbatlar orasidagi bir xil hisob qaydnomasiga o'rnatiladi
+- 🔊** Inworld TTS yaxshilanishlari** — ovozli kataloglari, oqim va kechikish vaqtini yaxshilash
+- 🔑**Kiro boshsiz auth** mahalliy `kiro-cli` SQLite do'koni orqali — login, brauzer talab qilinmaydi
+- 📉**DeepSeek kvotasi va cheklov monitoringi** — daily/monthly foydalanish boshqaruv paneli orqali oshkor qilingan
+- 🔄** Qayta tiklashdan xabardor marshrutlash strategiyasi** — combos endi kvota oynasi tezroq tiklanadigan hisoblarni afzal ko'radi
+- ⏱️**`fallbackDelayMs`** va** dinamik asbob chegarasini aniqlash** — finer backback timeing + har provayder uchun asboblar soni chegaralari
+- 🔧** Fon rejimining buzilishi (Javoblar API)** — `background: true` pasaytiradi va so‘rov Chat yakunlari orqali o‘tganda sinxron javob beradi va ogohlantirishni qayd qiladi
+- 🚦** Har bir provayder 429 tasnifi** + `useUpstream429BreakerHints` yuqori oqim tezligi chegarasi bo‘yicha maslahatlar yordamida — nozik to‘xtatuvchining harakatini o‘zgartirish
+- 🩺** Modelni sovutish davri boshqaruv paneli** — har bir modeldagi blokirovkalarni kuzating va UI dan qo'lda qayta yoqing
+- 🔒**MITM dinamik Linux sertifikatini aniqlash** — Debian/Ubuntu, Fedora/RHEL, Arch va boshqa distrolarda ishlaydi
+- 💻**CLI takomillashtirish to'plami** — 20 ta + buyruqlar, shu jumladan `omniroute providers`, `omniroute combos`, `omniroute doctor`, `omniroute setup`
+- 🔍**Qdrant o'rnatish modelini kashf qilish** — avtomatik vektor-do'kon modeli probi
+- 🔑**API kalitlari / `manage` doirasi bilan tashuvchi kalitlari** — boshqaruv operatsiyalarini API orqali dasturiy tarzda amalga oshiradi
+- 🏥** Maqsadli salomatlik tahlili** +** tuzilgan kombinat quruvchisi** — `(provider, model, connection)` qadamlarini yig'ish uchun har bir maqsadli sog'liq va UI quruvchisi
+- 🤝**GitLab Duo OAuth provayderi** GitLab hisob ma'lumotlari bilan — login
+- 🧠** Qayta tinglash keshi** — gibrid xotirada + SQLite mulohaza izlarining doimiyligi
 
-📚 **Tegishli hujjatlar:** [Koʻnikmalar freymvorki](../frameworks/SKILLS.md) · [Xotira tizimi](../frameworks/MEMORY.md) · [Bulut agentlari](../frameworks/CLOUD_AGENT.md) · [Vebhuklar](../frameworks/WEBHOOKS.md) · [Reasoning Replay Cache](../routing/REASONING_REPLAY.md)
+📚** Tegishli hujjatlar:** [Skills Framework](../frameworks/SKILLS.md) · [Xotira tizimi](../frameworks/MEMORY.md) · [Bulutli agentlar](../frameworks/CLOUD_AGENT.md) · [Webhuklar](../frameworks/WEBHOOKS.md) · [Reasoning Replay keshi](../routing/REASONING_REPLAY.md)
 
 ---
 
@@ -95,9 +95,37 @@ API tarjimalarini nosozliklardan tozalash uchun toʻrtta rejim: **Sinov maydonch
 
 ---
 
-## 🎮 Model sinov maydonchasi _(v2.0.9+)_
+## 🎮 Model oʻyin maydonchasi _(v2.0.9 +)_
 
-Istalgan modelni bevosita boshqaruv panelidan sinab koʻring. Provayder, model va endpointni tanlang, Monaco Editor yordamida promptlar yozing, javoblarni real vaqtda oqim tarzida oling, oqimni jarayon davomida bekor qiling va vaqt koʻrsatkichlarini koʻring.
+Har qanday modelni to'g'ridan-to'g'ri asboblar panelidan sinab ko'ring. Provayder, model va so‘nggi nuqtani tanlang, Monako muharriri bilan ko‘rsatmalar yozing, javoblarni real vaqtda translatsiya qiling, o‘rta oqimni bekor qiling va vaqt ko‘rsatkichlarini ko‘ring.
+
+### Mahalliy faylni oldindan ko'rish
+
+Ochiq** Playground → oldindan ko'rish fayli** tomoshabinni o'z ichiga olgan boshqaruv paneli nashrida. Brauzer faqat siz tanlagan faylni o'qiydi. Uni oldindan ko'rish uni hech qachon provayderga yubormaydi yoki so'rovga qo'shmaydi. Hech qanday qo'shimcha xizmat yoki mahalliy katalogga kirish kerak emas.
+
+- ZIP jildini oching va uni tekshirish uchun a'zoni tanlang. Tomoshabin har bir arxiv uchun 8 MiB, 256 ta yozuv, har bir a'zo uchun 2 MiB, jami 16 MiB e'lon qilingan kengayish va maksimal 100 marta siqish nisbatini qabul qiladi. Bitta ichki arxivni ochish mumkin. Shifrlangan, ajratilgan, ZIP64, buzilgan yoki xavfli arxivlar qo‘llab-quvvatlanmaydi.
+- O'rtasida almashish** Jadval** va** Manba** CSV va TSV fayllar uchun. Ikkala ko‘rinish ham faqat o‘qish uchun mo‘ljallangan. Matn fayllari UTF-16 uchun bayt tartibi belgisi bilan UTF-8 yoki UTF-16 foydalanishi kerak.
+- Markdown uchun foydalaning** Tahrirlash** , keyin** Nusxasini saqlang** . Nusxa asl kodlashni, bayt tartibi belgisini va mavjud satr oxirlarini saqlaydi. Yangi qatorlar faylda tugaydigan birinchi qatordan foydalanadi. Oldindan ko'rish manzilni tanlashdan oldin nusxani tekshiradi. Cheklov 262 144 UTF-16 kod birligi, CRLF ikki deb hisoblanadi. Agar brauzer yuklab olishni boshlasa, qoralamani olib tashlashdan oldin yuklab olingan nusxani tekshiring. Bekor qilingan yoki bajarilmagan saqlash asl nusxani va tahriringizni saqlab qoladi. Faqat Markdown ko'rish afzalligi saqlanib qoladi. Ushbu parametrni tiklash uchun saytning `omniroute.playground.markdown-view` mahalliy xotira kalitini tozalang.
+- PDF va HTML qidiriladigan, tanlanadigan matnni ko'rsatadi. Tomoshabin faol kontentni va o'rnatilgan mediani o'tkazib yuboradi. PDF oldindan ko'rish 80 sahifa va 500 000 belgi bilan cheklangan. Faqat tasvirni skanerlash uchun tashqi ko'rish vositasi kerak. Faylni chiqarish uchun oldindan ko'rishni yoping.
+
+### Veb-rasmga havolalarni ko'rish
+
+In** O'yin maydonchasi → API** , tanlang** Javoblar** , modelingiz va ruxsat etilgan ulanish. Tanlangan marshrut uni qo‘llab-quvvatlasagina rasm qidiruvidan foydalaning. Tahrirlovchi qidiruvni avtomatik ravishda yoqmaydi. Provayder qidiruvlar uchun haq olishi mumkin. Qo'llab-quvvatlanadigan so'rov uchun mavjud modelingizni va kiritishingizni saqlang va ushbu [hujjatlashtirilgan maydonlardan](https://developers.openai.com/api/docs/guides/tools-web-search#image-search-results) foydalaning.
+
+```json
+{
+  "tools": [
+    {
+      "type": "web_search",
+      "search_content_types": ["image", "text"],
+      "image_settings": { "caption": true, "max_results": 3 }
+    }
+  ],
+  "include": ["web_search_call.results"]
+}
+```
+
+Tasvir havolalari, mavjud sarlavhalar va manba sahifalar xom javob ustida ko'rinadi. Havolani ochish o'sha sayt bilan bog'lanadi. Faqat matnli marshrut hech qanday tasvirni qaytarmasligi mumkin. Tasvir parametrlarini olib tashlang va natijalarni so'rashni to'xtating. Aniq so'ralgan `original` tafsilotlari bilan tasvir kiritishlari uchun provayder bir xil kiritishni aniqlaganda va o'zgarishlar haqida xabar berganda asboblar paneli boshqa tafsilotlar haqida xabar beradi. Ushbu dalillarsiz haqiqiy tafsilot noma'lum bo'lib qolmoqda. Hech qaysi xususiyat ma'lum bir obuna nimani qo'llab-quvvatlashini aniqlamaydi.
 
 ---
 

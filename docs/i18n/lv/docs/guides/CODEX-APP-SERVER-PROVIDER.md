@@ -32,7 +32,7 @@ Tā kā `codex-app-server` nekad neatkārto marķieri, tas neietver sesijas atk�
 ```
 
 - Blakusvāģis klausās** tikai** iekšējā rakstīšanas tīklā (`ws://codex-app-server:1456`), kas atrodas aiz spēju pilnvaras. Tā ir** nekad** publicēts resursdatorā vai internetā.
-- Blakusvāģī tiek izmantots `omniroute:cli-no-docker`, kas izgatavots no `runner-cli-no-docker` mērķa, kurā ietilpst Codex CLI.
+- Blakusvāģī tiek izmantots `omniroute:cli-no-docker`, kas veidots no `runner-cli-no-docker` mērķa, kurā ietilpst Codex CLI.
 
 ## 2. Palaišana
 
@@ -47,25 +47,25 @@ Pirmajā palaišanas reizē blakusprocess izveido savu WS iespēju pilnvaru
 izmantojot `OMNIROUTE_CODEX_APPSERVER_WS_TOKEN_FILE`. Manuāla pilnvaras
 konfigurēšana nav nepieciešama.
 
-## 3. Pievienojiet + pierakstīšanos
+## 3. Savienojiet + pierakstīšanos
 
-1. Informācijas panelī pievienojiet savienojumu**OpenAI Codex (lietotņu serveris)** . Nav nepieciešama API atslēga vai marķieris (tas ir bezautentizācijas nodrošinātājs — blakusvāģim pieder autentifikācija).
-2. Ja blakusvāģa Codex CLI ir** vēl nav pierakstījies** , savienojuma stāvokļa pārbaude ziņo, ka _"darbojas, bet nav pierakstījies"_ (nav sarkana autentifikācijas kļūda). Izmantot** Pierakstieties ar ChatGPT** : tas palaiž standarta Codex device-OAuth jūsu pārlūkprogrammā un pēc tam ieraksta `~/.codex/auth.json` koplietotajā sējumā, izmantojot** Lietot autentifikāciju** (tas pats pieteikšanās vārds kalpo gan `codex`, gan `codex-app-server` nodrošinātājiem).
+1. Informācijas panelī pievienojiet savienojumu**OpenAI Codex (lietotņu serveris)** . Nav nepieciešama API atslēga vai marķieris (tas ir bezautentifikācijas nodrošinātājs — blakusvāģim pieder autentifikācija).
+2. Ja blakusvāģa Codex CLI ir** vēl nav pierakstījies** , savienojuma stāvokļa pārbaude ziņo, ka _"darbojas, bet nav pierakstījies"_ (nav sarkana autentifikācijas kļūda). Izmantot** Pierakstieties ar ChatGPT** : tas palaiž standarta Codex device-OAuth jūsu pārlūkprogrammā un pēc tam ieraksta `~/.codex/auth.json` koplietotajā sējumā, izmantojot** Lietot autentifikāciju** (viena un tā pati pieteikšanās kalpo gan `codex`, gan `codex-app-server` nodrošinātājiem).
 3. Pēc pierakstīšanās palaidiet savienojuma pārbaudi. Lai atgrieztos HTTP 200, ir nepieciešams `/readyz`, lai būtu pieejams OmniRouteWebSocket transports. Tas pārbauda `account/read` un ziņo par pierakstīšanās prasību, ja ir zināms, ka CLI ir atteicies. Nepārliecinoša konta pārbaude joprojām var atstāt testu zaļu.
 
 Informācijas panelis nekad neaizver veselu esošu `~/.codex/auth.json` — tas raksta tikai tad, ja faila nav vai tā marķieris ir novecojis (vienmēr tiek izveidots dublējums).
 
 ### Konta izmantošana un kredīti
 
-Atvērt** Lietošanas → nodrošinātāja ierobežojumi** lai skatītu pierakstītā Codex App Server konta lietošanas logus, apmaksātā kredīta atlikumu un bankas atiestatīšanas kredītus, ja tos nodrošina Codex. Tas darbojas arī Codex savienojumiem, kas ir skaidri konfigurēti lietotņu servera transportēšanai. Pierakstieties informācijas panelī, pēc tam atlasiet un apstipriniet bankas kredītu kredīta atlasītājā, lai atiestatītu App Server konta lietošanas ierobežojumus. API klientiem ir nepieciešama vadības akreditācija, lai uzskaitītu vai izpirktu bankas kredītus. Lietotņu servera versijās vai kontos, kuros nav norādīta kredīta atiestatīšanas informācija, var tikt rādīts skaits, nepiedāvājot atiestatīšanu.
+Atvērt** Lietošanas → nodrošinātāja ierobežojumi** lai skatītu pierakstītā Codex App Server konta lietošanas logus, apmaksāto kredīta atlikumu un bankas atiestatīšanas kredītus, ja tos nodrošina Codex. Tas darbojas arī Codex savienojumiem, kas ir skaidri konfigurēti lietotņu servera transportēšanai. Pierakstieties informācijas panelī, pēc tam atlasiet un apstipriniet bankas kredītu kredīta atlasītājā, lai atiestatītu App Server konta lietošanas ierobežojumus. API klientiem ir nepieciešama vadības akreditācija, lai uzskaitītu vai izpirktu bankas kredītus. Lietotņu servera versijās vai kontos, kuros nav norādīta kredīta atiestatīšanas informācija, var tikt rādīts skaits, nepiedāvājot atiestatīšanu.
 
 Apstiprināta atiestatīšana pēc noklusējuma nedzēš OmniRoute savienojuma vietējās kvotas atdzišanu: atdzišana tiek pabeigta līdz beigām. Ieslēdziet `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` līdzekļa karogu, lai to notīrītu, un savienojuma Codex kvotas ģimenes modeļa bloķēšanu, tiklīdz jauna nolasījums no tā paša dēmona un konta ziņo, ka parasta lietošana atkal ir atļauta.
 
 ### Pastāvīgs režīms
 
-Nosūtiet `persistent_mode: true` (vai `reasoning.effort: "persistent"`) uz `POST /v1/responses`, lai ļautu pagriezienam darboties līdz 24 stundām. Lietojumprogrammas serverim ir jāpalaiž Codex CLI 0.178.0 vai jaunāka versija, jābūt pierakstītam un jānorāda `persistent` starp modeļa atbalstītajiem centieniem. Pretējā gadījumā pieprasījums neizdodas ar `persistent_*` kļūdas kodu pirms pagrieziena sākuma.
+Nosūtiet `persistent_mode: true` (vai `reasoning.effort: "persistent"`) uz `POST /v1/responses`, lai pagrieziens darbotos līdz 24 stundām. Lietojumprogrammas serverim ir jāpalaiž Codex CLI 0.178.0 vai jaunāka versija, jābūt pierakstītam un jānorāda `persistent` starp modeļa atbalstītajiem centieniem. Pretējā gadījumā pieprasījums neizdodas ar `persistent_*` kļūdas kodu pirms pagrieziena sākuma.
 
-Ja pieprasījums nav straumēts, pievienojiet `background: true`, lai saņemtu atbildes ID, kamēr gājiens turpinās. Izmantojiet šo ID, lai lasītu statusu, atceltu pagriezienu vai vadītu to. Skatiet [informāciju par fonu un pastāvīgām atbildēm](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Nosūtiet pieprasījumu ar `stream: true`. Nestraumēšanas pieprasījums ar `background: true` neizdodas ar 502, kamēr pagrieziens turpinās, un ritošu pagriezienu vēl nevar nolasīt, atcelt vai vadīt ar ID. Skatiet [informāciju par fonu un pastāvīgām atbildēm](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Izvietošanas scenāriji
 

@@ -59,7 +59,9 @@ Opomba: pogosti prehodni izrazi, kot je**`rate limit`** / `429` obravnava pot om
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - Tekma je a** podniz, ki ne razlikuje med velikimi in malimi črkami** išči po odgovoru** telo** (`isAccountDeactivated`, `accountFallback.ts`).
-- Trajna terminalizacija `banned` se sproži na telesu signala prepovedi pri katerem koli stanju HTTP** razen 408, 429 in 5xx** (prehodno stanje, ki navaja samo frazo prepovedi, ni prepoved), prek `markAccountUnavailable` → `checkFallbackError`. Čim ožji**`deactivated`** oznaka (`isActive=false` ko povezava nima rezervnih ključev API ) je zapisana z vgrajeno potjo `chatCore.ts` na**HTTP 401/403** (razvrščeno prek `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Upoštevajte, da pot `markAccountUnavailable()` zapiše _drugačen_ status terminala —**`expired`** — za isti signal `ACCOUNT_DEACTIVATED` (prek `resolveTerminalConnectionStatus`), tako da se lahko ista prepoved pojavi kot `deactivated` ali `expired` odvisno od tega, katera pot je obravnavala odgovor. (Starejši komentar kode pravi "ko telo 401 vsebuje te nize" —, ki podcenjuje trenutno vedenje.)
+- A** vgrajena** ključna beseda šteje samo po besedah ponudnika. Stran HTML prihaja iz posrednika ali CDN pred ponudnikom, zato ni razsodba. Tudi ključna beseda, ki jo napaka ponavlja samo med narekovaji (`Unknown value: '...'`), ni ena.** Po meri** ključne besede nimajo nobene izjeme.
+- Trajna terminalizacija `banned` se sproži na telesu signala prepovedi pri katerem koli statusu HTTP** razen 408, 429 in 5xx** (prehodno stanje, ki navaja samo frazo prepovedi, ni prepoved), prek `markAccountUnavailable` → `checkFallbackError`. Čim ožji**`deactivated`** oznaka (`isActive=false` ko povezava nima rezervnih ključev API ) je zapisana z vgrajeno potjo `chatCore.ts` na**HTTP 401/403** (razvrščeno prek `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Upoštevajte, da pot `markAccountUnavailable()` zapiše _drugačen_ status terminala —**`expired`** — za isti signal `ACCOUNT_DEACTIVATED` (prek `resolveTerminalConnectionStatus`), tako da se lahko ista prepoved pojavi kot `deactivated` ali `expired` odvisno od tega, katera pot je obravnavala odgovor. (Starejši komentar kode pravi "ko telo 401 vsebuje te nize" —, ki podcenjuje trenutno vedenje.)
 - Povezava `banned` je izključena iz izbire povsod, kjer so statusi terminalov filtrirani (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Obseg — kateri ponudniki se pregledujejo

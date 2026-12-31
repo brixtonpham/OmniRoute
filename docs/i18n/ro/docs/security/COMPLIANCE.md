@@ -14,69 +14,55 @@ Implementarea se află în `src/lib/compliance/index.ts` (T-43 — „Controale 
 
 ### Evenimente de audit administrativ (`audit_log`)
 
-Fiecare apel al `logAuditEvent({ action, actor, target, details, ... })` produce
-un rând. Șirurile de acțiuni urmează un tipar
-`domain.verb` (sau `domain.verb.outcome`). Tipurile de acțiuni confirmate în arbore includ:
+Fiecare apel către `logAuditEvent({ action, actor, target, details, ... })` produce un rând. Șirurile de acțiuni urmează un model `domain.verb` (sau `domain.verb.outcome`). Tipurile de acțiuni în arbore confirmate includ:
 
-| Acțiune                              | Sursă                                    |
-| ------------------------------------ | ---------------------------------------- |
-| `auth.login.success`                 | `src/app/api/auth/login/route.ts`        |
-| `auth.login.failed`                  | `src/app/api/auth/login/route.ts`        |
-| `auth.login.locked`                  | `src/app/api/auth/login/route.ts`        |
-| `auth.login.error`                   | `src/app/api/auth/login/route.ts`        |
-| `auth.login.misconfigured`           | `src/app/api/auth/login/route.ts`        |
-| `auth.login.setup_required`          | `src/app/api/auth/login/route.ts`        |
-| `auth.logout.success`                | `src/app/api/auth/logout/route.ts`       |
-| `provider.credentials.created`       | `src/app/api/providers/route.ts`         |
-| `provider.credentials.updated`       | `src/app/api/providers/[id]/route.ts`    |
-| `provider.credentials.revoked`       | `src/app/api/providers/[id]/route.ts`    |
-| `provider.credentials.batch_revoked` | `src/app/api/providers/route.ts`         |
-| `sync.token.created`                 | `src/app/api/sync/tokens/route.ts`       |
-| `sync.token.revoked`                 | `src/app/api/sync/tokens/[id]/route.ts`  |
-| `compliance.cleanup`                 | `src/lib/compliance/index.ts`            |
-| `api_key.auth.touch`                 | `src/server/authz/policies/clientApi.ts` |
+| Acţiune                              | Sursă                                                               |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| `auth.login.success`                 | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.failed`                  | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.locked`                  | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.error`                   | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.misconfigured`           | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.setup_required`          | `src/app/api/auth/login/route.ts`                                   |
+| `auth.logout.success`                | `src/app/api/auth/logout/route.ts`                                  |
+| `auth.oidc.session_ended`            | `src/lib/auth/oidcSessionRevalidation.ts`, `src/lib/db/settings.ts` |
+| `provider.credentials.created`       | `src/app/api/providers/route.ts`                                    |
+| `provider.credentials.updated`       | `src/app/api/providers/[id]/route.ts`                               |
+| `provider.credentials.revoked`       | `src/app/api/providers/[id]/route.ts`                               |
+| `provider.credentials.batch_revoked` | `src/app/api/providers/route.ts`                                    |
+| `sync.token.created`                 | `src/app/api/sync/tokens/route.ts`                                  |
+| `sync.token.revoked`                 | `src/app/api/sync/tokens/[id]/route.ts`                             |
+| `compliance.cleanup`                 | `src/lib/compliance/index.ts`                                       |
+| `api_key.auth.touch`                 | `src/server/authz/policies/clientApi.ts`                            |
 
-Fiecare intrare înregistrează `action`, `actor` (implicit `"system"`), `target`,
-`details`/`metadata` (JSON), `ip_address`, `resource_type`, `status`,
-`request_id` și `timestamp`. Cheile sensibile (`apiKey`, `accessToken`,
-`refreshToken`, `password`, orice corespunde tiparului `*token`/`*secret`/`*apikey`,
-etc.) sunt redactate recursiv la `"[redacted]"` înainte ca rândul să fie scris.
+Fiecare intrare captează `action`, `actor` (implicit la `"system"`), `target`, `details`/`metadata` (JSON), `ip_address`, `resource_type`, `status`, `request_id` și `timestamp`. Cheile sensibile (`apiKey`, `accessToken`, `refreshToken`, `password`, orice se potrivește `*token`/`*secret`/`*apikey`, etc.) sunt redactate recursiv în `"[redacted]"` înainte ca rândul să fie scris.
 
-Rândurile `api_key.auth.touch` înregistrează metadatele și citirile de descoperire
-(GET/HEAD) reușite ale cheilor API, care nu ajung niciodată în jurnalul de
-cereri: care cheie, când și calea normalizată, agregate și limitate la 1.000 de
-rânduri. Cheile cu `noLog` și cheia de mediu sunt omise. Adresa IP și agentul
-utilizatorului apelantului sunt adăugate numai când indicatorul de funcționalitate
-`API_KEY_AUDIT_CLIENT_DETAILS_ENABLED` este activat (dezactivat în mod
-implicit).
+Rândurile `api_key.auth.touch` înregistrează metadatele de succes ale cheii API și citirile de descoperire (GET/HEAD) care nu ajung niciodată în jurnalul de solicitări: care cheie, când și calea normalizată, s-au unit și au limitat la 1.000 de rânduri. Cheile cu `noLog` și cheia de mediu sunt omise. Adresa IP a apelantului și user-agent sunt adăugate numai atunci când indicatorul caracteristicii `API_KEY_AUDIT_CLIENT_DETAILS_ENABLED` este activat (dezactivat în mod implicit).
 
-### Apeluri ale instrumentelor MCP (`mcp_tool_audit`)
+### apeluri instrument MCP (`mcp_tool_audit`)
 
-Fiecare invocare a unui instrument MCP scrie un rând prin
-`open-sse/mcp-server/audit.ts`. Schema (din
-`src/lib/db/migrations/002_mcp_a2a_tables.sql`):
+Fiecare invocare a instrumentului MCP scrie un rând prin `open-sse/mcp-server/audit.ts`. Schema (din `src/lib/db/migrations/002_mcp_a2a_tables.sql`):
 
-| Coloană          | Note                                           |
-| ---------------- | ---------------------------------------------- |
-| `id`             | autoincrementare                               |
-| `tool_name`      | identificatorul instrumentului MCP             |
-| `input_hash`     | sha256 al intrării (nu se stochează payloadul) |
-| `output_summary` | rezumat scurt, trunchiat                       |
-| `duration_ms`    | timp de execuție                               |
-| `api_key_id`     | apelantul (poate fi nul)                       |
-| `success`        | `1` / `0`                                      |
-| `error_code`     | codul de eroare terminal la eșec               |
-| `created_at`     | marcaj temporal ISO                            |
+| Coloană          | Note                                            |
+| ---------------- | ----------------------------------------------- |
+| `id`             | autoincrementare                                |
+| `tool_name`      | identificatorul instrumentului MCP              |
+| `input_hash`     | sha256 de intrare (nicio sarcină utilă stocată) |
+| `output_summary` | rezumat scurt, trunchiat                        |
+| `duration_ms`    | timp de zid                                     |
+| `api_key_id`     | apelant (nullabil)                              |
+| `success`        | `1` / `0`                                       |
+| `error_code`     | cod de eroare terminal la eșec                  |
+| `created_at`     | marca temporală ISO                             |
 
-### Jurnale de cereri / utilizare
+### Jurnalele de solicitare/utilizare
 
-Acestea sunt date de telemetrie operațională (nu sunt strict audit administrativ),
-dar folosesc aceeași conductă de păstrare:
+Acestea sunt telemetrie operațională (nu strict audit administrativ), dar au aceeași conductă de retenție:
 
-- `usage_history` — centralizare a utilizării pentru fiecare cerere
-- `call_logs` — jurnal complet pentru fiecare cerere (supus limitei de rânduri, vezi mai jos)
-- `proxy_logs` — jurnal al traficului proxy (supus limitei de rânduri)
-- `request_detail_logs` — jurnal detaliat legacy al cererilor (este eliminat în continuare dacă există)
+- `usage_history` — cumulativ de utilizare la cerere
+- `call_logs` — jurnal complet per cerere (supus limitării rândurilor, vezi mai jos)
+- jurnalul de trafic proxy `proxy_logs` — (supus limitării rândurilor)
+- `request_detail_logs` — moștenire jurnal de solicitare detaliat (încă tăiat dacă este prezent)
 
 ## Schema de stocare
 
@@ -147,30 +133,26 @@ Antetul este ORed cu indicatorul cheie: o cheie fără jurnal rămâne fără ju
 
 Acest antet face** nu** dezactivați extragerea memoriei sau cache-ul semantic. Trimiteți `x-omniroute-no-memory: true` și `x-omniroute-no-cache: true` alături de el atunci când cererea nu trebuie să persiste conținut nici în acele subsisteme.
 
-## API REST
+## REST API
 
-| Endpoint                    | Metodă | Descriere                                               | Autentificare |
-| --------------------------- | ------ | ------------------------------------------------------- | ------------- |
-| `/api/compliance/audit-log` | `GET`  | Înregistrări paginate de audit administrativ, cu filtre | management    |
-| `/api/mcp/audit`            | `GET`  | Înregistrări paginate de audit al instrumentelor MCP    | (open-sse)    |
-| `/api/mcp/audit/stats`      | `GET`  | Statistici agregate de audit MCP                        | (open-sse)    |
+| Punct final                 | Metodă | Descriere                                         | Auth         |
+| --------------------------- | ------ | ------------------------------------------------- | ------------ |
+| `/api/compliance/audit-log` | `GET`  | Intrări paginate de audit administrativ cu filtre | management   |
+| `/api/mcp/audit`            | `GET`  | Intrări paginate de audit pentru instrumentul MCP | (deschis-se) |
+| `/api/mcp/audit/stats`      | `GET`  | Statistici agregate de audit MCP                  | (deschis-se) |
 
-În prezent, nu este furnizat niciun endpoint pentru export CSV — exportați din panoul de control sau interogați
-direct baza de date SQLite.
+Niciun punct final de export CSV nu este livrat astăzi. Exportul — din tabloul de bord sau interogați direct baza de date SQLite.
 
 ### Interogarea `/api/compliance/audit-log`
 
-Parametri de interogare acceptați (toți sunt opționali, iar filtrele de text folosesc
-potrivirea `LIKE %value%`):
+Parametrii de interogare acceptați (toți opționali, toate folosesc potrivirea `LIKE %value%` pentru filtrele de text):
 
-- `action`, `actor`, `target`, `resourceType` (sau `resource_type`),
-  `status`, `requestId` (sau `request_id`)
-- `from` / `since`, `to` / `until` — marcaje temporale ISO
-- `limit` (implicit `50`, minim `1`, maxim `500`)
-- `offset` (implicit `0`, maxim `10_000`)
+- `action`, `actor`, `target`, `resourceType` (sau `resource_type`), `status`, `requestId` (sau `request_id`)
+- `from` / `since`, `to` / `until` — ISO marcaje temporale sau doar o dată (`YYYY-MM-DD`). O singură dată începe la miezul nopții UTC în `from` / `since` și include acea zi întreagă, în UTC, în `to` / `until`
+- `limit` ( `50` implicit, `1` min, `500` maxim)
+- `offset` ( `0` implicit, `10_000` maxim)
 
-Răspunsul este un tablou JSON. Metadatele de paginare sunt returnate în antete:
-`x-total-count`, `x-page-limit`, `x-page-offset`.
+Răspunsul este o matrice JSON. Metadatele de paginare sunt returnate în anteturi: `x-total-count`, `x-page-limit`, `x-page-offset`.
 
 ```bash
 curl "http://localhost:20128/api/compliance/audit-log?action=provider.credentials&from=2026-05-01" \

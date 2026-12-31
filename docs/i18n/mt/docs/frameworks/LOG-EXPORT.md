@@ -68,9 +68,13 @@ B'mod awtomatiku l-esportazzjoni ġġorr biss l-oqsma sommarji l-Zkuk** lista** 
 | `pipeline_error`                 | Dettall tal-iżball fil-livell tal-pipeline għal sejħa falluta |
 | `bodies_truncated`               | Veru meta xi field fuq tolqot `maxBodyBytes`                  |
 
-Dan huwa kontenut fil-pront, hekk hu** mitfi awtomatikament** u deliberatament għażla għal kull destinazzjoni. Dak li vapuri huwa dak li juri d-dashboard, minħabba li l-esportazzjoni u `getCallLogById` jaqsmu r-riżoluzzjoni tad-dettall: it-tagħbijiet huma diġà sanitizzati bil-PII u sigrieti meta jinkitbu, u sejħa li ssir b'ċavetta `noLog` API ma taħżen l-ebda tagħbija, għalhekk m'hemm xejn x'esportazzjoni.
+Dan huwa kontenut fil-pront, hekk hu** mitfi awtomatikament** u deliberatament għażla għal kull destinazzjoni. Liema vapuri huwa dak li juri d-dashboard, għax l-esportazzjoni u `getCallLogById` jaqsmu r-riżoluzzjoni tad-dettall. Redazzjoni sseħħ meta sejħa tiġi rreġistrata, mhux meta tiġi esportata:
 
-It-tagħbijiet ta' ħlas jinqraw għal kull ringiela mill-artifact tas-sistema tal-fajls, għalhekk l-idratazzjoni taħdem biss għal destinazzjonijiet li talbuha. Artifatt nieqes jew korrott jesporta s-sommarju tiegħu b'piżijiet nulli aktar milli jfalli l-lott u jxejjen il-cursor.
+- **Kredenzjali:** oqsma bħal `api_key`, `authorization` u `password` huma maħżuna bħala `[REDACTED]`. Ċavetta mwaħħla fi pront hija test, mhux qasam, u għalhekk tinħażen kif ittajpjata.
+- **Data personali:** maħżuna kif riċevuti awtomatikament. `PII_RESPONSE_SANITIZATION` mixgħula, fil- `redact` (il-mod default) jew `block`, it-tipi magħżula f'** Dashboard → Settings → Security → PII masking** huma moħbija fit-talbiet u r-risposti. `PII_REDACTION_ENABLED` waħdu mhux biżżejjed: jaħbi t-talba mibgħuta lill-fornitur, filwaqt li t-talba kif bagħatha l-klijent u r-risposti huma maħżuna kif irċevuti. Li tixgħel bandiera ma tbiddilx is-sejħiet li jkunu diġà illoggjati.
+- **Ċwievet bla log:** sejħa li ssir b'ċavetta `noLog` API ma taħżen l-ebda tagħbija, għalhekk m'hemm xejn x'esportazzjoni.
+
+It-tagħbijiet ta' ħlas jinqraw għal kull ringiela mill-artifact tas-sistema tal-fajls, għalhekk l-idratazzjoni taħdem biss għal destinazzjonijiet li talbuha. Artifatt nieqes jew korrott jesporta s-sommarju tiegħu b'piżijiet nulli aktar milli jfalli l-lott u jqabbad il-cursor.
 
 `maxBodyBytes` (default 262144) tillimita kull qasam. Itwal payloads huma** maqtugħ aktar milli waqa** — pront maqtugħ xorta jwieġeb "dak li kien mistoqsi" — u r-ringiela hija mmarkata `bodies_truncated`. Deltas streamed chunk-by-chunk mhumiex esportati; ir-rispons immuntat huwa diġà `pipeline_provider_response` u `pipeline_client_response`.
 

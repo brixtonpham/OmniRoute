@@ -65,7 +65,7 @@ En bekräftad återställning rensar inte OmniRoute lokala kvotnedkylning för a
 
 Skicka `persistent_mode: true` (eller `reasoning.effort: "persistent"`) till `POST /v1/responses` för att låta en sväng pågå i upp till 24 timmar. App-servern måste köra Codex CLI 0.178.0 eller nyare, vara inloggad och lista `persistent` bland modellens stödda insatser. Annars misslyckas begäran med en `persistent_*` felkod innan svängen börjar.
 
-På en icke-strömmande begäran, lägg till `background: true` för att få tillbaka ett svars-ID medan turen fortsätter. Använd det id:t för att läsa status, avbryta svängen eller styra den. Se [Bakgrund och ihållande svar](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Skicka förfrågan med `stream: true`. En icke-strömmande begäran med `background: true` misslyckas med 502 medan svängen fortsätter att köras, och en löpande sväng kan inte läsas, avbrytas eller styras av id ännu. Se [Bakgrund och ihållande svar](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Installationsscenarier
 

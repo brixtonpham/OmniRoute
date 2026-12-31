@@ -33,9 +33,9 @@ De to profilene her er **alternativer for horisontal skalering for distribusjone
 
 **Hva den legger til:**
 
-| Service  | Bilde                   | Havner      | Notater                                               |
+| Service  | Bilde                   | Porter      | Notater                                               |
 | -------- | ----------------------- | ----------- | ----------------------------------------------------- |
-| `qdrant` | `qdrant/qdrant:v1.17.1` | `6333` HTTP | HNSW indeks; vedvarende volum `omniroute_qdrant_data` |
+| `qdrant` | `qdrant/qdrant:v1.20.4` | `6333` HTTP | HNSW indeks; vedvarende volum `omniroute-qdrant-data` |
 
 **Aktivering:** snu `qdrantEnabled = true` i Innstillinger UI** eller** sett `QDRANT_HOST=qdrant` env. Se [`src/lib/memory/qdrant.ts:60`](../../src/lib/memory/qdrant.ts) for prioritetsreglene (innstillingstabell → env var → standard).
 
@@ -51,7 +51,7 @@ De to profilene her er **alternativer for horisontal skalering for distribusjone
 
 **Hva den legger til:**
 
-| Service   | Bilde                             | Havner | Notater                                                                  |
+| Service   | Bilde                             | Porter | Notater                                                                  |
 | --------- | --------------------------------- | ------ | ------------------------------------------------------------------------ |
 | `bifrost` | `ghcr.io/maximhq/bifrost:v1.6.11` | `8080` | Go-basert Tier-1 ruter; vedvarende logger volum `omniroute_bifrost_logs` |
 

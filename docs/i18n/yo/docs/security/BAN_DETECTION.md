@@ -59,7 +59,9 @@ Akiyesi: Awọn gbolohun ọrọ igba diẹ ti o wọpọ bii**`rate limit`** / 
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - Baramu jẹ a** irú-insensitivity substring** wa lori idahun** ara** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** ti a ṣe sinu** Kokoro ka nikan ni awọn ọrọ olupese ti ara rẹ. Oju-iwe HTML kan wa lati ọdọ aṣoju tabi CDN ni iwaju olupese, nitorina kii ṣe idajọ. Koko-ọrọ ti aṣiṣe nikan tun ṣe laarin awọn agbasọ (`Unknown value: '...'`) kii ṣe ọkan boya.** Aṣa** Koko ni bẹni sile.
 - Igbẹhin `banned` ti o duro titi ina lori ara ifihan agbara ti a fi ofin de ni eyikeyi ipo HTTP** ayafi 408, 429 ati 5xx** (ipo igba diẹ ti o sọ gbolohun ọrọ wiwọle nikan kii ṣe idinamọ), nipasẹ `markAccountUnavailable` → `checkFallbackError`. Awọn dín**`deactivated`** aami (`isActive=false` nigbati asopọ ko ni awọn bọtini API apoju) ti kọ nipasẹ ọna `chatCore.ts` inline lori**HTTP 401/403** (sọtọ nipasẹ `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Ṣe akiyesi ọna `markAccountUnavailable()` kọ ipo _different_ ebute kan —**`expired`** — fun ami ami `ACCOUNT_DEACTIVATED` kanna (nipasẹ `resolveTerminalConnectionStatus`), nitorina idinamọ kanna le dada bi boya `deactivated` tabi `expired` da lori ọna wo ni a mu esi naa. (Ọrọ asọye koodu agbalagba sọ pe “nigbati ara 401 kan ni awọn gbolohun ọrọ wọnyi” — ti o ṣe akiyesi ihuwasi lọwọlọwọ.)
 - Asopọmọra `banned` kan ti yọkuro lati yiyan nibi gbogbo awọn ipo ebute ti wa ni filtered (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

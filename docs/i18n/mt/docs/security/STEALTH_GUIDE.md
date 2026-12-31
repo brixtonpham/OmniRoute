@@ -239,51 +239,53 @@ Ixgħel jew itfi għal kull fornitur permezz tal-env (ara hawn taħt). Meta jkun
 
 ---
 
-## Proxy MITM (Antigravity, Linux/macOS/Windows)
+## MITM Prokura (Antigravity, Linux/macOS/Windows)
 
-Għal CLIs li l-binaries tagħhom ma jistgħux jiġu ridiretti permezz ta’ `OPENAI_BASE_URL`, OmniRoute iħaddem proxy lokali li jittermina t-TLS. L-endpoints jinsabu taħt `src/app/api/cli-tools/antigravity-mitm/`.
+Għal CLIs li l-binarji tiegħu ma jistgħux jiġu ridirezzjonati permezz ta' `OPENAI_BASE_URL`, OmniRoute iħaddem proxy lokali li jtemm it-TLS. Endpoints jgħixu taħt `src/app/api/cli-tools/antigravity-mitm/`.
 
-| Metodu | Endpoint                                | Għan                                                |
-| ------ | --------------------------------------- | --------------------------------------------------- |
-| GET    | `/api/cli-tools/antigravity-mitm`       | Status — qed jaħdem, pid, dnsConfigured, certExists |
-| POST   | `/api/cli-tools/antigravity-mitm`       | Ibda l-MITM (jeħtieġ `apiKey` + `sudoPassword`)     |
-| DELETE | `/api/cli-tools/antigravity-mitm`       | Waqqaf il-MITM                                      |
-| GET    | `/api/cli-tools/antigravity-mitm/alias` | Elenka l-aliases tal-mudelli                        |
-| PUT    | `/api/cli-tools/antigravity-mitm/alias` | Issejvja l-aliases tal-mudelli għal għodda          |
+| Metodu | Endpoint                                | Għan                                             |
+| ------ | --------------------------------------- | ------------------------------------------------ |
+| GET    | `/api/cli-tools/antigravity-mitm`       | Status — running, pid, dnsConfigured, certExists |
+| POST   | `/api/cli-tools/antigravity-mitm`       | Ibda MITM (jeħtieġ `apiKey` + `sudoPassword`)    |
+| DELETE | `/api/cli-tools/antigravity-mitm`       | Stop MITM                                        |
+| GET    | `/api/cli-tools/antigravity-mitm/alias` | Lista psewdonimi tal-mudell                      |
+| PUT    | `/api/cli-tools/antigravity-mitm/alias` | Issejvja psewdonimi tal-mudell għal għodda       |
 
-Host fil-mira li jiġi interċettat: **`daily-cloudcode-pa.googleapis.com`** (is-servizz upstream ta’ Antigravity).
+Ospitanti interċettat fil-mira:**`daily-cloudcode-pa.googleapis.com`** (Antigravity's upstream).
 
-### Sekwenza tal-bidu (`src/mitm/manager.ts::startMitm`)
+### Start sekwenza (`src/mitm/manager.ts::startMitm`)
 
-1. Iġġenera ċertifikat self-signed permezz ta’ `selfsigned` (RSA-2048, SHA-256, sena) — `cert/generate.ts`
-2. Installa ċ-ċertifikat fil-maħżen tal-fiduċja tas-sistema — `cert/install.ts`
-3. Żid l-entrata tal-hosts `127.0.0.1 daily-cloudcode-pa.googleapis.com` — `dns/dnsConfig.ts`
-4. Niedi `src/mitm/server.cjs` b’`ROUTER_API_KEY` + `MITM_LOCAL_PORT` (default `443`)
-5. Issejvja l-PID f’`<DATA_DIR>/mitm/.mitm.pid`
+1. Iġġenera ċertifikat iffirmat minnu nnifsu permezz ta `selfsigned` (RSA-2048, SHA-256, 1y) — `cert/generate.ts`
+2. Installa cert to system trust store — `cert/install.ts`
+3. Żid hosts dħul `127.0.0.1 daily-cloudcode-pa.googleapis.com` — `dns/dnsConfig.ts`
+4. Spawn `src/mitm/server.cjs` ma `ROUTER_API_KEY` + `MITM_LOCAL_PORT` (dejjem `443`)
+5. Ippersisti PID biex `<DATA_DIR>/mitm/.mitm.pid`
 
-### Sejbien dinamiku tal-maħżen tal-fiduċja fuq Linux — `cert/install.ts`
+### Linux dinamika trust-store sejbien — `cert/install.ts`
 
-`getLinuxCertConfig()` jgħaddi minn lista ta’ prijorità u jagħżel l-ewwel direttorju eżistenti:
+`getLinuxCertConfig()` jimxi fuq lista ta’ prijorità u jagħżel l-ewwel direttorju eżistenti:
 
-| Familja tad-distribuzzjoni | Direttorju                                  | Kmand tal-aġġornament    |
-| -------------------------- | ------------------------------------------- | ------------------------ |
-| Debian / Ubuntu            | `/usr/local/share/ca-certificates`          | `update-ca-certificates` |
-| Arch / CachyOS / Manjaro   | `/etc/ca-certificates/trust-source/anchors` | `update-ca-trust`        |
-| Fedora / RHEL / CentOS     | `/etc/pki/ca-trust/source/anchors`          | `update-ca-trust`        |
-| openSUSE                   | `/etc/pki/trust/anchors`                    | `update-ca-certificates` |
+| Familja Distro           | Direttorju                                  | Aġġorna l-kmand          |
+| ------------------------ | ------------------------------------------- | ------------------------ |
+| Debian / Ubuntu          | `/usr/local/share/ca-certificates`          | `update-ca-certificates` |
+| Arch / CachyOS / Manjaro | `/etc/ca-certificates/trust-source/anchors` | `update-ca-trust`        |
+| Fedora / RHEL / CentOS   | `/etc/pki/ca-trust/source/anchors`          | `update-ca-trust`        |
+| openSUSE                 | `/etc/pki/trust/anchors`                    | `update-ca-certificates` |
 
-Isem il-fajl taċ-ċertifikat: `omniroute-mitm.crt`. It-tqabbil tal-marki diġitali jsir permezz ta’ `getCertFingerprint()` (SHA-1 tad-DER).
+Isem tal-fajl taċ-ċert: `omniroute-mitm.crt`. Taqbila tal-marki tas-swaba' permezz ta `getCertFingerprint()` (SHA-1 of DER).
 
-Barra minn hekk, `updateNssDatabases()` jinstalla fid-databases NSS għal kull utent meta `certutil` ikun disponibbli: `~/.pki/nssdb`, `~/snap/chromium/.../nssdb`, u l-profili kollha ta’ Firefox (inklużi dawk tas-snap), taħt il-laqam **`OmniRoute MITM Root CA`**.
+Barra minn hekk, `updateNssDatabases()` jinstalla fi NSS DBs għal kull utent meta `certutil` ikun disponibbli: `~/.pki/nssdb`, `~/snap/chromium/.../nssdb`, il-profili kollha tal-Firefox (inkluż snap), taħt il-laqam**`OmniRoute MITM Root CA`** .
 
 ### macOS / Windows
 
 - **macOS:** `security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain`
-- **Windows:** PowerShell bi privileġġi elevati → `certutil -addstore Root`
+- **Windows:** elevati PowerShell → `certutil -addstore Root`
 
-### Awtentikazzjoni
+### Awt
 
-L-endpoints MITM kollha jeħtieġu awtentikazzjoni tal-ġestjoni (`requireCliToolsAuth`). Il-password ta’ sudo tinżamm fil-cache fl-ambitu tal-modulu (qatt f’`globalThis`) u titħassar meta jiġi eżegwit `stopMitm()`.
+L-endpoints kollha MITM jeħtieġu l-awtentikazzjoni tal-ġestjoni (`requireCliToolsAuth`). Il-password sudo hija cached fl-ambitu tal-modulu (qatt `globalThis`) u ikklerjat fuq `stopMitm()`.
+
+---
 
 ## L-Aġent tal-Utent Jissostitwixxi — env vars (`.env.example` taqsima 12)
 

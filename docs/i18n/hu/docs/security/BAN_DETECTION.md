@@ -59,7 +59,9 @@ Megjegyzés: gyakori átmeneti kifejezések, mint pl**`rate limit`** / `429` a s
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - A mérkőzés a** kis- és nagybetűk közötti részkarakterlánc** keress rá a válaszra** test** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** beépített** kulcsszó csak a szolgáltató saját szavaiban számít. A HTML oldal proxytól vagy CDN től származik a szolgáltató előtt, tehát nem ítélet. Az a kulcsszó, amelynél a hiba csak az idézőjelek között ismétlődik (`Unknown value: '...'`), szintén nem az.** Szokás** a kulcsszavakra sincs kivétel.
 - Az állandó `banned` terminál bármely HTTP státusznál egy tiltott jelzésű testre tüzel** kivéve 408, 429 és 5xx** (egy tranziens állapot, amely csak egy tiltó kifejezést idéz, nem tiltás), via `markAccountUnavailable` → `checkFallbackError`. A szűkebb**`deactivated`** címke (`isActive=false` ha a kapcsolatnak nincs tartalék API kulcsa) a soron belüli `chatCore.ts` elérési út írja be**HTTP 401/403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` útján osztályozva). Vegye figyelembe, hogy a `markAccountUnavailable()` elérési útja _eltérő_ terminálállapotot ír —**`expired`** — ugyanarra a `ACCOUNT_DEACTIVATED` jelre ( `resolveTerminalConnectionStatus`-n keresztül), így ugyanaz a ban megjelenhet `deactivated` vagy `expired` néven, attól függően, hogy melyik útvonal kezelte a választ. (A régebbi kód megjegyzése azt mondja, hogy "ha egy 401-es törzs tartalmazza ezeket a karakterláncokat" — ami alábecsüli a jelenlegi viselkedést.)
 - A `banned` kapcsolat mindenhol ki van zárva a kiválasztásból, ahol a terminálállapotok szűrve vannak (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

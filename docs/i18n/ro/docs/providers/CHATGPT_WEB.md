@@ -1,26 +1,29 @@
-# Providers — ChatGPT Web (Codex) (Română)
+# Providers — ChatGPT Web and ChatGPT Web (Codex) (Română)
 
 🌐 **Languages:** 🇺🇸 [English](../../../../providers/CHATGPT_WEB.md) · 🇪🇹 [am](../../../am/docs/providers/CHATGPT_WEB.md) · 🇸🇦 [ar](../../../ar/docs/providers/CHATGPT_WEB.md) · 🇦🇿 [az](../../../az/docs/providers/CHATGPT_WEB.md) · 🇧🇬 [bg](../../../bg/docs/providers/CHATGPT_WEB.md) · 🇧🇩 [bn](../../../bn/docs/providers/CHATGPT_WEB.md) · 🇧🇦 [bs](../../../bs/docs/providers/CHATGPT_WEB.md) · 🇨🇿 [cs](../../../cs/docs/providers/CHATGPT_WEB.md) · 🇩🇰 [da](../../../da/docs/providers/CHATGPT_WEB.md) · 🇩🇪 [de](../../../de/docs/providers/CHATGPT_WEB.md) · 🇬🇷 [el](../../../el/docs/providers/CHATGPT_WEB.md) · 🇪🇸 [es](../../../es/docs/providers/CHATGPT_WEB.md) · 🇪🇪 [et](../../../et/docs/providers/CHATGPT_WEB.md) · 🇮🇷 [fa](../../../fa/docs/providers/CHATGPT_WEB.md) · 🇫🇮 [fi](../../../fi/docs/providers/CHATGPT_WEB.md) · 🇫🇷 [fr](../../../fr/docs/providers/CHATGPT_WEB.md) · 🇮🇪 [ga](../../../ga/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [gu](../../../gu/docs/providers/CHATGPT_WEB.md) · 🇳🇬 [ha](../../../ha/docs/providers/CHATGPT_WEB.md) · 🇮🇱 [he](../../../he/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [hi](../../../hi/docs/providers/CHATGPT_WEB.md) · 🇭🇷 [hr](../../../hr/docs/providers/CHATGPT_WEB.md) · 🇭🇺 [hu](../../../hu/docs/providers/CHATGPT_WEB.md) · 🇦🇲 [hy](../../../hy/docs/providers/CHATGPT_WEB.md) · 🇮🇩 [id](../../../id/docs/providers/CHATGPT_WEB.md) · 🇳🇬 [ig](../../../ig/docs/providers/CHATGPT_WEB.md) · 🇮🇹 [it](../../../it/docs/providers/CHATGPT_WEB.md) · 🇯🇵 [ja](../../../ja/docs/providers/CHATGPT_WEB.md) · 🇬🇪 [ka](../../../ka/docs/providers/CHATGPT_WEB.md) · 🇰🇭 [km](../../../km/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [kn](../../../kn/docs/providers/CHATGPT_WEB.md) · 🇰🇷 [ko](../../../ko/docs/providers/CHATGPT_WEB.md) · 🇱🇹 [lt](../../../lt/docs/providers/CHATGPT_WEB.md) · 🇱🇻 [lv](../../../lv/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [ml](../../../ml/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [mr](../../../mr/docs/providers/CHATGPT_WEB.md) · 🇲🇾 [ms](../../../ms/docs/providers/CHATGPT_WEB.md) · 🇲🇹 [mt](../../../mt/docs/providers/CHATGPT_WEB.md) · 🇲🇲 [my](../../../my/docs/providers/CHATGPT_WEB.md) · 🇳🇵 [ne](../../../ne/docs/providers/CHATGPT_WEB.md) · 🇳🇱 [nl](../../../nl/docs/providers/CHATGPT_WEB.md) · 🇳🇴 [no](../../../no/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [or](../../../or/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [pa](../../../pa/docs/providers/CHATGPT_WEB.md) · 🇵🇭 [phi](../../../phi/docs/providers/CHATGPT_WEB.md) · 🇵🇱 [pl](../../../pl/docs/providers/CHATGPT_WEB.md) · 🇵🇹 [pt](../../../pt/docs/providers/CHATGPT_WEB.md) · 🇧🇷 [pt-BR](../../../pt-BR/docs/providers/CHATGPT_WEB.md) · 🇷🇺 [ru](../../../ru/docs/providers/CHATGPT_WEB.md) · 🇱🇰 [si](../../../si/docs/providers/CHATGPT_WEB.md) · 🇸🇰 [sk](../../../sk/docs/providers/CHATGPT_WEB.md) · 🇸🇮 [sl](../../../sl/docs/providers/CHATGPT_WEB.md) · 🇷🇸 [sr](../../../sr/docs/providers/CHATGPT_WEB.md) · 🇸🇪 [sv](../../../sv/docs/providers/CHATGPT_WEB.md) · 🇰🇪 [sw](../../../sw/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [ta](../../../ta/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [te](../../../te/docs/providers/CHATGPT_WEB.md) · 🇹🇭 [th](../../../th/docs/providers/CHATGPT_WEB.md) · 🇹🇷 [tr](../../../tr/docs/providers/CHATGPT_WEB.md) · 🇺🇦 [uk-UA](../../../uk-UA/docs/providers/CHATGPT_WEB.md) · 🇵🇰 [ur](../../../ur/docs/providers/CHATGPT_WEB.md) · 🇺🇿 [uz](../../../uz/docs/providers/CHATGPT_WEB.md) · 🇻🇳 [vi](../../../vi/docs/providers/CHATGPT_WEB.md) · 🇳🇬 [yo](../../../yo/docs/providers/CHATGPT_WEB.md) · 🇨🇳 [zh-CN](../../../zh-CN/docs/providers/CHATGPT_WEB.md) · 🇹🇼 [zh-TW](../../../zh-TW/docs/providers/CHATGPT_WEB.md)
 
 ---
 
-`chatgpt-web-codex` (alias `cgpt-codex`) intermediază interacțiunile Codex Responses printr-o
-sesiune autentificată în browserul ChatGPT. Este independent de furnizorul comun retras
-`chatgpt-web` și utilizează implementarea cu notificare MIT din
-`open-sse/vendor/codex-chatgpt-web/`, actualizată până la commitul v4.0.7 din amonte
-`b59d7dc51b84fb1f465ff1d00f5207f3b2b4a494`.
+## ChatGPT Web
 
-## Retragerea furnizorului comun
+Furnizorul activ `chatgpt-web` este adaptorul independent de chat pentru browser restaurat în [#12239](https://github.com/cheaper-inference/OmniRoute/pull/12239). Solicitările sale obișnuite de chat pot include imagini și fișiere. Apelurile pentru instrumentele client sunt separate de aplicațiile native ale lui ChatGPT. Generarea de imagini, editările de imagini și rezultatele native Deep Research au nevoie de propriile căi de livrare. Păstrați dreptul la cont și permisiunea de automatizare separată de suportul adaptorului. [termeni ChatGPT](https://openai.com/policies/terms-of-use/)
 
-Fostele ID-uri ale furnizorului comun, `chatgpt-web` și `cgpt-web`, nu mai sunt livrate, deoarece
-proveniența implementării lor pentru pre-cheie/dovada muncii nu a putut fi clarificată. Solicitările
-explicite către oricare dintre aceste ID-uri, inclusiv ID-urile de model prefixate cu bară oblică și aliasurile persistate, eșuează
-în mod închis cu HTTP `410` și codul **PROVIDER_RETIRED** înainte de orice solicitare către serviciul din amonte.
+Pentru a transfera un fișier după un export nativ, încărcați fișierul pe care l-ați selectat în `POST /v1/files` și preluați octeții acestuia din `GET /v1/files/{id}/content` folosind aceeași cheie API. Încărcarea este stocată sub acea cheie ca fișier furnizat de utilizator.
 
-Migrarea `168_retire_chatgpt_web.sql` marchează drept eliminate conexiunile corespunzătoare ale furnizorului și
-le invalidează permisele de sesiune active. Aceasta păstrează istoricul conexiunilor și listele de permisiuni pentru cheile API;
-nu adaugă acces de înlocuire într-o listă de permisiuni. Furnizorul Codex și
-conexiunile sale nu sunt vizate de această retragere.
+### Limitele adaptorului de browser local
+
+Rutele de chat active pentru `chatgpt-web` și `gemini-web` expun `adapter_limits` în `GET /v1/models` și în catalogul tabloului de bord. Aceste valori descriu gestionarea cererilor de către OmniRoute. Câmpurile de simbol încă descriu contextul modelului și limitele configurate. Câmpul separat `account_context_window` este `null`, deoarece catalogul nu poate confirma fereastra de context a contului conectat.
+
+- ChatGPT Web pregătește până la 24.000 de unități de cod UTF-16 în mod implicit. Setați `CHATGPT_WEB_MAX_PROMPT_CHARS` la o valoare de la 4.000 la 200.000 pentru a modifica limita; câmpul `max_prepared_prompt_characters` raportează valoarea în uz. Un mesaj de utilizator singuratic supradimensionat este respins, iar turele mai vechi din istoriile mai mari pot fi compactate. Adaptorul examinează atașamentele din istoricul trimis. Acceptă până la 10 atașări, 20 MiB per imagine, 50 MiB per alt fișier și 50 MiB în total.
+- Gemini Web (`gweb`) acceptă atașamente de la ultimul mesaj de utilizator. Adaptorul limitează mesajul la 10 atașamente, 100 MiB per fișier non-video și 2 GiB per videoclip. Câmpul `max_total_video_seconds` raportează setarea locală `GEMINI_WEB_MAX_VIDEO_SECONDS`, care este implicit la 300 de secunde. Se aplică pentru MP4, MOV (QuickTime) și 3GP (3GPP), formatele enumerate în `video_duration_limit_mime_types`. Adaptorul respinge fișierele în aceste formate dacă nu poate citi durata acestora. Retrimiteți un atașament anterior dacă o continuare are nevoie de conținutul său.
+
+### Retragerea furnizorului comun
+
+[#11754](https://github.com/cheaper-inference/OmniRoute/pull/11754) a retras fosta implementare comună deoarece proveniența sa nu a putut fi eliminată. Migration `168_retire_chatgpt_web.sql` tombstones conexiunile anterioare și invalidează contractele de închiriere de sesiuni active ale acestora, păstrând în același timp istoricul conexiunilor și listele de permisiuni ale cheilor API. Solicitările `cgpt-web` explicite, inclusiv modelul IDs cu prefix slash și alias-urile persistente, eșuează în continuare cu HTTP `410` și cod**PROVIDER_RETIRED** înainte de orice cerere din amonte.
+
+## ChatGPT Web (Codex)
+
+`chatgpt-web-codex` (alias `cgpt-codex`) bridges Codex Responses trece printr-o sesiune de browser ChatGPT autentificată. Este independent de adaptorul `chatgpt-web` obișnuit și utilizează implementarea observată de MIT sub `open-sse/vendor/codex-chatgpt-web/`, reîmprospătată prin upstream v4.0.7 commit `b59d7dc51b84fb1f465ff1d00f5207f3b2b4a494`.
 
 ## Cerințe preliminare
 
@@ -122,7 +125,7 @@ node --import tsx/esm --test \\
   tests/unit/chatgpt-web-environment-double-unescape.test.ts
 ```
 
-Mecanismele de protecție împotriva regresiilor legate de retragere se află în:
+Gărzile de regresie la pensionare locuiesc în:
 
 - `tests/unit/chatgpt-web-retirement.test.ts`
 - `tests/unit/chatgpt-web-runtime-block.test.ts`

@@ -59,7 +59,9 @@ Mara: Akpaokwu na-agafe agafe dị ka**`rate limit`** A na-edozi / `429` site na
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - Egwuregwu ahụ bụ a** eriri-enweghị mmetụta** chọọ na nzaghachi** ahu** (`isAccountDeactivated`, `accountFallback.ts`).
-- Nkwụsị `banned` na-adịgide adịgide na-agba ọkụ n'ahụ-mgbama amachibidoro n'ọkwa HTTP ọ bụla** ma e wezụga 408, 429 na 5xx** (Ọnọdụ na-adịru nwa oge nke na-ekwu naanị okwu mmachibido iwu abụghị mmachibido), site na `markAccountUnavailable` → `checkFallbackError`. Nke warara**`deactivated`** akara (`isActive=false` mgbe njikọ enweghị igodo API mapụtara) bụ ụzọ `chatCore.ts` inline dere na**HTTP 401/403** (nkewa site na `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Rịba ama na ụzọ `markAccountUnavailable()` na-ede ọkwa _different_ njedebe —**`expired`** — maka otu mgbama `ACCOUNT_DEACTIVATED` (site na `resolveTerminalConnectionStatus`), yabụ otu mmachibido iwu ahụ nwere ike ịpụta dị ka `deactivated` ma ọ bụ `expired` dabere n'ụzọ e si edozi nzaghachi. (Nkwupụta koodu ochie na-ekwu "mgbe ahụ 401 nwere eriri ndị a" — nke na-ekwupụta omume dị ugbu a.)
+- A** arụnyere n'ime** Keywords na-agụ naanị n'okwu nke onye na-eweta ya. Ibe HTML sitere na proxy ma ọ bụ CDN n'ihu onye na-eweta ya, ya mere ọ bụghị mkpebi. Otu isiokwu nke njehie na-emeghachi naanị n'etiti ngụta (`Unknown value: '...'`) abụghị otu.** Omenala** Keywords enweghị isi.
+- Nkwụsị `banned` na-adịgide adịgide na-ere ọkụ n'ahụ-mgbama amachibidoro n'ọkwa HTTP ọ bụla** ma e wezụga 408, 429 na 5xx** (Ọnọdụ na-adịru nwa oge nke na-ekwu naanị okwu mmachibido iwu abụghị mmachibido), site na `markAccountUnavailable` → `checkFallbackError`. Nke dị warara**`deactivated`** akara (`isActive=false` mgbe njikọ enweghị igodo API mapụtara) bụ ụzọ `chatCore.ts` inline dere na**HTTP 401/403** (nkewa site na `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Rịba ama na ụzọ `markAccountUnavailable()` na-ede ọkwa _different_ njedebe —**`expired`** — maka otu akara `ACCOUNT_DEACTIVATED` (site na `resolveTerminalConnectionStatus`), yabụ otu mmachibido iwu ahụ nwere ike ịpụta dị ka `deactivated` ma ọ bụ `expired` dabere n'ụzọ e si edozi nzaghachi. (Nkwupụta koodu ochie na-ekwu "mgbe ahụ 401 nwere eriri ndị a" — nke na-ekwupụta omume dị ugbu a.)
 - A na-ewepụ njikọ `banned` na nhọrọ ebe ọ bụla a na-enyocha ọkwa njedebe (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Oke ọrụ — ndị provider a na-enyocha

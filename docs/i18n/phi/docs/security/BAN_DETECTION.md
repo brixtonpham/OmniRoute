@@ -59,7 +59,9 @@ Tandaan: karaniwang lumilipas na mga parirala tulad ng**`rate limit`** / `429` a
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,8 +72,9 @@ upstream error response
 ```
 
 - Ang laban ay a** case-insensitive na substring** hanapin ang sagot** katawan** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** built-in** ang keyword ay binibilang lamang sa sariling mga salita ng provider. Ang isang HTML page ay nagmumula sa isang proxy o isang CDN sa harap ng provider, kaya hindi ito isang hatol. Ang isang keyword na umuulit lamang ang error sa pagitan ng mga quote (`Unknown value: '...'`) ay hindi rin isa.** Custom** ang mga keyword ay walang pagbubukod.
 - Ang permanenteng `banned` terminalization ay gumagana sa isang banned-signal body sa anumang HTTP status** maliban sa 408, 429 at 5xx** (isang pansamantalang katayuan na sumipi lamang ng isang ban na parirala ay hindi isang pagbabawal), sa pamamagitan ng `markAccountUnavailable` → `checkFallbackError`. Ang makitid**`deactivated`** ang label (`isActive=false` kapag ang koneksyon ay walang ekstrang API key) ay isinulat ng inline `chatCore.ts` path sa**HTTP 401 / 403** (naiuri sa pamamagitan ng `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Tandaan na ang `markAccountUnavailable()` path ay nagsusulat ng _different_ terminal status —**`expired`** — para sa parehong `ACCOUNT_DEACTIVATED` signal (sa pamamagitan ng `resolveTerminalConnectionStatus`), kaya ang parehong pagbabawal ay maaaring lumabas bilang alinman `deactivated` o `expired` depende sa kung aling landas ang humawak sa tugon. (Ang mas lumang komento ng code ay nagsasabing "kapag ang isang 401 na katawan ay naglalaman ng mga string na ito" — na nagpapaliit sa kasalukuyang pag-uugali.)
-- Ang koneksyong `banned` ay hindi kasama sa pagpili sa lahat ng lugar na sinasala ang mga katayuan ng terminal (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
+- Ang isang `banned` na koneksyon ay hindi kasama sa pagpili sa lahat ng lugar kung saan sinasala ang mga katayuan ng terminal (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Saklaw — aling mga provider ang ini-scan
 

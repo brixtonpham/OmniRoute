@@ -59,7 +59,9 @@ Google Cloud Code/ Antigravity החזר אותו כ- `403 VALIDATION_REQUIRED`. 
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - ההתאמה היא א** מחרוזת משנה שאינה תלוית רישיות** לחפש על התגובה** גוּף** (`isAccountDeactivated`, `accountFallback.ts`).
+- א** מובנה** מילת מפתח נספרת רק במילותיו של הספק עצמו. דף HTML מגיע מ-proxy או CDN מול הספק, אז זה לא פסק דין. מילת מפתח שהשגיאה חוזרת עליה רק בין מרכאות (`Unknown value: '...'`) היא גם לא אחת.** מִנְהָג** למילות מפתח אין אף חריג.
 - מסוף `banned` הקבוע יורה על גוף אות אסור בכל סטטוס HTTP** מלבד 408, 429 ו-5xx** (סטטוס חולף שמצטט רק ביטוי ban אינו ban), דרך `markAccountUnavailable` → `checkFallbackError`. כמה שיותר צר**`deactivated`** תווית (`isActive=false` כאשר לחיבור אין מפתחות API רזרביים) נכתבת על ידי נתיב `chatCore.ts` המוטבע ב-**HTTP 401 / 403** (מסווג באמצעות `classifyProviderError` → `ACCOUNT_DEACTIVATED`). שימו לב שנתיב `markAccountUnavailable()` כותב סטטוס מסוף _different_ —**`expired`** — עבור אותו אות `ACCOUNT_DEACTIVATED` (באמצעות `resolveTerminalConnectionStatus`), כך שאותו ban יכול להופיע בתור `deactivated` או `expired` תלוי באיזה נתיב טיפל בתגובה. (הערת הקוד הישנה יותר אומרת "כאשר גוף 401 מכיל את המחרוזות האלה" — שממעיטה בהתנהגות הנוכחית.)
 - חיבור `banned` אינו נכלל בבחירה בכל מקום שבו מסוננים סטטוסי מסוף (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

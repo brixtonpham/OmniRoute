@@ -32,7 +32,7 @@ Deoarece `codex-app-server` nu redă niciodată un jeton, nu conține avertismen
 ```
 
 - Sidecarul ascultă** numai** în rețeaua de compunere internă (`ws://codex-app-server:1456`) în spatele unui simbol de capacitate. Este** nu** publicat pe gazdă sau pe internet.
-- Vehiculul folosește `omniroute:cli-no-docker`, construit din ținta `runner-cli-no-docker`, care include Codex CLI.
+- Sidecarul folosește `omniroute:cli-no-docker`, construit din ținta `runner-cli-no-docker`, care include Codex CLI.
 
 ## 2. Pornire
 
@@ -49,7 +49,7 @@ a tokenului.
 
 ## 3. Conectați + conectați-vă
 
-1. În tabloul de bord, adăugați o conexiune pentru**OpenAI Codex (Server de aplicații)** . Nu este necesară nicio cheie sau jeton API (este un furnizor fără autorizare — deține autentificarea sidecar-ului).
+1. În tabloul de bord, adăugați o conexiune pentru**OpenAI Codex (Server de aplicații)** . Nu este necesară nicio cheie sau un token API (este un furnizor fără autorizare — deține autentificarea sidecar-ului).
 2. Dacă Codex CLI al sidecarului este** încă neconectat** , verificarea sănătății conexiunii raportează _"în rulare, dar neconectat"_ (nu este o eroare roșie de autentificare). Utilizare** Conectați-vă cu ChatGPT** : aceasta rulează dispozitivul standard Codex -OAuth în browser și apoi scrie `~/.codex/auth.json` în volumul partajat prin** Aplicați autentificare** (aceeași autentificare deservește atât furnizorii `codex`, cât și furnizorii `codex-app-server` ).
 3. Rulați testul de conectare după conectare. Este necesar ca `/readyz` să returneze HTTP 200 și transportul WebSocket al lui OmniRoute să fie disponibil. Sondează `account/read` și raportează o cerință de conectare dacă se știe că CLI este deconectat. O sondă de cont neconcludentă poate lăsa în continuare testul verde.
 
@@ -57,7 +57,7 @@ Tabloul de bord nu distruge niciodată un `~/.codex/auth.json` — sănătos exi
 
 ### Utilizarea contului și creditele
 
-Deschide** Limitele furnizorului → de utilizare** pentru a vedea ferestrele de utilizare ale contului Codex App Server conectat, soldul creditului plătit și creditele de resetare bancare atunci când sunt furnizate de Codex. Acest lucru funcționează și pentru conexiunile Codex configurate în mod explicit pentru a utiliza transportul App Server. Conectați-vă la tabloul de bord, apoi selectați și confirmați un credit bancar în selectorul de credite pentru a reseta limitele de utilizare ale contului App Server. Clienții API au nevoie de acreditări de management pentru a lista sau a valorifica creditele bancare. Versiunile App Server sau conturile care omit detaliile de resetare a creditului pot afișa o contorizare fără a oferi o resetare.
+Deschide** Limitele furnizorului → de utilizare** pentru a vedea ferestrele de utilizare ale contului Codex App Server conectat, soldul creditului plătit și creditele de resetare bancare, atunci când sunt furnizate de Codex. Acest lucru funcționează și pentru conexiunile Codex configurate în mod explicit pentru a utiliza transportul App Server. Conectați-vă la tabloul de bord, apoi selectați și confirmați un credit bancar în selectorul de credite pentru a reseta limitele de utilizare ale contului App Server. Clienții API au nevoie de acreditări de management pentru a enumera sau răscumpăra creditele bancare. Versiunile App Server sau conturile care omit detaliile de resetare a creditului pot afișa o contorizare fără a oferi o resetare.
 
 O resetare confirmată nu șterge în mod implicit timpul de răcire local al cotei OmniRoute pentru conexiune: timpul de răcire se execută până la sfârșit. Activați indicatorul caracteristicii `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` pentru a-l șterge și blocarea modelului de familie de cotă Codex a conexiunii, de îndată ce o citire nouă de la același demon și cont raportează că utilizarea obișnuită este permisă din nou.
 
@@ -65,7 +65,7 @@ O resetare confirmată nu șterge în mod implicit timpul de răcire local al co
 
 Trimiteți `persistent_mode: true` (sau `reasoning.effort: "persistent"`) către `POST /v1/responses` pentru a lăsa o viraj timp de până la 24 de ore. Serverul de aplicații trebuie să ruleze Codex CLI 0.178.0 sau mai nou, să fie conectat și să enumere `persistent` printre eforturile susținute de model. În caz contrar, cererea eșuează cu un cod de eroare `persistent_*` înainte de începerea virajului.
 
-La o solicitare care nu este transmisă în flux, adăugați `background: true` pentru a obține un ID de răspuns înapoi în timp ce turnul continuă să ruleze. Folosiți acel id pentru a citi starea, a anula virajul sau a-l vira. Consultați [Context și răspunsuri persistente](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Trimiteți cererea cu `stream: true`. O solicitare non-streaming cu `background: true` eșuează cu 502 în timp ce virajul continuă să ruleze, iar o viraj în curs de desfășurare nu poate fi citită, anulată sau condusă încă de id. Consultați [Context și răspunsuri persistente](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Scenarii de implementare
 

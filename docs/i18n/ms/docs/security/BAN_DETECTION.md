@@ -59,7 +59,9 @@ Nota: frasa sementara biasa seperti**`rate limit`** / `429` dikendalikan oleh la
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - Perlawanan ialah a** subrentetan tidak peka huruf besar-besaran** cari pada jawapan** badan** (`isAccountDeactivated`, `accountFallback.ts`).
-- Penamatan `banned` kekal menyala pada badan isyarat terlarang pada mana-mana status HTTP** kecuali 408, 429 dan 5xx** (status sementara yang hanya memetik frasa larangan bukan larangan), melalui `markAccountUnavailable` → `checkFallbackError`. Semakin sempit**`deactivated`** label (`isActive=false` apabila sambungan tidak mempunyai kekunci API ganti) ditulis oleh laluan `chatCore.ts` sebaris pada**HTTP 401 / 403** (dikelaskan melalui `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Perhatikan laluan `markAccountUnavailable()` menulis status terminal _different_ —**`expired`** — untuk isyarat `ACCOUNT_DEACTIVATED` yang sama (melalui `resolveTerminalConnectionStatus`), jadi larangan yang sama boleh muncul sebagai `deactivated` atau `expired` bergantung pada laluan yang mengendalikan respons. (Komen kod lama menyatakan "apabila badan 401 mengandungi rentetan ini" — yang mengecilkan tingkah laku semasa.)
+- A** terbina dalam** kata kunci dikira hanya dalam perkataan penyedia sendiri. Halaman HTML datang daripada proksi atau CDN di hadapan penyedia, jadi ia bukan keputusan. Kata kunci yang ralat hanya diulang antara petikan (`Unknown value: '...'`) juga bukan satu.** Adat** kata kunci tidak mempunyai pengecualian.
+- Penamatan `banned` kekal menyala pada badan isyarat terlarang pada mana-mana status HTTP** kecuali 408, 429 dan 5xx** (status sementara yang hanya memetik frasa larangan bukan larangan), melalui `markAccountUnavailable` → `checkFallbackError`. Semakin sempit**`deactivated`** label (`isActive=false` apabila sambungan tidak mempunyai kekunci API ganti) ditulis oleh laluan `chatCore.ts` sebaris pada**HTTP 401 / 403** (dikelaskan melalui `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Perhatikan laluan `markAccountUnavailable()` menulis status terminal _different_ —**`expired`** — untuk isyarat `ACCOUNT_DEACTIVATED` yang sama (melalui `resolveTerminalConnectionStatus`), jadi larangan yang sama boleh muncul sebagai `deactivated` atau `expired` bergantung pada laluan yang mengendalikan respons. (Komen kod lama mengatakan "apabila badan 401 mengandungi rentetan ini" — yang mengecilkan tingkah laku semasa.)
 - Sambungan `banned` dikecualikan daripada pemilihan di mana-mana status terminal ditapis (`isTerminalConnectionStatus`, kombo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Skop — penyedia yang diimbas

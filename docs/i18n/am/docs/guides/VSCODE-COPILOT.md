@@ -12,19 +12,19 @@
 | **ጫን ( VSX ክፈት)** | [VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — ክፈት ተኳሃኝ የቋንቋ-ሞዴል አቅራቢ እና APIs ቻት ይፈልጋል             |
 | **ምንጭ / ጉዳዮች**    | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                   |
 | **ይጠይቃል**         | VS ኮድ 1.104 + (1.122 + ያለ GitHub መግቢያ ወይም Copilot እቅድ ለመጠቀም)                                                         |
-| **የአሁኑ ልቀት**      | OmniCopilot v1.5.5 በሁለቱም መደብሮች (የተለቀቀው 2026-12-13)                                                                   |
+| **የአሁኑ ልቀት**      | OmniCopilot v1.5.6 በሁለቱም መደብሮች (የተለቀቀው 2026-12-29)                                                                   |
 
 ቅጽበታዊ ገጽ እይታን ያከማቹ** 2026-12-02 (13:25 UTC)** አሁን የተለቀቀው** 54,469 የገበያ ቦታ ተጭኗል** እና** 23,856 VSX ውርዶችን ክፈት** . እነዚህ የተለያዩ የመደብር መለኪያዎች እንጂ የተዋሃዱ የተጠቃሚ ብዛት አይደሉም። ምንጮች [፡ የገበያ ቦታ](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) እና [ክፍት VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
 ክፍት VSX መገኘት በራሱ ያንን መዝገብ በመጠቀም ከእያንዳንዱ አርታኢ ጋር ተኳሃኝነትን አያመጣም። የአርታዒውን ውይይት እና የቋንቋ ሞዴል API ድጋፍን ያረጋግጡ።
 
-> **በ VS ኮድ 1.122 + ውስጥ ለ BYOK ውይይት ምንም Copilot ምዝገባ አያስፈልግም።** Microsoft አቅራቢው ሲዋቀር ያለ GitHub መግባት ያለ ውይይት፣ መሳሪያዎች እና MCP ይደግፋል። በ VS ኮድ 1.104–1.121 ቅጥያው አሁንም ይሰራል፣ ነገር ግን VS ኮድ በመለያ የገባ Copilot ዕቅድ ያስፈልገዋል። የመስመር ላይ ጥቆማዎች እና በመክተት ላይ የተመሰረቱ ባህሪያት ከአቅራቢው API ውጭ ይቆያሉ እና አሁንም Copilot ያስፈልጋቸዋል; Copilot Business/Enterprise አስተዳዳሪዎች የሶስተኛ ወገን ሞዴል አቅራቢዎችን በፖሊሲ ማሰናከል ይችላሉ፤ አንድ ሹካ ሞዴሎቹን የሚያሳየው የቻት-አቅራቢውን API ተግባራዊ ካደረገ ብቻ ነው። የላይ አቅራቢ አጠቃቀም አሁንም ክፍያዎችን ሊጠይቅ ይችላል። የ [VS ኮድ 1.122 የመልቀቂያ ማስታወሻዎችን](https://code.visualstudio.com/updates/v1_122#_use-byok-without-a-github-sign-in) እና [የቋንቋ-ሞዴል መመሪያን](https://code.visualstudio.com/docs/agent-customization/language-models) ይመልከቱ።
+> **በ VS ኮድ 1.122 + ውስጥ ለ BYOK ውይይት ምንም Copilot ምዝገባ አያስፈልግም።** Microsoft አቅራቢው ሲዋቀር ያለ GitHub መግባት ያለ ውይይት፣ መሳሪያዎች እና MCP ይደግፋል። በ VS ኮድ 1.104–1.121 ቅጥያው አሁንም ይሰራል፣ ነገር ግን VS ኮድ በመለያ የገባ Copilot ዕቅድ ያስፈልገዋል። የመስመር ላይ ጥቆማዎች እና በመክተት ላይ የተመሰረቱ ባህሪያት ከአቅራቢው API ውጭ ይቆያሉ እና አሁንም Copilot ያስፈልጋቸዋል; Copilot Business/Enterprise አስተዳዳሪዎች የሶስተኛ ወገን ሞዴል አቅራቢዎችን በፖሊሲ ማሰናከል ይችላሉ፤ አንድ ሹካ ሞዴሎቹን የሚያሳየው የቻት-አቅራቢውን API ተግባራዊ ካደረገ ብቻ ነው። የላይ አቅራቢዎች አጠቃቀም አሁንም ክፍያዎችን ሊጠይቅ ይችላል። የ [VS ኮድ 1.122 የመልቀቂያ ማስታወሻዎችን](https://code.visualstudio.com/updates/v1_122#_use-byok-without-a-github-sign-in) እና [የቋንቋ-ሞዴል መመሪያን](https://code.visualstudio.com/docs/agent-customization/language-models) ይመልከቱ።
 
 ---
 
 ## ማዋቀር
 
-1. **OmniRoute** — `npm install -g omniroute && omniroute` (ዳሽቦርድ በ `http://localhost:20128` ላይ)።
+1. **OmniRoute** : በ `npm install -g --ignore-scripts --include=optional omniroute` ይጫኑት እና ከዚያ `omniroute` ያሂዱ (ዳሽቦርድ በ `http://localhost:20128` ላይ)።
 2. **ቅጥያውን ይጫኑ** — ፍለጋ "OmniRoute" በቅጥያዎች እይታ።
 3. **ተገናኝ** — ነባሪውን `http://localhost:20128` አቆይ ወይም የአንተን አገልጋይ URL እና API ቁልፍን አስቀምጥ**OmniRoute: ግንኙነትን አስተዳድር** .
 4. **ሞዴል ይምረጡ** — Copilot ውይይት → ሞዴል መራጭ →** ሞዴሎችን አስተዳድር…** →**OmniRoute** , ከዚያ የሚፈልጉትን ምልክት ያድርጉ.
@@ -74,7 +74,7 @@ HTTP 400 — Model '<id>' is an image-generation model and cannot be used on
 
 ## ዳሽቦርድ በ VS ኮድ ትር ውስጥ
 
-`omnicopilot.dashboardOpen: "editor"` ከውጫዊ አሳሽ ይልቅ በቀላል ብሮውዘር በኩል የ OmniRoute ዳሽቦርዱን በአርታኢ ትር ውስጥ ይሰራል። መክተት ነው።** በአገልጋዩ ላይ መርጠው ይግቡ** በ `DASHBOARD_ALLOW_EMBED=vscode` በኩል፣ በነባሪ `frame-ancestors 'none'` + `X-Frame-Options: DENY` ምትክ የ HTML ገጾችን በ `frame-ancestors 'self' vscode-webview:` ያገለግላል። API ወለል (`/api`፣ `/v1`፣ `/v1beta`፣ `/a2a`፣ `/healthz`) በማንኛውም መንገድ ጥብቅ ራስጌዎችን ይጠብቃል።
+`omnicopilot.dashboardOpen: "editor"` ከውጫዊ አሳሽ ይልቅ በቀላል ብሮውዘር በኩል የ OmniRoute ዳሽቦርዱን በአርታኢ ትር ውስጥ ይሰራል። መክተት ነው።** በአገልጋዩ ላይ መርጠው ይግቡ** በ `DASHBOARD_ALLOW_EMBED=vscode` በኩል፣ በነባሪ `frame-ancestors 'none'` + `X-Frame-Options: DENY` ምትክ የ HTML ገጾችን በ `frame-ancestors 'self' vscode-webview:` የሚያገለግል። API ወለል (`/api`፣ `/v1`፣ `/v1beta`፣ `/a2a`፣ `/healthz`) በማንኛውም መንገድ ጥብቅ ራስጌዎችን ይጠብቃል።
 
 > **መክተት የግንባታ ጊዜ ባንዲራ ያስፈልገዋል።** Next.js `headers()` ወደ የመንገዱን አንጸባራቂ ያጠናቅራል፣ ስለዚህ `next.config.mjs` ሲገነባ ተለዋዋጭውን ያነባል (`next.config.mjs` → `resolveDashboardEmbedMode`፣ `scripts/build/dashboardEmbed.mjs`)። አስቀድሞ ከተሰራ አገልጋይ ፊት ለፊት ወደ ውጭ መላክ ምንም አይቀይረውም — ራስጌዎቹ የተጋገሩ ናቸው።
 
@@ -84,13 +84,13 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| እንዴት እንደጫኑ                 | መክተትን ማንቃት ይችላሉ?                                                                                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| ከምንጩ                       | ከላይ እንደተገለፀው ተለዋዋጭውን በግንባታ ትእዛዝ ላይ ያዘጋጁ                                                                                         |
-| `npm install -g omniroute` | የታተመው ጥቅል በምትኩ ቀድሞ የተሰራ የጥቅል — ግንባታን ከምንጩ ይልካል።                                                                                 |
-| Docker ምስል                 | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — በ Docker Hub ላይ አስቀድሞ የተሰራው ምስል ለመክተት የነቃ አይደለም። |
+| እንዴት እንደጫኑ      | መክተትን ማንቃት ይችላሉ?                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| ከምንጩ            | ከላይ እንደተገለፀው ተለዋዋጭውን በግንባታ ትእዛዝ ላይ ያዘጋጁ                                                                                         |
+| npm ዓለም አቀፍ ጭነት | የታተመው ጥቅል በምትኩ ቀድሞ የተሰራ የጥቅል — ግንባታን ከምንጩ ይልካል።                                                                                 |
+| Docker ምስል      | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — በ Docker Hub ላይ አስቀድሞ የተሰራው ምስል ለመክተት የነቃ አይደለም። |
 
-ያለ መክተት የነቃ ግንባታ ገጹን ለመቅረጽ ፈቃደኛ አይሆንም፣ ቅጥያው ከምላሽ ራስጌዎች ያገኘው እና ወደ ውጫዊው አሳሽ — ምንም ነገር እንደማይሰበር ይገነዘባል እና አንዴ እንዲህ ይላል። [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) ይመልከቱ እና [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273) እትም.
+ያለ መክተት የነቃ ገፁን ለመቅረጽ ፈቃደኛ አይሆንም፣ ቅጥያው ከምላሽ ራስጌዎች ያገኘው እና ወደ ውጫዊው አሳሽ — ምንም ነገር እንደማይሰበር ይገነዘባል እና አንዴ እንዲህ ይላል። [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) ይመልከቱ እና [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273) እትም.
 
 ---
 

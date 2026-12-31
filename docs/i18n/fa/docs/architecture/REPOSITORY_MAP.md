@@ -36,7 +36,7 @@ OmniRoute/
 └── (root files — see below)
 ```
 
-مسیرهای محلی، تولید شده یا خصوصی (همه نادیده گرفته شده اند، هرگز متعهد نشده اند، بیشتر توضیح داده نشده اند):
+مسیرهای محلی، تولید شده یا خصوصی (همه نادیده گرفته شده، هرگز متعهد نشده اند، بیشتر توضیح داده نشده اند):
 
 ```
 node_modules/            # npm dependencies
@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | فایل        | هدف                                                                            |
 | ----------- | ------------------------------------------------------------------------------ |
 | `AGENTS.md` | تنها منبع حقیقت برای هر دستیار AI : قراردادها، دروازه های با کیفیت، قوانین سخت |
-| `CLAUDE.md` | دلتاهای خاص کد کلود. واردات `AGENTS.md`                                        |
+| `CLAUDE.md` | دلتاهای خاص کد Claude. واردات `AGENTS.md`                                      |
 | `GEMINI.md` | دلتاهای خاص جوزا؛ به `AGENTS.md` برمی گردد                                     |
 
 راهنماهای تودرتو نیز در کنار کدی که توصیف میکنند وجود دارد: `open-sse/services/AGENTS.md` و `src/lib/db/AGENTS.md`.
@@ -92,7 +92,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `flake.nix` / `flake.lock` | Nix dev shell و قفل آن                                                          |
 | `Makefile`                 | میانبرهای `make` که به اسکریپت های npm محول می شوند                             |
 
-### TypeScript، Next.js و docs build
+### ساخت TypeScript، Next.js و docs
 
 | فایل                                      | هدف                                                                            |
 | ----------------------------------------- | ------------------------------------------------------------------------------ |
@@ -109,15 +109,15 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 
 ### پرز و قالب بندی
 
-| فایل                                      | هدف                                                                                           |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `eslint.config.mjs`                       | پیکربندی مسطح اصلی ESLint (`npm run lint`، با `config/quality/eslint-suppressions.json`)      |
-| `eslint.complexity-ratchets.config.mjs`   | پیکربندی مستقل مورد استفاده توسط جغجغه های پیچیدگی و شناختی-پیچیدگی در یک پاس ESLint          |
-| `eslint.complexity.config.mjs`            | پیکربندی مستقل تنها با هسته `complexity` + `max-lines-per-function` (استفاده شده توسط آزمایش) |
-| `prettier.config.mjs` / `.prettierignore` | قواعد و محرومیت های Prettier                                                                  |
-| `.editorconfig`                           | پیشفرضهای ویرایشگر (تورفتگی ۲ فضایی)                                                          |
-| `.markdownlint.json`                      | لینت علامت گذاری مشاوره ای (`npm run lint:md`)                                                |
-| `.vale.ini`                               | لینت نثر مشورتی (`npm run lint:prose`)، لغت در `.vale/`                                       |
+| فایل                                      | هدف                                                                                                |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `eslint.config.mjs`                       | پیکربندی مسطح اصلی ESLint (`npm run lint`، با `config/quality/eslint-suppressions.json`)           |
+| `eslint.complexity-ratchets.config.mjs`   | پیکربندی مستقل مورد استفاده توسط جغجغه های پیچیدگی و شناختی-پیچیدگی در یک پاس ESLint               |
+| `eslint.complexity.config.mjs`            | پیکربندی مستقل تنها با هسته `complexity` + `max-lines-per-function` (استفاده شده توسط آزمایش)      |
+| `prettier.config.mjs` / `.prettierignore` | قواعد و محرومیت های Prettier                                                                       |
+| `.editorconfig`                           | پیشفرضهای ویرایشگر (تورفتگی ۲ فضایی)                                                               |
+| `.markdownlint.json`                      | علامت گذاری مشاوره ای (`npm run lint:md`)، فایل های آن را در `.markdownlint-cli2.jsonc` پرش می کند |
+| `.vale.ini`                               | لینت نثر مشورتی (`npm run lint:prose`)، لغت در `.vale/`                                            |
 
 ### تست ها، ارزیابی و پوشش
 
@@ -229,7 +229,7 @@ src/
 
 ### کتابخانه های سرور `src/lib/` —
 
-تقریباً 90 زیر پوشه به اضافه 90 ماژول سطح بالا. گروه های اصلی:
+تقریباً 90 زیر پوشه به اضافه حدود 90 ماژول سطح بالا. گروه های اصلی:
 
 | منطقه                     | پوشه ها / فایل ها                                                                                                   | شیرجه عمیق                                                                                                                                     |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -255,7 +255,7 @@ src/
 | `cacheLayer.ts`, `idempotencyLayer.ts`, `semanticCache.ts`     | ذخیره پاسخ و ناتوانی                                                     |
 | `webhookDispatcher.ts`                                         | تحویل وب هوک با امضای HMAC                                               |
 | `cloudflaredTunnel.ts`, `ngrokTunnel.ts`, `tailscaleTunnel.ts` | مدیران تونل                                                              |
-| `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | بررسی سلامت اعتبار پسزمینه و مدار تازهسازی                               |
+| `tokenHealthCheck*.ts`, `tokenRefreshCircuit.ts`               | بررسی سلامت اعتبار پس زمینه و مدار تازه کردن                             |
 | `streamingPiiTransform.ts`, `streamingCredentialTransform.ts`  | ضدعفونیکنندههای پاسخ جریانی                                              |
 | `gracefulShutdown.ts`, `serverLifecycle.ts`                    | چرخه حیات فرآیند                                                         |
 | `*.stub.ts`                                                    | قطعات خرد نمایه ساختمان با نام مستعار در `next.config.mjs` تعویض شده است |
@@ -557,11 +557,12 @@ scripts/
 
 ## `deploy/` — کوبرنتس
 
-| مسیر                                               | هدف                                                                                               |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | نمودار هلم (`Chart.yaml`، `values.yaml`، الگوهای استقرار، سرویس، ورودی، PVC، مخفی، نقشه پیکربندی) |
-| `deploy/kubernetes/base/`                          | شخصی سازی پایگاه (ناامی، استقرار، سرویس، PVC، configmap، `secret.example.yaml`)                   |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | همپوشانی های خاص خوشه (ورودی، کلاس ذخیره سازی، منابع، کاوشگر)                                     |
+| مسیر                                               | هدف                                                                                                         |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `deploy/helm/omniroute/`                           | نمودار هلم (`Chart.yaml`، `values.yaml`، الگوهای استقرار، سرویس، ورودی، PVC، مخفی، نقشه پیکربندی)           |
+| `deploy/kubernetes/base/`                          | شخصی سازی پایگاه (ناامی، استقرار، سرویس، PVC، configmap، خط مشی شبکه، `secret.example.yaml`)                |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | همپوشانی های خاص خوشه (کلاس ذخیره سازی، منابع، کاوشگر)                                                      |
+| `deploy/kubernetes/components/`                    | گزینه Ingress را برای ingress-nginx یا Traefik انتخاب کنید که هر کدام دارای قانون اجازه NetworkPolicy هستند |
 
 [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md) را ببینید.
 

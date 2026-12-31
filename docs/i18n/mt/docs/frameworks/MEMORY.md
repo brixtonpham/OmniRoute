@@ -453,48 +453,45 @@ loġika ta’ integrazzjoni għal `MemoryConfig.autoSummarize` jekk teħtieġ
 kompattazzjoni kontinwa. It-telf tad-data huwa irriversibbli: it-test
 oriġinali jinkiteb fuqu.
 
-## API REST
+## REST API
 
-L-endpoints kollha jeħtieġu awtentikazzjoni tal-ġestjoni (`requireManagementAuth`).
+L-endpoints kollha jeħtieġu awtorizzazzjoni tal-ġestjoni (`requireManagementAuth`).
 
-### Endpoints ewlenin tal-memorja (eżistenti + aġġornati)
+### Punti finali tal-memorja ċentrali ( + eżistenti aġġornat)
 
-| Metodu   | Path                 | Deskrizzjoni                                                                                                                                                                                        |
-| -------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/memory`        | Lista paġnata b’filtri: `apiKeyId`, `type`, `sessionId`, `q`, `limit`, `page`, `offset`. Ir-risposta tinkludi `stats.total`, `stats.tokensUsed`, `stats.hitRate`, `cacheStats`                      |
-| `POST`   | `/api/memory`        | Joħloq entrata (ivvalidata b’Zod: `content`, `key`, u b’mod fakultattiv `type`, `sessionId`, `apiKeyId`, `metadata`, `expiresAt`). Isejjaħ `createMemory()` li jwettaq upsert fuq `(apiKeyId, key)` |
-| `GET`    | `/api/memory/[id]`   | Iġib entrata waħda permezz tal-UUID                                                                                                                                                                 |
-| `PUT`    | `/api/memory/[id]`   | Jaġġorna l-kampijiet tal-entrata (`type`, `key`, `content`, `metadata`). Korp: `MemoryUpdatePutSchema`. Jissinkronizza wkoll il-vector jekk ikun disponibbli s-sors tal-embedding.                  |
-| `DELETE` | `/api/memory/[id]`   | Iħassar entrata; iħassarha wkoll minn `vec_memories` (D15) u, fuq bażi tal-aħjar sforz, minn Qdrant. Jirritorna 404 meta ma tinstabx.                                                               |
-| `GET`    | `/api/memory/health` | Iħaddem `verifyExtractionPipeline("health-check")` — ċiklu sħiħ ħolqien→elenkar→tħassir. Jirritorna `{working, latencyMs, error?}`                                                                  |
+| Metodu   | Mogħdija             | Deskrizzjoni                                                                                                                                                                                                                                                                                                                |
+| -------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/memory`        | Lista paġnata bil-filtri: `apiKeyId`, `type`, `sessionId`, `q`, `limit`, `page`, `offset`. Ir-rispons jinkludi `stats.total`, `stats.tokensUsed`, `stats.hitRate`, `cacheStats`                                                                                                                                             |
+| `POST`   | `/api/memory`        | Oħloq dħul (Zod-validat: `content`, `key`, `type` fakultattiv , `sessionId`, `apiKeyId`, `metadata`, `expiresAt`). Sejħiet `createMemory()` li jħarbat fuq `(apiKeyId, key)`                                                                                                                                                |
+| `GET`    | `/api/memory/[id]`   | Ġib dħul wieħed minn UUID                                                                                                                                                                                                                                                                                                   |
+| `PUT`    | `/api/memory/[id]`   | Aġġorna l-oqsma tad-dħul (`type`, `key`, `content`, `metadata`, `apiKeyId`). Korp: `MemoryUpdatePutSchema`. Tissinkronizza wkoll il-vettur jekk is-sors inkorporat disponibbli. Jirritorna 400 meta `apiKeyId` ma tkunx ċavetta eżistenti, u 409 meta `apiKeyId` jew `key` ġdid jaqbel ma’ memorja oħra tal-istess ċavetta. |
+| `DELETE` | `/api/memory/[id]`   | Ħassar dħul; iħassar ukoll minn `vec_memories` (D15) u Qdrant best-effort. Jirritorna 404 meta nieqes.                                                                                                                                                                                                                      |
+| `GET`    | `/api/memory/health` | Runs `verifyExtractionPipeline("health-check")` — round-trip toħloq → list → delete. Jirritorna `{working, latencyMs, error?}`                                                                                                                                                                                              |
 
-### Endpoints ġodda tal-magna tal-memorja (pjan 21)
+### Punti finali ġodda tal-magna tal-memorja (pjan 21)
 
-| Metodu | Path                              | Deskrizzjoni                                                                                                                                                                                                                          |
-| ------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST` | `/api/memory/retrieve-preview`    | Simulazzjoni ta’ `retrieveMemories` — tirritorna riżultati kklassifikati bil-punteġġ, il-livell u t-tokens. Korp: `RetrievePreviewSchema`. MA tinjettax jew timmodifika memorji.                                                      |
-| `GET`  | `/api/memory/embedding-providers` | Jelenka l-fornituri bil-mudelli tal-embedding, filwaqt li jindika liema minnhom għandhom ċavetta tal-API kkonfigurata.                                                                                                                |
-| `GET`  | `/api/memory/engine-status`       | Jirritorna l-istatus sħiħ tal-magna: livell tal-kliem ewlieni, riżoluzzjoni tal-embedding, statistika tal-ħażna tal-vectors, saħħa ta’ Qdrant, konfigurazzjoni tal-klassifikazzjoni mill-ġdid. Struttura: `MemoryEngineStatusSchema`. |
-| `POST` | `/api/memory/summarize`           | Jattiva manwalment il-kompattazzjoni tal-memorja. Korp: `MemorySummarizeSchema` (`olderThanDays`, `apiKeyId?`, `dryRun`). Jirritorna `{candidates, tokensSaved}`.                                                                     |
-| `POST` | `/api/memory/reindex`             | Jattiva indiċizzazzjoni mill-ġdid tal-vectors għall-memorji b’`needs_reindex=1`. Korp: `MemoryReindexSchema` (`force`). Jirritorna `{started, pending}`.                                                                              |
+| Metodu | Mogħdija                          | Deskrizzjoni                                                                                                                                                                                                                               |
+| ------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST` | `/api/memory/retrieve-preview`    | Dry-run ta ' `retrieveMemories` — jirritorna riżultati kklassifikati bil-punteġġ, saff, tokens. Korp: `RetrievePreviewSchema`. NOT jinjetta jew jimmodifika memorji.                                                                       |
+| `GET`  | `/api/memory/embedding-providers` | Jelenka l-fornituri b'mudelli ta' inkorporazzjoni, u jindikaw liema għandhom ċavetta API konfigurata.                                                                                                                                      |
+| `GET`  | `/api/memory/engine-status`       | Jirritorna l-istatus sħiħ tal-magna: il-livell tal-kliem kjavi, ir-riżoluzzjoni tal-inkorporazzjoni, l-istatistiċi tal-maħżen tal-vettur, is-saħħa Qdrant, il-konfigurazzjoni tal-klassifika mill-ġdid. Forma: `MemoryEngineStatusSchema`. |
+| `POST` | `/api/memory/summarize`           | Ixpruna manwalment il-kompattazzjoni tal-memorja. Korp: `MemorySummarizeSchema` (`olderThanDays`, `apiKeyId?`, `dryRun`). Jirritorna `{candidates, tokensSaved}`.                                                                          |
+| `POST` | `/api/memory/reindex`             | Trigger vector reindex għal memorji bi `needs_reindex=1`. Korp: `MemoryReindexSchema` (`force`). Ritorni `{started, pending}`.                                                                                                             |
 
-### Endpoints tas-settings
+### Settings endpoints
 
-| Metodu | Path                                    | Deskrizzjoni                                                                                                 |
-| ------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `GET`  | `/api/settings/memory`                  | `MemorySettingsExtended` normalizzat attwali (7 kampijiet ġodda + dawk preċedenti)                           |
-| `PUT`  | `/api/settings/memory`                  | Jaġġorna kwalunkwe kamp minn `MemorySettingsExtendedSchema` (12-il kamp b’kollox)                            |
-| `GET`  | `/api/settings/qdrant`                  | Settings attwali ta’ Qdrant (`QdrantSettingsSchema`)                                                         |
-| `PUT`  | `/api/settings/qdrant`                  | Jaġġorna s-settings ta’ Qdrant. Korp: `QdrantSettingsUpdateSchema`. `apiKey` = string vojt ineħħi ċ-ċavetta. |
-| `GET`  | `/api/settings/qdrant/health`           | Kontroll tal-aċċessibbiltà fuq l-istanza kkonfigurata ta’ Qdrant. Jirritorna `QdrantHealthResultSchema`.     |
-| `POST` | `/api/settings/qdrant/search`           | Test ta’ tfittxija semantika fuq Qdrant. Korp: `QdrantSearchSchema` (`query`, `topK`).                       |
-| `POST` | `/api/settings/qdrant/cleanup`          | Ineħħi punti ta’ Qdrant għal memorji skaduti / qodma.                                                        |
-| `GET`  | `/api/settings/qdrant/embedding-models` | Jelenka l-mudelli tal-embedding disponibbli għal Qdrant.                                                     |
+| Metodu | Mogħdija                                | Deskrizzjoni                                                                                           |
+| ------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `GET`  | `/api/settings/memory`                  | `MemorySettingsExtended` normalizzata kurrenti (7 oqsma ġodda + legacy)                                |
+| `PUT`  | `/api/settings/memory`                  | Aġġorna kwalunkwe qasam minn `MemorySettingsExtendedSchema` (12-il qasam totali)                       |
+| `GET`  | `/api/settings/qdrant`                  | Issettjar Qdrant kurrenti (`QdrantSettingsSchema`)                                                     |
+| `PUT`  | `/api/settings/qdrant`                  | Aġġorna Qdrant settings. Korp: `QdrantSettingsUpdateSchema`. `apiKey` = string vojta tneħħi ċ-ċavetta. |
+| `GET`  | `/api/settings/qdrant/health`           | Liveness probe kontra istanza Qdrant konfigurata. Ritorn `QdrantHealthResultSchema`.                   |
+| `POST` | `/api/settings/qdrant/search`           | Test ta' tfittxija semantika kontra Qdrant. Korp: `QdrantSearchSchema` (`query`, `topK`).              |
+| `POST` | `/api/settings/qdrant/cleanup`          | Neħħi punti Qdrant għal memorji skaduti / qodma.                                                       |
+| `GET`  | `/api/settings/qdrant/embedding-models` | Lista mudelli ta 'inkorporazzjoni disponibbli għal Qdrant.                                             |
 
-Il-query tal-lista `/api/memory` tappoġġja jew paġnazzjoni bbażata fuq `page`
-(`parsePaginationParams`) **jew** `offset` dirett — meta `offset` ikun preżenti,
-dan jieħu preċedenza u jiġi kkalkolat `page` derivat għall-istruttura
-tar-risposta.
+Il-mistoqsija tal-lista `/api/memory` tappoġġja jew `page` -based pagination (`parsePaginationParams`)** jew** `offset` — mhux ipproċessat meta `offset` ikun preżenti jieħu preċedenza u `page` derivat jiġi kkalkulat għall-forma tar-rispons.
 
 ## Għodod MCP (`open-sse/mcp-server/tools/memoryTools.ts`)
 
@@ -514,45 +511,39 @@ metadata?}` → jinkapsula `createMemory()`. Jaċċetta biss l-4 tipi kanoniċi:
 
 Ara [MCP-SERVER.md](./MCP-SERVER.md) għad-dettalji dwar it-trasport u l-ambitu.
 
-## Dashboard (Studio tal-Memorja)
+## Dashboard (Memory Studio)
 
-`src/app/(dashboard)/dashboard/memory/page.tsx` issa huwa **Studio bi 3 tabs**:
+`src/app/(dashboard)/dashboard/memory/page.tsx` issa a** 3-tab Studio** :
 
 ### Tab: Memorji
 
-- Kard tal-kunċett (spjegazzjoni kollassabbli "Kif jaħdem").
-- Lista, tfittxija u paġinazzjoni f'ħin reali (dewmien ta' 300 ms).
-- Filtru tat-tip (`factual` / `episodic` / `procedural` / `semantic` / kollha).
-- Modal biex iżżid memorja (ċavetta, kontenut, tip).
-- Editjar dirett (buttuna bil-lapes → `PUT /api/memory/[id]`).
-- Tħassir għal kull ringiela (b'djalogu ta' konferma).
-- Esportazzjoni JSON tal-paġna attwali; importazzjoni JSON permezz ta' selettur tal-fajls.
-- Kards tal-istatistika: `totalEntries`, `tokensUsed`, `hitRate`.
-- Buttuna "Ikkumpatta l-qodma" → `POST /api/memory/summarize` (l-ewwel eżekuzzjoni ta' prova turi
-  l-għadd ta' kandidati, imbagħad titlob konferma).
-- Tikka ħadra/ħamra tal-istatus immexxija minn `GET /api/memory/health`.
+- Karta tal-kunċett (spjegatur kollassabbli "Kif jaħdem").
+- Lista f'ħin reali, tfittxija, u paġnar (debounced 300 ms).
+- Tip filtru (`factual` / `episodic` / `procedural` / `semantic` / kollha).
+- Żid il-memorja modali (ċavetta, kontenut, tip).
+- Inline edit (buttuna tal-lapes → `PUT /api/memory/[id]`).
+- Buttuna "Assenja ċavetta" fuq memorji li l-ebda ċavetta API eżistenti ma għandha (`PUT /api/memory/[id]` ma `apiKeyId`).
+- Ħassar għal kull ringiela (b'djalogu ta' konferma).
+- JSON esportazzjoni tal-pagna kurrenti; importazzjoni JSON permezz tal-picker tal-fajls.
+- Stat cards: `totalEntries`, `tokensUsed`, `hitRate`.
+- Buttuna "Compact old" → `POST /api/memory/summarize` (dry-run l-ewwel turi l-għadd tal-kandidati, imbagħad tikkonferma).
+- A green/red health dot misjuqa minn `GET /api/memory/health`.
 
-### Tab: Żona tal-Ittestjar
+### Tab: Playground
 
-- Input tal-mistoqsija + selettur tal-istrateġija (Eżatta / Semantika / Ibrida) + baġit tat-tokens.
-- "Issimula" → `POST /api/memory/retrieve-preview` — juri riżultati kklassifikati b'
-  `score`, `tier`, `tokens`, `vecScore`, `ftsScore`.
-- Pannell tar-riżoluzzjoni li juri liema sors tal-embedding / maħżen vettorjali ntuża u
-  jekk seħħx fallback.
+- Mistoqsija input + selettur tal-istrateġija (Eżatta / Semantika / Ibrida) baġit token +.
+- "Simula" → `POST /api/memory/retrieve-preview` — turi riżultati kklassifikati bi `score`, `tier`, `tokens`, `vecScore`, `ftsScore`.
+- Panew ta' riżoluzzjoni li juri liema sors ta' inkorporazzjoni / maħżen tal-vettur intuża u jekk seħħx fallback.
 
 ### Tab: Magna
 
-- Pannell tal-istatus tal-magna (badge ta' keyword FTS5, badge tal-embedding, badge tal-maħżen vettorjali,
-  badge tal-istatus ta' Qdrant, badge tar-riklassifikazzjoni).
-- Buttuna "Erġa' Indiċizza Issa" → `POST /api/memory/reindex`.
-- Selettur tas-sors tal-embedding (awtomatiku / remot / statiku / transformers + swiċċijiet).
-- Kard tal-konfigurazzjoni ta' Qdrant (swiċċ tal-attivazzjoni, host/port/kollezzjoni/ċavetta, test tal-konnessjoni,
-  test tat-tfittxija semantika, tindif).
-- Kard tal-konfigurazzjoni tar-riklassifikazzjoni (swiċċ tal-attivazzjoni, selettur tal-fornitur/mudell).
+- Panew tal-istatus tal-magna (ċippa FTS5 tal-kelma ewlenija, ċippa tal-inkorporazzjoni, ċippa tal-maħżen tal-vettur, ċippa tas-saħħa Qdrant, ċippa rerank).
+- Buttuna "Reindex Now" → `POST /api/memory/reindex`.
+- Selettur tas-sors inkorporat (auto / remote / static / transformers + toggles).
+- karta tal-konfigurazzjoni Qdrant (attiva toggle, host/port/collection/key, konnessjoni tat-test, test tat-tfittxija semantika, tindif).
+- Rerank konfigurazzjoni card (enable toggle, provider/model selector).
 
-Is-settings tal-Memorja u ta' Qdrant jinsabu wkoll taħt
-`/dashboard/settings → Memory & Skills` (`MemorySkillsTab.tsx`) għall-
-interfaċċa tas-settings preċedenti/globali.
+Is-settings tal-memorja u Qdrant jgħixu wkoll taħt `/dashboard/settings → Memory & Skills` (`MemorySkillsTab.tsx`) għall-wiċċ tas-settings legacy/global.
 
 ## Caching
 

@@ -55,7 +55,7 @@ Nova kartica za izdvajanje sadržaja iz URL putem `POST /v1/web/fetch` (kreirano
 - Pošalji → dohvati → render `ScrapeResult.tsx`.
 - `ScrapeResult` renderira markdown pregled + sirovi prekidač.
 - Cap: ako tijelo odgovora >** 256 KB** , UI prikazuje `(truncated, view raw)` i otvara se u sirovom obliku u Monaco modalu (D21).
-- Ploča metapodataka: pružatelj (firecrawl/jina-reader/tavily-search/tinyfish/nimble-search/anysearch-search/parallel-search/keenable-search), latencija, cijena, veličina odgovora, broj veza.
+- Ploča metapodataka: pružatelj (jedan od `WEB_FETCH_PROVIDERS` u `open-sse/config/webFetchProviders.ts`), latencija, cijena, veličina odgovora, broj veza.
 - Koristi `useScrapeFetch.ts` kuku.
 
 ### Usporedi tab
@@ -65,7 +65,7 @@ Provodi isti query/URL preko do** 4 pružatelja paralelno** (D22):
 - Usporedni stupci po pružatelju usluga.
 - Mjerni podaci: latencija, trošak, broj rezultata, veličina odgovora.
 - URL izračun preklapanja za pretraživanje (broj dijeljenih URLs u odnosu na početni rezultat).
-- Pozivi `POST /v1/search` (pretraživanje) ili `POST /v1/web/fetch` (skrapiranje) po pružatelju.
+- Poziva `POST /v1/search` (pretraživanje) ili `POST /v1/web/fetch` (skrapiranje) po pružatelju.
 
 ---
 
@@ -100,6 +100,37 @@ Provodi isti query/URL preko do** 4 pružatelja paralelno** (D22):
 
 ## Katalog ponuđača
 
+### Context.dev Pretraživanje i struganje
+
+Odaberite `contextdev-search` za pronalaženje referenci i čitanje javne stranice putem [Context.dev](https://docs.context.dev/keyless). Obje rute izravno pozivaju Context.dev. Pokreću se samo kada su izričito odabrani i ne koriste vezu AI/ML API Toolbox. Koristite samo javne upite i URLs. Upstream prima pojmove za pretraživanje i filtre ili URL stranice i opcije prikazivanja.
+
+Ako OmniRoute radi lokalno, pokušajte s ovim zahtjevima. Ako vaš pristupnik zahtijeva provjeru autentičnosti, dodajte njegovo uobičajeno zaglavlje za autorizaciju klijenta u obje naredbe.
+
+```sh
+curl -sS http://localhost:20128/v1/search \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"contextdev-search","query":"TypeScript narrowing handbook","max_results":3}'
+
+curl -sS http://localhost:20128/v1/web/fetch \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"contextdev-search","url":"https://www.iana.org/","format":"markdown","include_metadata":true}'
+```
+
+Prvi odgovor navodi izvore pod `results`. Da biste pročitali jedan od njih, zamijenite URL u drugom primjeru s njegovim `url` i provjerite `content` i `metadata`.
+
+| Operacija                                                                   | Bez ključa Context.dev                                           | S ključem Context.dev                    |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------- |
+| [Pretraživanje](https://docs.context.dev/api-reference/web-scraping/search) | Internetsko pretraživanje s ograničenom brzinom, do 10 rezultata | Web ili vijesti, do 100 rezultata        |
+| [Struganje](https://docs.context.dev/api-reference/web-scraping/scrape)     | Markdown, HTML ili veze izvučene lokalno iz HTML                 | Također čekaju se snimke zaslona i birač |
+
+Za korištenje ključa dodajte Context.dev vezu ispod** Davatelji usluga pretraživanja** `/dashboard/providers`. [Uzmite ključ](https://www.context.dev/dashboard/api-keys) i držite ga na prolazu. Provjera valjanosti pokreće pretraživanje s jednim rezultatom. Zahtjevi s ključem mogu potrošiti kredite, uključujući provjeru valjanosti. Za ključno pretraživanje, gateway bilježi kredite izvješća Context.dev po cijeni koja se plaća prema korištenju od 2 USD za 1000, što je procjena za druge planove. Čitanja stranica bilježe se bez cijene.
+
+Bez ključa, pretraživanja i čitanja stranica dijele jednu dnevnu kvotu, namijenjenu isprobavanju usluge. Kada se potroši, OmniRoute odgovara na zahtjeve bez ključa sa HTTP 429 i ne poziva ponovo Context.dev do 00:00 UTC. Zahtjevi s ključem se ne zadržavaju.
+
+Pretraživanje također prihvaća alias `contextdev`. Koristite upite do 500 znakova, `language`, `time_range` i `filters.include_domains` ili `filters.exclude_domains`. Vijesti prihvaćaju samo jednu od najviše 3 uključene domene, `country` ili `language`, i odgovaraju HTTP 400 na kombinaciju. Lokalno filtrira isključene hostove. Numerički pomaci nisu podržani. Za čitanje cijele stranice upotrijebite rutu dohvaćanja s dubinom 0. Ograničava tekst na 100 000 znakova, a uzvodne odgovore na 4 MiB. Format `links` vraća deduplicirani URLs u `links`. Snimka zaslona je podatak URL u `screenshot_url`.
+
+**Prije vraćanja na verziju bez Context.dev** , pregledajte spremljeno pretraživanje i dohvatite kombinacije koje koriste `contextdev-search` ili njegov alias `contextdev`. Starija verzija može tiho preskočiti taj cilj i poslati zahtjev drugom pružatelju u kombinaciji. Ako ne preostane kompatibilan cilj, zahtjev može propasti sa HTTP 400. Prije prelaska na nižu verziju, prebacite pogođene pozivatelje na kombinaciju s odobrenim pružateljima usluga ili ih pauzirajte. Nakon vraćanja, testirajte svaku kombinaciju s neosjetljivim upitom ili javnim URL i provjerite koji je pružatelj to obradio prije nastavka prometa. Ponovno provjerite spremljene kombinacije pri nadogradnji jer nepromijenjeni Context.dev cilj može ponovno postati aktivan.
+
 <a id="deepseek-search-and-fetch"></a>
 
 ### DeepSeek Pretraživanje i dohvaćanje
@@ -118,7 +149,7 @@ Svaki uspješan neprazan uzvodni zahtjev košta** 0,00075 dolara** , neovisno o 
 
 `ProviderCatalog.tsx` izlaže potpuni popis pružatelja iz `GET /api/search/providers` (proširen u F4 da uključuje pružatelje dohvaćanja):
 
-| `kind` | `"search"` (24 pružatelja) ili `"fetch"` (firecrawl, jina-reader, tavily-search, tinyfish, nimble-search, anysearch-search, parallel-search, keenable-search) |
+| `kind` | `"search"` (`SEARCH_PROVIDERS` u `open-sse/config/searchRegistry.ts`) ili `"fetch"` (`WEB_FETCH_PROVIDERS` u `open-sse/config/webFetchProviders.ts`) |
 
 Status je** izvedeno u trenutku zahtjeva** provjerom postoje li vjerodajnice i jesu li svi ključevi trenutno u hlađenju.
 
@@ -142,7 +173,7 @@ Za ovu značajku bila je potrebna samo jedna promjena pozadine:
 
 `src/app/api/search/providers/route.ts` je proširen na:
 
-- Uključite svakog dobavljača dohvaćanja (`firecrawl`, `jina-reader`, `tavily-search`, `tinyfish`, `nimble-search`, `anysearch-search`, `parallel-search`, `keenable-search`) u polje.
+- Uključite svakog dobavljača dohvaćanja (`WEB_FETCH_PROVIDERS` u `open-sse/config/webFetchProviders.ts`) u polje.
 - Dodajte `kind: "search" | "fetch"` svakoj stavci.
 - Dodajte `status: "configured" | "missing" | "rate_limited"` izveden iz stanja vjerodajnica uživo.
 - Održavajte postojeća polja — kompatibilnosti sa prethodnim verzijama (`id`, `name`, itd.) nepromijenjena.

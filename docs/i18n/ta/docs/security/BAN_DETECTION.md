@@ -51,7 +51,9 @@ Google கிளவுட் குறியீடு / Antigravity அதை `4
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -62,6 +64,7 @@ upstream error response
 ```
 
 - போட்டி ஏ** கேஸ்-சென்சிட்டிவ் சப்ஸ்ட்ரிங்** பதிலைத் தேடுங்கள்** உடல்** (`isAccountDeactivated`, `accountFallback.ts`).
+- ஏ** உள்ளமைக்கப்பட்ட** முக்கிய வார்த்தை வழங்குநரின் சொந்த வார்த்தைகளில் மட்டுமே கணக்கிடப்படுகிறது. ஒரு HTML பக்கம் ஒரு ப்ராக்ஸி அல்லது வழங்குநருக்கு முன்னால் ஒரு CDN இருந்து வருகிறது, எனவே இது ஒரு தீர்ப்பு அல்ல. மேற்கோள்களுக்கு (`Unknown value: '...'`) இடையில் மட்டுமே பிழை மீண்டும் நிகழும் ஒரு முக்கிய வார்த்தை ஒன்று அல்ல.** தனிப்பயன்** முக்கிய வார்த்தைகளுக்கு விதிவிலக்கு இல்லை.
 - நிரந்தர `banned` டெர்மினலைசேஷன் எந்த HTTP நிலையிலும் தடை செய்யப்பட்ட-சிக்னல் அமைப்பில் சுடுகிறது** 408, 429 மற்றும் 5xx தவிர** (தடை சொற்றொடரை மட்டும் மேற்கோள் காட்டும் ஒரு தற்காலிக நிலை தடை அல்ல), `markAccountUnavailable` → `checkFallbackError` வழியாக . குறுகலானது**`deactivated`** லேபிள் (இணைப்பில் உதிரி API விசைகள் இல்லாதபோது`isActive=false` ) இன்லைன் `chatCore.ts` பாதையால் எழுதப்படுகிறது**HTTP 401 / 403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` வழியாக வகைப்படுத்தப்பட்டுள்ளது). `markAccountUnavailable()` பாதை _different_ டெர்மினல் நிலை — எழுதுகிறது என்பதை நினைவில் கொள்க**`expired`** அதே `ACCOUNT_DEACTIVATED` சிக்னலுக்கான — ( `resolveTerminalConnectionStatus` வழியாக), எனவே அதே தடையானது எந்தப் பாதை பதிலைக் கையாளுகிறது என்பதைப் பொறுத்து `deactivated` அல்லது `expired` ஆக இருக்கலாம். (பழைய குறியீடு கருத்து "401 உடல் இந்த சரங்களைக் கொண்டிருக்கும் போது" — தற்போதைய நடத்தையை குறைத்து காட்டுகிறது.)
 - டெர்மினல் நிலைகள் வடிகட்டப்படும் (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`) எல்லா இடங்களிலும் தேர்வில் இருந்து `banned` இணைப்பு விலக்கப்பட்டுள்ளது.
 
@@ -147,12 +150,12 @@ Fail-safe: flag அல்லது settings lookup exception எழுப்ப�
 
 ## மூலக் கோப்புகள்
 
-| தொடர்புடைய அம்சம்                       | கோப்பு                                                                                                        |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| தொடர்புடைய அம்சம்                    | கோப்பு                                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | சிக்னல் அட்டவணைகள் + பொருத்தம்          | `open-sse/services/accountFallback.ts`                                                                        |
-| இறுதிநிலைப்படுத்தல் / நிலைத்த சேமிப்பு  | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
-| தானாக முடக்கும் வரம்பு                  | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
-| உட்பொதிந்த வகைப்படுத்தல்                | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
-| இறுதிநிலை மீட்பு விலக்கு                | `src/lib/quota/connectionRecovery.ts`                                                                         |
-| தனிப்பயன் முக்கியச்சொல் இயக்கநேர ஏற்றம் | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
-| அமைப்புகள் பயனர் இடைமுகம்               | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |
+| இறுதிநிலைப்படுத்தல் / நிலைத்த சேமிப்பு | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
+| தானாக முடக்கும் வரம்பு               | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
+| உட்பொதிந்த வகைப்படுத்தல்               | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
+| இறுதிநிலை மீட்பு விலக்கு             | `src/lib/quota/connectionRecovery.ts`                                                                         |
+| தனிப்பயன் முக்கியச்சொல் இயக்கநேர ஏற்றம்   | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
+| அமைப்புகள் பயனர் இடைமுகம்             | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |

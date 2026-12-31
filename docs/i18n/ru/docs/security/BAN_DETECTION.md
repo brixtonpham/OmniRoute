@@ -59,7 +59,9 @@ Google Cloud Code/ Antigravity возвращает его как `403 VALIDATIO
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - Матч представляет собой** подстрока без учета регистра** поиск по ответу** тело** (`isAccountDeactivated`, `accountFallback.ts`).
+- А** встроенный** Ключевое слово учитывается только словами провайдера. Страница HTML исходит от прокси-сервера или CDN перед провайдером, поэтому это не приговор. Ключевое слово, ошибка которого повторяется только между кавычками (`Unknown value: '...'`), также не является таковым.** Обычай** ключевые слова не имеют ни одного исключения.
 - Постоянная терминализация `banned` срабатывает на теле запрещенного сигнала при любом статусе HTTP** кроме 408, 429 и 5xx** (временный статус, который цитирует только фразу запрета, не является баном), через `markAccountUnavailable` → `checkFallbackError`. Чем уже**`deactivated`** метка (`isActive=false` когда соединение не имеет запасных ключей API ) записывается встроенным путем `chatCore.ts` на**HTTP 401 / 403** (классифицируется через `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Обратите внимание, что путь `markAccountUnavailable()` записывает _различный_ статус терминала —**`expired`** — для того же сигнала `ACCOUNT_DEACTIVATED` (через `resolveTerminalConnectionStatus`), поэтому один и тот же запрет может появиться как `deactivated` так и `expired` в зависимости от того, какой путь обработал ответ. (В более старом комментарии к коду говорится: «Когда тело ошибки 401 содержит эти строки», — преуменьшает текущее поведение.)
 - Соединение `banned` исключается из выбора везде, где фильтруются статусы терминалов (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

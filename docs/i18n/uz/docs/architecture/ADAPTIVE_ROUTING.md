@@ -218,19 +218,15 @@ OTel qabul qiluvchisi tomonidan GenAI/OmniRoute span atributlari sifatida ekspor
 
 Fayllar: `open-sse/services/routing/otel.ts`
 
-- Bog‘liqliklarsiz OTLP/HTTP JSON eksportchisi (global `fetch`dan foydalanadi,
-  `@opentelemetry/*` SDK ishlatilmaydi).
-- Spanlar GenAI semantik konvensiyalariga (`gen_ai.provider.name`,
-  `gen_ai.request.model`, `gen_ai.usage.input_tokens/output_tokens`,
-  `gen_ai.completion.finish_reason`, `gen_ai.system`) hamda OmniRoute marshrutlash
-  atributlariga (natija, holat, ttft, qayta urinishlar, zaxira variant) amal qiladi.
-- `record()` faqat cheklangan bufer navbatiga qo‘shadi (O(1)); fon taymeri
-  `POST {endpoint}/v1/traces` orqali asinxron yuboradi. Ortiqcha yuklama paytida
-  eng eski hodisalar tashlab yuboriladi (`dropped` hisoblagichi) — ma’lumotlar
-  qatlamiga hech qachon teskari bosim berilmaydi.
-- **Sozlanmaguncha o‘chirilgan.** `OMNIROUTE_OTEL_ENDPOINT` (yoki
-  `OTEL_EXPORTER_OTLP_ENDPOINT`) o‘rnatilishi shart; aks holda qabul qiluvchi
-  ro‘yxatdan o‘tkazilmaydi va hech qanday OTel kodi ishlamaydi.
+- Bog'liqliksiz OTLP/HTTP JSON eksportchisi (global `fetch` foydalanadi, `@opentelemetry/*` SDK yo'q).
+- Spanlar GenAI semantik konventsiyalariga (`gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens/output_tokens`, `gen_ai.completion.finish_reason`, `gen_ai.system`) hamda OmniRoute marshrutlash atributlariga (natija, holat, ttft, qayta urinishlar, qayta tiklash) amal qiladi.
+- `gen_ai.usage.cache_read.input_tokens` va `gen_ai.usage.cache_creation.input_tokens` `gen_ai.usage.input_tokens` ning bir qismidir. `gen_ai.usage.reasoning.output_tokens` `gen_ai.usage.output_tokens` ning bir qismidir. Provayder ular haqida xabar bergandagina oraliqda ular mavjud.
+- `gen_ai.request.model` - mijoz yuborgan model nomi, masalan, kombinatsiya nomi. `gen_ai.response.model` - OmniRoute chaqirgan model. `omniroute.combo.name` so'rovni yo'naltiruvchi kombinatsiyadir. Bu nomlar qo'ng'iroqlar jurnali OTLP eksportidagi (`src/lib/logExport/destinations/otlpHttp.ts`) bilan bir xil.
+- Yaroqli W3C `traceparent` sarlavhasi bo‘lgan so‘rov qo‘ng‘iroq qiluvchining iziga qo‘shiladi: oraliq o‘sha iz identifikatoridan foydalanadi va qo‘ng‘iroq qiluvchining oralig‘i ota-onasi sifatida bo‘ladi. Boshqa so'rovlar yangi izni boshlaydi.
+- `omniroute.attempt_id` bitta urinishni aniqlaydi. `omniroute.correlation_id` - mijoz olgan va `call_logs.correlation_id` saqlaydigan `X-Correlation-Id` qiymati. Bitta so'rovning barcha qayta urinishlari uni baham ko'radi.
+- `record()` faqat chegaralangan buferga (O(1)) navbatda turadi; fon taymeri `POST {endpoint}/v1/traces` orqali asinxron ravishda o'chadi. Haddan tashqari yuk ostida eng qadimgi hodisalar tushiriladi (`dropped` counter) — hech qachon ma'lumotlar tekisligiga bosim o'tkazmaydi.
+- `omniroute.client` mijoz vositasidir, masalan `claude-code`, `codex` yoki `opencode`. `omniroute launch` seansidan so'rov uchun u `User-Agent` sarlavhasi nima desa, ishga tushirilgan vositadir. Boshqa soʻrovlar uchun qiymat oʻsha sarlavhadan keladi, kichik harfda: agar sarlavha `claude-code` bilan boshlangan boʻlsa yoki istalgan joyda `claude-code` `claude-cli/` (sharhda ham), `codex` yoki `opencode` sarlavha shu nom bilan boshlangan boʻlsa, aks holda birinchi mahsulot nomi, koʻpi bilan 40 ta belgidan iborat boʻladi. Qiymat mijozning isboti emas, balki guruhlash uchun yorliqdir. Faqat bu qiymat eksport qilinadi, hech qachon to'liq sarlavha.
+- **Agar sozlanmagan bo'lsa, o'chirib qo'yiladi.** `OMNIROUTE_OTEL_ENDPOINT` (yoki `OTEL_EXPORTER_OTLP_ENDPOINT`) belgilanishi kerak; aks holda lavabo ro'yxatdan o'tmagan va nol OTel kodi ishlaydi.
 
 ## 5. Tushuntirish qobiliyati
 

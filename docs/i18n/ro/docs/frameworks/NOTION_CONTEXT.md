@@ -31,37 +31,29 @@ Integrarea este un strat de adaptare minimal și consolidat pentru API-ul REST o
   `NotionTimeoutError`.
 - **Igienizarea mesajelor**, care elimină fragmentele asemănătoare trasărilor stivei înainte de afișare.
 
-## Configurare
+## Înființat
 
-Nu există **nicio variabilă de mediu** pentru tokenul Notion — acesta este stocat în tabelul
-SQLite `key_value` (spațiul de nume `notion`, cheia `integration_token`) prin
-`src/lib/db/notion.ts`. Configurați-l din fila **Surse de context** a panoului Endpoint
-(`NotionSourceCard`, componenta înrudită cu `ObsidianSourceCard`) sau prin API-ul REST pentru setări.
+Există** nicio variabilă de mediu** pentru simbolul Notion — este stocat în tabelul SQLite `key_value` (spațiul de nume `notion`, cheia `integration_token`) prin `src/lib/db/notion.ts`. Configurați-l din** Surse de context** fila din tabloul de bord Endpoint ( fratele lui `ObsidianSourceCard` `NotionSourceCard`) sau prin setările REST API.
 
 > [!NOTE]
-> Tokenul este un **token de integrare internă Notion**. Creați o integrare la
-> <https://www.notion.com/my-integrations>, apoi partajați cu integrarea respectivă paginile/bazele de
-> date pe care doriți ca OmniRoute să le poată accesa (modelul de permisiuni Notion se bazează pe
-> partajare, nu se aplică întregului spațiu de lucru).
+> Jetonul este a** jeton de integrare internă Notion** . Creați o integrare la <https://www.notion.com/my-integrations>, apoi partajați pages/databases pe care doriți să îl acceseze OmniRoute cu acea integrare (modelul de permisiune al lui Notion este bazat pe partajare, nu la nivelul întregului spațiu de lucru).
 
-### Configurare prin REST
+### Configurați prin REST
 
 ```bash
-# Salvați și validați tokenul de integrare (POST validează efectuând o căutare de test)
+# Save + validate the integration token (POST validates by issuing a test search)
 curl -X POST http://localhost:20128/api/settings/notion \
   -H "Content-Type: application/json" \
   -d '{"token":"ntn_xxx"}'
 
-# Verificați starea conexiunii
+# Check connection status
 curl http://localhost:20128/api/settings/notion
 
-# Deconectați-vă (șterge tokenul stocat)
+# Disconnect (clears the stored token)
 curl -X DELETE http://localhost:20128/api/settings/notion
 ```
 
-Toate cele trei metode necesită autentificarea în panoul de control (`isAuthenticated`). La `POST`,
-OmniRoute salvează tokenul și execută imediat o căutare de test cu 1 rezultat; dacă Notion
-returnează un obiect de eroare, tokenul este șters, iar apelul eșuează cu `400`.
+Toate cele trei metode necesită autentificarea tabloului de bord (`isAuthenticated`). Pe `POST`, OmniRoute rulează mai întâi o căutare de test cu 1 rezultat cu noul simbol. Dacă Notion îl refuză sau nu poate fi contactat, apelul eșuează cu `400` și simbolul deja salvat rămâne pe loc. Un jeton valid îl înlocuiește apoi pe cel salvat; dacă nu poate fi stocat, apelul eșuează cu `500`.
 
 ## unelte MCP (6)
 

@@ -12,24 +12,24 @@
 | **Installa (Open VSX)**   | [Open VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — jeħtieġ fornitur kompatibbli tal-mudell tal-lingwa u chat APIs |
 | **Sors / kwistjonijiet**  | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                                   |
 | **Jeħtieġ**               | VS Code 1.104 + (1.122 + biex tużah mingħajr GitHub sign-in jew Copilot plan)                                                        |
-| **Rilaxx kurrenti**       | OmniCopilot v1.5.5 fuq iż-żewġ ħwienet (rilaxxat 2026-12-13)                                                                         |
+| **Rilaxx kurrenti**       | OmniCopilot v1.5.6 fuq iż-żewġ ħwienet (rilaxxat 2026-12-29)                                                                         |
 
 Aħżen snapshot fuq** 2026-12-02 (13:25 UTC)** , rilaxx kurrenti:** 54,469 installazzjonijiet fis-suq** u** 23,856 Miftuħ VSX downloads** . Dawn huma metriċi differenti tal-maħżen, mhux għadd ta' utenti magħqud. Sorsi: [Marketplace](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) u [Open VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
 Id-disponibbiltà VSX miftuħa waħedha ma tistabbilixxix kompatibilità ma' kull editur li juża dak ir-reġistru. Iċċekkja ċ-chat tal-editur u l-appoġġ API tal-mudell tal-lingwa.
 
-> **L-ebda abbonament Copilot mhu meħtieġ għal BYOK chat fil-Kodiċi VS 1.122 +.** Microsoft jappoġġja chat, għodod u MCP mingħajr GitHub sign-in meta fornitur huwa kkonfigurat. Fuq VS Code 1.104–1.121 l-estensjoni għadha taħdem, iżda VS Code jeħtieġ pjan Copilot iffirmat. Suġġerimenti inline u karatteristiċi bbażati fuq inkorporazzjonijiet jibqgħu barra l-fornitur API u xorta jeħtieġu Copilot; Copilot Business/Enterprise admins jistgħu jiskonnettjaw fornituri ta 'mudelli ta' partijiet terzi skont il-politika; furketta turi l-mudelli biss jekk timplimenta ċ-chat-provider API. L-użu tal-fornitur upstream xorta jista' jeħel ħlasijiet. Ara [n-noti tar-rilaxx tal-Kodiċi VS 1.122](https://code.visualstudio.com/updates/v1_122#_use-byok-without-a-github-sign-in) u l- [gwida tal-mudell tal-lingwa](https://code.visualstudio.com/docs/agent-customization/language-models).
+> **L-ebda abbonament Copilot mhu meħtieġ għal BYOK chat fil-Kodiċi VS 1.122 +.** Microsoft jappoġġja chat, għodod u MCP mingħajr GitHub sign-in meta fornitur jiġi kkonfigurat. Fuq VS Code 1.104–1.121 l-estensjoni għadha taħdem, iżda VS Code jeħtieġ pjan Copilot iffirmat. Suġġerimenti inline u karatteristiċi bbażati fuq inkorporazzjonijiet jibqgħu barra l-fornitur API u xorta jeħtieġu Copilot; Copilot Business/Enterprise admins jistgħu jiskonnettjaw fornituri ta 'mudelli ta' partijiet terzi skont il-politika; furketta turi l-mudelli biss jekk timplimenta ċ-chat-provider API. L-użu tal-fornitur upstream xorta jista' jeħel ħlasijiet. Ara [n-noti tar-rilaxx tal-Kodiċi VS 1.122](https://code.visualstudio.com/updates/v1_122#_use-byok-without-a-github-sign-in) u l- [gwida tal-mudell tal-lingwa](https://code.visualstudio.com/docs/agent-customization/language-models).
 
 ---
 
 ## Setup
 
-1. **Run OmniRoute** — `npm install -g omniroute && omniroute` (dashboard fuq `http://localhost:20128`).
+1. **Run OmniRoute** : installah `npm install -g --ignore-scripts --include=optional omniroute`, imbagħad ħaddem `omniroute` (dashboard fuq `http://localhost:20128`).
 2. **Installa l-estensjoni** — fittex "OmniRoute" fil-vista Estensjonijiet.
 3. **Qabbad** — żomm il- `http://localhost:20128` default jew issettja URL tas-server tiegħek u ċ-ċavetta API**OmniRoute: Immaniġġja l-Konnessjoni** .
 4. **Agħżel mudell** — Copilot Chat → model picker →** Immaniġġja Mudelli...** →**OmniRoute** , imbagħad immarka dak li trid.
 
-Għall-issettjar tal-konnessjoni, iftaħ il-**OmniRoute icon fl-Activity Bar** (jew mexxi `OmniRoute: Manage Connection`) u issettja:
+Għall-issettjar tal-konnessjoni, iftaħ il-**OmniRoute icon fl-Activity Bar** (jew mexxi `OmniRoute: Manage Connection`) u ssettja:
 
 - **Server URL** — l-għerq tas-server, eż. `http://omniroute.example.com:20128`. Is-suffiss `/v1` huwa mehmuż bl-estensjoni; ma jinkluduhiex.
 - **API key** — meħtieġ meta l-politika tal-awtentikazzjoni tal-inferenza tas-server teħtieġ waħda. Maħżuna permezz VS Kodiċi SecretStorage, qatt fi `settings.json`; ċwievet speċifiċi għall-ispazju tax-xogħol huma disponibbli. Uża ċavetta awtorizzata għall-mudelli li trid tesponi.
@@ -86,11 +86,11 @@ npm start
 
 | Kif installajt             | Tista 'tippermetti l-inkorporazzjoni?                                                                                                                          |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mis-sors                   | Issettja l-varjabbli fuq il-kmand tal-bini, kif hawn fuq                                                                                                       |
-| `npm install -g omniroute` | Il-pakkett ippubblikat iwassal pakkett mibni minn qabel — build mis-sors minflok                                                                               |
+| Mis-sors                   | Issettja l-varjabbli fuq il-kmand tal-bini, bħal hawn fuq                                                                                                      |
+| npm installazzjoni globali | Il-pakkett ippubblikat iwassal pakkett mibni minn qabel — build mis-sors minflok                                                                               |
 | Docker image               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — l-immaġni mibnija minn qabel fuq Docker Hub mhix attivata għall-inkorporazzjoni |
 
-Mingħajr bini embed-enabled il-paġna tirrifjuta li qafas, l-estensjoni tiskopri li mill-headers tar-rispons u taqa 'lura għall-browser estern — xejn jinkiser, u jgħid hekk darba. Ara [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) u ħarġet [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
+Mingħajr bini embed-enabled il-paġna tirrifjuta li qafas, l-estensjoni tiskopri li mill-headers ta 'rispons u taqa' lura għall-browser estern — xejn jinkiser, u jgħid hekk darba. Ara [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) u ħarġet [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 
 ---
 

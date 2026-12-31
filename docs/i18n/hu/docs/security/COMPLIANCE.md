@@ -12,73 +12,57 @@ A megvalósítás `src/lib/compliance/index.ts` (T-43 — "Megfelelőségi vezé
 
 ## Mi kerül naplózásra
 
-### Adminisztratív audit események (`audit_log`)
+### Adminisztratív ellenőrzési események (`audit_log`)
 
-A `logAuditEvent({ action, actor, target, details, ... })` minden hívása
-egy sort eredményez. A műveletkarakterláncok a `domain.verb` (vagy
-`domain.verb.outcome`) mintát követik. A forráskódban megerősített művelettípusok:
+Minden `logAuditEvent({ action, actor, target, details, ... })` hívás egy sort eredményez. A műveleti karakterláncok `domain.verb` (vagy `domain.verb.outcome`) mintát követnek. A megerősített fán belüli művelettípusok a következők:
 
-| Művelet                              | Forrás                                   |
-| ------------------------------------ | ---------------------------------------- |
-| `auth.login.success`                 | `src/app/api/auth/login/route.ts`        |
-| `auth.login.failed`                  | `src/app/api/auth/login/route.ts`        |
-| `auth.login.locked`                  | `src/app/api/auth/login/route.ts`        |
-| `auth.login.error`                   | `src/app/api/auth/login/route.ts`        |
-| `auth.login.misconfigured`           | `src/app/api/auth/login/route.ts`        |
-| `auth.login.setup_required`          | `src/app/api/auth/login/route.ts`        |
-| `auth.logout.success`                | `src/app/api/auth/logout/route.ts`       |
-| `provider.credentials.created`       | `src/app/api/providers/route.ts`         |
-| `provider.credentials.updated`       | `src/app/api/providers/[id]/route.ts`    |
-| `provider.credentials.revoked`       | `src/app/api/providers/[id]/route.ts`    |
-| `provider.credentials.batch_revoked` | `src/app/api/providers/route.ts`         |
-| `sync.token.created`                 | `src/app/api/sync/tokens/route.ts`       |
-| `sync.token.revoked`                 | `src/app/api/sync/tokens/[id]/route.ts`  |
-| `compliance.cleanup`                 | `src/lib/compliance/index.ts`            |
-| `api_key.auth.touch`                 | `src/server/authz/policies/clientApi.ts` |
+| Akció                                | Forrás                                                              |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| `auth.login.success`                 | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.failed`                  | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.locked`                  | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.error`                   | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.misconfigured`           | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.setup_required`          | `src/app/api/auth/login/route.ts`                                   |
+| `auth.logout.success`                | `src/app/api/auth/logout/route.ts`                                  |
+| `auth.oidc.session_ended`            | `src/lib/auth/oidcSessionRevalidation.ts`, `src/lib/db/settings.ts` |
+| `provider.credentials.created`       | `src/app/api/providers/route.ts`                                    |
+| `provider.credentials.updated`       | `src/app/api/providers/[id]/route.ts`                               |
+| `provider.credentials.revoked`       | `src/app/api/providers/[id]/route.ts`                               |
+| `provider.credentials.batch_revoked` | `src/app/api/providers/route.ts`                                    |
+| `sync.token.created`                 | `src/app/api/sync/tokens/route.ts`                                  |
+| `sync.token.revoked`                 | `src/app/api/sync/tokens/[id]/route.ts`                             |
+| `compliance.cleanup`                 | `src/lib/compliance/index.ts`                                       |
+| `api_key.auth.touch`                 | `src/server/authz/policies/clientApi.ts`                            |
 
-Minden bejegyzés tartalmazza az `action`, `actor` (alapértelmezett értéke
-`"system"`), `target`, `details`/`metadata` (JSON), `ip_address`, `resource_type`,
-`status`, `request_id` és `timestamp` mezőket. Az érzékeny kulcsokat (`apiKey`,
-`accessToken`, `refreshToken`, `password`, a `*token`/`*secret`/`*apikey` mintára
-illeszkedő kulcsokat stb.) a rendszer rekurzívan `"[redacted]"` értékre maszkolja,
-mielőtt a sor írásra kerül.
+Minden bejegyzés rögzíti `action`, `actor` (alapértelmezett `"system"`), `target`, `details`/`metadata` (JSON), `ip_address`, `resource_type`, `status`, `request_id` és `timestamp` fájlokat. Az érzékeny kulcsok (`apiKey`, `accessToken`, `refreshToken`, `password`, bármi, ami egyezik `*token`/`*secret`/`*apikey` stb.) a sor kiírása előtt rekurzív módon `"[redacted]"` re változnak.
 
-Az `api_key.auth.touch` sorok a sikeres API-kulcs-metaadat- és
-felderítési olvasásokat (GET/HEAD) rögzítik, amelyek soha nem jutnak el a
-kérésnaplóig: melyik kulcsról, mikor és mely normalizált útvonalról volt szó;
-ezek összevonva, legfeljebb 1 000 sorban kerülnek tárolásra. A `noLog` értékkel
-rendelkező kulcsok és a környezeti kulcs kimaradnak. A hívó IP-címe és
-felhasználói ügynöke csak akkor kerül hozzáadásra, ha az
-`API_KEY_AUDIT_CLIENT_DETAILS_ENABLED` funkciójelző be van kapcsolva
-(alapértelmezés szerint ki van kapcsolva).
+`api_key.auth.touch` sorok sikeres API-kulcs metaadatokat és felfedezési olvasásokat (GET/HEAD) rögzítenek, amelyek soha nem érik el a kérésnaplót: melyik kulcs, mikor és a normalizált elérési út, egyesítve és 1000 sorra korlátozva. `noLog` és a környezetkulcsot tartalmazó billentyűk kimaradnak. A hívó fél IP címe és felhasználói ügynöke csak akkor kerül hozzáadásra, ha a `API_KEY_AUDIT_CLIENT_DETAILS_ENABLED` funkciójelző be van kapcsolva (alapértelmezés szerint ki van kapcsolva).
 
-### MCP-eszközhívások (`mcp_tool_audit`)
+### MCP eszközhívások (`mcp_tool_audit`)
 
-Minden MCP-eszközmeghívás egy sort ír az
-`open-sse/mcp-server/audit.ts` fájlon keresztül. Séma (a
-`src/lib/db/migrations/002_mcp_a2a_tables.sql` alapján):
+Minden MCP eszközhívás egy sort ír `open-sse/mcp-server/audit.ts` keresztül. Séma ( `src/lib/db/migrations/002_mcp_a2a_tables.sql` ből):
 
-| Oszlop           | Megjegyzések                                           |
-| ---------------- | ------------------------------------------------------ |
-| `id`             | automatikusan növekvő                                  |
-| `tool_name`      | MCP-eszközazonosító                                    |
-| `input_hash`     | a bemenet sha256-értéke (a hasznos adatot nem tárolja) |
-| `output_summary` | rövid, csonkolt összefoglaló                           |
-| `duration_ms`    | eltelt idő                                             |
-| `api_key_id`     | hívó (null értékű lehet)                               |
-| `success`        | `1` / `0`                                              |
-| `error_code`     | sikertelenség esetén a végleges hibakód                |
-| `created_at`     | ISO-időbélyeg                                          |
+| Oszlop           | Megjegyzések                                 |
+| ---------------- | -------------------------------------------- |
+| `id`             | autoinkrementum                              |
+| `tool_name`      | MCP szerszámazonosító                        |
+| `input_hash`     | sha256 bemenet (nincs tárolva hasznos teher) |
+| `output_summary` | rövid, csonka összefoglaló                   |
+| `duration_ms`    | fali idő                                     |
+| `api_key_id`     | hívó (nullable)                              |
+| `success`        | `1` / `0`                                    |
+| `error_code`     | terminál hibakód hiba esetén                 |
+| `created_at`     | ISO időbélyeg                                |
 
-### Kérés- és használati naplók
+### Kérelem/használati naplók
 
-Ezek működési telemetriai adatok (nem szigorúan adminisztratív auditadatok),
-de ugyanazt a megőrzési folyamatot használják:
+Ezek operatív telemetriai adatok (nem szigorúan adminisztrátori audit), de ugyanazt a megőrzési folyamatot osztják meg:
 
 - `usage_history` — kérésenkénti használati összesítés
-- `call_logs` — teljes kérésenkénti napló (sorkorlátozás alá esik, lásd alább)
-- `proxy_logs` — proxiforgalmi napló (sorkorlátozás alá esik)
-- `request_detail_logs` — örökölt részletes kérésnapló (ha jelen van, továbbra is törlésre kerül)
+- `call_logs` — teljes kérésenkénti napló (a sorkorláttól függően, lásd lent)
+- `proxy_logs` — proxy forgalmi napló (a sorkorláttól függően)
+- `request_detail_logs` — legacy részletes kérésnapló (még mindig levágva, ha van)
 
 ## Tárolási séma
 
@@ -156,28 +140,24 @@ Ez a fejléc igen** nem** tiltsa le a memória kibontását vagy a szemantikai g
 
 ## REST API
 
-| Végpont                     | Metódus | Leírás                                               | Hitelesítés |
-| --------------------------- | ------- | ---------------------------------------------------- | ----------- |
-| `/api/compliance/audit-log` | `GET`   | Lapozható adminisztrátori auditbejegyzések szűrőkkel | management  |
-| `/api/mcp/audit`            | `GET`   | Lapozható MCP-eszköz-auditbejegyzések                | (open-sse)  |
-| `/api/mcp/audit/stats`      | `GET`   | Összesített MCP-auditstatisztikák                    | (open-sse)  |
+| Végpont                     | Módszer | Leírás                                                 | Auth          |
+| --------------------------- | ------- | ------------------------------------------------------ | ------------- |
+| `/api/compliance/audit-log` | `GET`   | Lapszámozott rendszergazdai naplóbejegyzések szűrőkkel | menedzsment   |
+| `/api/mcp/audit`            | `GET`   | Lapszámozott MCP eszköz ellenőrzési bejegyzések        | (nyitott-sse) |
+| `/api/mcp/audit/stats`      | `GET`   | Összesített MCP audit statisztika                      | (nyitott-sse) |
 
-Jelenleg nem áll rendelkezésre CSV-exportálási végpont — exportáljon az irányítópultról, vagy kérdezze le
-közvetlenül az SQLite-adatbázist.
+Ma nem szállítanak ki CSV export végpontot. — exportálást az irányítópultról, vagy közvetlenül a SQLite adatbázisból lekérdezheti.
 
-### A `/api/compliance/audit-log` lekérdezése
+### `/api/compliance/audit-log` lekérdezése
 
-Támogatott lekérdezési paraméterek (mind opcionális; a szöveges szűrők mind
-`LIKE %value%` szerinti egyezést használnak):
+Támogatott lekérdezési paraméterek (mind opcionális, mindegyik `LIKE %value%` egyezést használ a szövegszűrőkhöz):
 
-- `action`, `actor`, `target`, `resourceType` (vagy `resource_type`),
-  `status`, `requestId` (vagy `request_id`)
-- `from` / `since`, `to` / `until` — ISO-időbélyegek
-- `limit` (alapértelmezett: `50`, minimum: `1`, maximum: `500`)
-- `offset` (alapértelmezett: `0`, maximum: `10_000`)
+- `action`, `actor`, `target`, `resourceType` (vagy `resource_type`), `status`, `requestId` (vagy `request_id`)
+- `from` / `since`, `to` / `until` — ISO időbélyegek, vagy önmagában egy dátum (`YYYY-MM-DD`). A dátum önmagában éjfélkor kezdődik UTC `from` / `since` betűkkel, és magában foglalja az egész napot UTC-ban, `to` / `until`-ben
+- `limit` (alapértelmezett `50`, min `1`, max `500`)
+- `offset` (alapértelmezett `0`, max `10_000`)
 
-A válasz egy JSON-tömb. A lapozási metaadatokat a fejlécek tartalmazzák:
-`x-total-count`, `x-page-limit`, `x-page-offset`.
+A válasz egy JSON tömb. A lapozási metaadatok fejlécekben jelennek meg: `x-total-count`, `x-page-limit`, `x-page-offset`.
 
 ```bash
 curl "http://localhost:20128/api/compliance/audit-log?action=provider.credentials&from=2026-05-01" \

@@ -227,19 +227,15 @@ OTel-kimenet GenAI/OmniRoute span-attribútumokként exportálja őket.
 
 Fájlok: `open-sse/services/routing/otel.ts`
 
-- Függőségmentes OTLP/HTTP JSON-exportáló (a globális `fetch` függvényt használja,
-  `@opentelemetry/*` SDK nélkül).
-- A spanek követik a GenAI szemantikai konvencióit (`gen_ai.provider.name`,
-  `gen_ai.request.model`, `gen_ai.usage.input_tokens/output_tokens`,
-  `gen_ai.completion.finish_reason`, `gen_ai.system`), valamint az OmniRoute útválasztási
-  attribútumait (eredmény, állapot, TTFT, újrapróbálkozások, tartalék útvonal).
-- A `record()` csak egy korlátozott méretű pufferbe helyezi az adatot (O(1)); egy háttérben
-  futó időzítő aszinkron módon üríti azt a `POST {endpoint}/v1/traces` kéréssel. Túlterhelés
-  esetén a legrégebbi események eldobásra kerülnek (`dropped` számláló) — az adatútvonalon
-  soha nem keletkezik visszanyomás.
-- **Konfigurálás nélkül le van tiltva.** Az `OMNIROUTE_OTEL_ENDPOINT` (vagy az
-  `OTEL_EXPORTER_OTLP_ENDPOINT`) változót be kell állítani; ellenkező esetben a kimenet
-  nincs regisztrálva, és egyetlen OTel-kód sem fut le.
+- Dependency-free OTLP/HTTP JSON exporter (uses global `fetch`, no `@opentelemetry/*` SDK).
+- A spanok követik GenAI szemantikai konvenciókat (`gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens/output_tokens`, `gen_ai.completion.finish_reason`, `gen_ai.system`), valamint OmniRoute útválasztási attribútumokat (eredmény, állapot, ttft, újrapróbálkozások, tartalék).
+- `gen_ai.usage.cache_read.input_tokens` és `gen_ai.usage.cache_creation.input_tokens` `gen_ai.usage.input_tokens` részei. `gen_ai.usage.reasoning.output_tokens` a `gen_ai.usage.output_tokens` része. A span csak akkor rendelkezik velük, ha a szolgáltató jelenti őket.
+- `gen_ai.request.model` az a modellnév, amelyet az ügyfél küldött, például egy kombinált név. A `gen_ai.response.model` a OmniRoute által nevezett modell. `omniroute.combo.name` az a kombináció, amely a kérést továbbította. Ezek a nevek megegyeznek a hívásnaplóban szereplő OTLP exportban szereplőkkel (`src/lib/logExport/destinations/otlpHttp.ts`).
+- Egy érvényes W3C `traceparent` fejléccel rendelkező kérés csatlakozik a hívó nyomkövetéséhez: a span ezt a nyomkövetési azonosítót használja, és a hívó tartománya a szülője. Más kérések új nyomkövetést indítanak el.
+- `omniroute.attempt_id` egy kísérletet azonosít. `omniroute.correlation_id` az a `X-Correlation-Id` érték, amelyet az ügyfél kapott, és amelyet `call_logs.correlation_id` tárol. Egy kérés összes tartalékkísérlete megosztja azt.
+- `record()` csak egy korlátos pufferbe kerül sorba (O(1)); egy háttéridőzítő aszinkron módon öblít le `POST {endpoint}/v1/traces` keresztül. Túlterhelés esetén a legrégebbi események kiesnek (`dropped` számláló) — soha nem nyomja vissza az adatsíkot.
+- `omniroute.client` az ügyféleszköz, például `claude-code`, `codex` vagy `opencode`. A `omniroute launch` munkamenetből származó kérés esetén ez az elindított eszköz, bármit is mond a `User-Agent` fejléc. Más kérések esetén az érték abból a fejlécből származik, kisbetűvel: `claude-code`, ha a fejléc `claude-cli/` val kezdődik, vagy bárhol `claude-code` tartalmaz (megjegyzésben is), `codex` vagy `opencode` ha a fejléc ezzel a névvel kezdődik, egyébként az első terméknév, legfeljebb 40 karakter. Az érték a csoportosítás címke, nem pedig az ügyfél bizonyítéka. Csak ez az érték kerül exportálásra, a teljes fejléc soha.
+- **Le van tiltva, ha nincs konfigurálva.** `OMNIROUTE_OTEL_ENDPOINT` (vagy `OTEL_EXPORTER_OTLP_ENDPOINT`) értéket kell beállítani; ellenkező esetben a nyelő nincs regisztrálva, és nulla OTel kód fut le.
 
 ## 5. Magyarázatosság
 

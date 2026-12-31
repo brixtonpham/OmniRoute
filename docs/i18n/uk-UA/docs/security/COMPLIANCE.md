@@ -14,69 +14,55 @@ OmniRoute записує адміністративні дії, події ав�
 
 ### Події адміністративного аудиту (`audit_log`)
 
-Кожен виклик `logAuditEvent({ action, actor, target, details, ... })` створює
-один рядок. Рядки дій відповідають шаблону `domain.verb` (або
-`domain.verb.outcome`). Підтверджені типи дій у кодовій базі:
+Кожен виклик `logAuditEvent({ action, actor, target, details, ... })` створює один рядок. Рядки дій відповідають шаблону `domain.verb` (або `domain.verb.outcome`). Підтверджені типи дій у дереві включають:
 
-| Дія                                  | Джерело                                  |
-| ------------------------------------ | ---------------------------------------- |
-| `auth.login.success`                 | `src/app/api/auth/login/route.ts`        |
-| `auth.login.failed`                  | `src/app/api/auth/login/route.ts`        |
-| `auth.login.locked`                  | `src/app/api/auth/login/route.ts`        |
-| `auth.login.error`                   | `src/app/api/auth/login/route.ts`        |
-| `auth.login.misconfigured`           | `src/app/api/auth/login/route.ts`        |
-| `auth.login.setup_required`          | `src/app/api/auth/login/route.ts`        |
-| `auth.logout.success`                | `src/app/api/auth/logout/route.ts`       |
-| `provider.credentials.created`       | `src/app/api/providers/route.ts`         |
-| `provider.credentials.updated`       | `src/app/api/providers/[id]/route.ts`    |
-| `provider.credentials.revoked`       | `src/app/api/providers/[id]/route.ts`    |
-| `provider.credentials.batch_revoked` | `src/app/api/providers/route.ts`         |
-| `sync.token.created`                 | `src/app/api/sync/tokens/route.ts`       |
-| `sync.token.revoked`                 | `src/app/api/sync/tokens/[id]/route.ts`  |
-| `compliance.cleanup`                 | `src/lib/compliance/index.ts`            |
-| `api_key.auth.touch`                 | `src/server/authz/policies/clientApi.ts` |
+| Дія                                  | Джерело                                                             |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| `auth.login.success`                 | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.failed`                  | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.locked`                  | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.error`                   | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.misconfigured`           | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.setup_required`          | `src/app/api/auth/login/route.ts`                                   |
+| `auth.logout.success`                | `src/app/api/auth/logout/route.ts`                                  |
+| `auth.oidc.session_ended`            | `src/lib/auth/oidcSessionRevalidation.ts`, `src/lib/db/settings.ts` |
+| `provider.credentials.created`       | `src/app/api/providers/route.ts`                                    |
+| `provider.credentials.updated`       | `src/app/api/providers/[id]/route.ts`                               |
+| `provider.credentials.revoked`       | `src/app/api/providers/[id]/route.ts`                               |
+| `provider.credentials.batch_revoked` | `src/app/api/providers/route.ts`                                    |
+| `sync.token.created`                 | `src/app/api/sync/tokens/route.ts`                                  |
+| `sync.token.revoked`                 | `src/app/api/sync/tokens/[id]/route.ts`                             |
+| `compliance.cleanup`                 | `src/lib/compliance/index.ts`                                       |
+| `api_key.auth.touch`                 | `src/server/authz/policies/clientApi.ts`                            |
 
-Кожен запис містить `action`, `actor` (типове значення — `"system"`),
-`target`, `details`/`metadata` (JSON), `ip_address`, `resource_type`, `status`,
-`request_id` і `timestamp`. Конфіденційні ключі (`apiKey`, `accessToken`,
-`refreshToken`, `password`, усі ключі, що відповідають шаблонам
-`*token`/`*secret`/`*apikey` тощо) рекурсивно замінюються на `"[redacted]"`
-перед записом рядка.
+Кожен запис фіксує `action`, `actor` (за замовчуванням `"system"`), `target`, `details`/`metadata` (JSON), `ip_address`, `resource_type`, `status`, `request_id` і `timestamp`. Чутливі ключі (`apiKey`, `accessToken`, `refreshToken`, `password`, будь-що, що відповідає `*token`/`*secret`/`*apikey` тощо) рекурсивно редагуються до `"[redacted]"` перед записом рядка.
 
-Рядки `api_key.auth.touch` фіксують успішні операції з метаданими API-ключів
-і читання під час виявлення (GET/HEAD), які ніколи не потрапляють до журналу
-запитів: який ключ, коли саме та нормалізований шлях; записи об’єднуються й
-обмежуються 1 000 рядками. Ключі з `noLog` і ключ середовища пропускаються.
-IP-адреса та user-agent виклику додаються лише тоді, коли ввімкнено прапорець
-функції `API_KEY_AUDIT_CLIENT_DETAILS_ENABLED` (типово вимкнено).
+Рядки `api_key.auth.touch` записують успішні метадані ключа API та зчитування виявлення (GET/HEAD), які ніколи не досягають журналу запитів: який ключ, коли та нормалізований шлях, об’єднані та обмежені 1000 рядками. Ключі з `noLog` і ключ середовища пропускаються. IP адреса абонента та агент користувача додаються лише тоді, коли прапор функції `API_KEY_AUDIT_CLIENT_DETAILS_ENABLED` увімкнено (за замовчуванням вимкнено).
 
-### Виклики інструментів MCP (`mcp_tool_audit`)
+### виклики інструменту MCP (`mcp_tool_audit`)
 
-Кожен виклик інструмента MCP записує рядок через
-`open-sse/mcp-server/audit.ts`. Схема (з
-`src/lib/db/migrations/002_mcp_a2a_tables.sql`):
+Кожен виклик інструменту MCP записує рядок через `open-sse/mcp-server/audit.ts`. Схема (з `src/lib/db/migrations/002_mcp_a2a_tables.sql`):
 
-| Стовпець         | Примітки                                                    |
-| ---------------- | ----------------------------------------------------------- |
-| `id`             | автозбільшення                                              |
-| `tool_name`      | ідентифікатор інструмента MCP                               |
-| `input_hash`     | sha256 вхідних даних (корисне навантаження не зберігається) |
-| `output_summary` | короткий скорочений підсумок                                |
-| `duration_ms`    | фактичний час виконання                                     |
-| `api_key_id`     | викликач (може мати значення null)                          |
-| `success`        | `1` / `0`                                                   |
-| `error_code`     | кінцевий код помилки в разі збою                            |
-| `created_at`     | часовий штамп у форматі ISO                                 |
+| Колонка          | Примітки                                            |
+| ---------------- | --------------------------------------------------- |
+| `id`             | автоінкремент                                       |
+| `tool_name`      | ідентифікатор інструменту MCP                       |
+| `input_hash`     | sha256 введення (корисне навантаження не збережено) |
+| `output_summary` | коротке, скорочене резюме                           |
+| `duration_ms`    | настінний час                                       |
+| `api_key_id`     | абонент (нульовий)                                  |
+| `success`        | `1` / `0`                                           |
+| `error_code`     | код помилки терміналу при збої                      |
+| `created_at`     | мітка часу ISO                                      |
 
 ### Журнали запитів / використання
 
-Це операційна телеметрія (не суто адміністративний аудит), але для неї
-використовується той самий конвеєр зберігання:
+Це оперативна телеметрія (а не суто адміністративний аудит), але спільний конвеєр зберігання:
 
-- `usage_history` — зведені дані про використання для кожного запиту
-- `call_logs` — повний журнал кожного запиту (з обмеженням кількості рядків, див. нижче)
-- `proxy_logs` — журнал проксі-трафіку (з обмеженням кількості рядків)
-- `request_detail_logs` — застарілий детальний журнал запитів (якщо присутній, його все одно очищено)
+- `usage_history` — зведене використання за запитом
+- `call_logs` — повний журнал кожного запиту (підлягає обмеженню рядків, див. нижче)
+- Журнал трафіку проксі-сервера `proxy_logs` — (підлягає обмеженню рядків)
+- `request_detail_logs` — legacy докладний журнал запитів (все ще скорочено, якщо є)
 
 ## Схема зберігання
 
@@ -149,28 +135,24 @@ curl -X POST http://localhost:20128/api/keys \
 
 ## REST API
 
-| Кінцева точка               | Метод | Опис                                                  | Авторизація |
-| --------------------------- | ----- | ----------------------------------------------------- | ----------- |
-| `/api/compliance/audit-log` | `GET` | Пагіновані записи аудиту адміністраторів із фільтрами | management  |
-| `/api/mcp/audit`            | `GET` | Пагіновані записи аудиту інструментів MCP             | (open-sse)  |
-| `/api/mcp/audit/stats`      | `GET` | Агрегована статистика аудиту MCP                      | (open-sse)  |
+| Кінцева точка               | метод | опис                                                  | Авт        |
+| --------------------------- | ----- | ----------------------------------------------------- | ---------- |
+| `/api/compliance/audit-log` | `GET` | Розбиті на сторінки записи адміністратора з фільтрами | управління |
+| `/api/mcp/audit`            | `GET` | Записи аудиту інструменту MCP з розбивкою на сторінки | (open-sse) |
+| `/api/mcp/audit/stats`      | `GET` | Зведена статистика аудиту MCP                         | (open-sse) |
 
-Наразі кінцева точка для експорту CSV не постачається — експортуйте дані з панелі керування або безпосередньо запитуйте
-базу даних SQLite.
+Жодна кінцева точка експорту CSV сьогодні не постачається Експорт — з інформаційної панелі або запит безпосередньо до бази даних SQLite.
 
-### Запити до `/api/compliance/audit-log`
+### Запит `/api/compliance/audit-log`
 
-Підтримувані параметри запиту (усі необов’язкові; усі текстові фільтри
-використовують зіставлення `LIKE %value%`):
+Підтримувані параметри запиту (усі необов’язкові, усі використовують відповідність `LIKE %value%` для текстових фільтрів):
 
-- `action`, `actor`, `target`, `resourceType` (або `resource_type`),
-  `status`, `requestId` (або `request_id`)
-- `from` / `since`, `to` / `until` — часові позначки ISO
-- `limit` (за замовчуванням `50`, мін. `1`, макс. `500`)
+- `action`, `actor`, `target`, `resourceType` (або `resource_type`), `status`, `requestId` (або `request_id`)
+- `from` / `since`, `to` / `until` — ISO мітки часу або лише дата (`YYYY-MM-DD`). Лише дата починається опівночі UTC у `from` / `since` і включає весь цей день у UTC, у `to` / `until`
+- `limit` (за замовчуванням `50`, min `1`, max `500`)
 - `offset` (за замовчуванням `0`, макс. `10_000`)
 
-Відповідь є масивом JSON. Метадані пагінації повертаються в заголовках:
-`x-total-count`, `x-page-limit`, `x-page-offset`.
+Відповіддю є масив JSON. Метадані поділу на сторінки повертаються в заголовках: `x-total-count`, `x-page-limit`, `x-page-offset`.
 
 ```bash
 curl "http://localhost:20128/api/compliance/audit-log?action=provider.credentials&from=2026-05-01" \

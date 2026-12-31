@@ -59,7 +59,9 @@ Pastaba: įprastos trumpalaikės frazės, pvz**`rate limit`** / `429` yra tvarko
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - Rungtynės yra a** didžiųjų ir mažųjų raidžių poeilutė** ieškokite atsakymo** kūno** (`isAccountDeactivated`, `accountFallback.ts`).
-- Nuolatinis `banned` terminalas paleidžia uždraustą signalą esant bet kokiai HTTP būsenai** išskyrus 408, 429 ir 5xx** (trumpalaikė būsena, kurioje cituojama tik uždraudimo frazė, nėra draudimas), per `markAccountUnavailable` → `checkFallbackError`. Kuo siauresnis**`deactivated`** etiketė (`isActive=false` kai ryšys neturi atsarginių API klavišų) parašyta eilutiniu `chatCore.ts` keliu**HTTP 401/403** (klasifikuota per `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Atkreipkite dėmesį, kad `markAccountUnavailable()` kelias įrašo _skirtingą_ terminalo būseną —**`expired`** — tam pačiam `ACCOUNT_DEACTIVATED` signalui (per `resolveTerminalConnectionStatus`), todėl tas pats draudimas gali būti rodomas kaip `deactivated` arba `expired` priklausomai nuo to, kuris kelias apdorojo atsakymą. (Senesnio kodo komentare sakoma, kad „kai 401 korpuse yra šios eilutės“ — kuris nepakankamai įvertina dabartinį elgesį.)
+- A** įmontuotas** raktinis žodis skaičiuojamas tik paties teikėjo žodžiais. HTML puslapis gaunamas iš įgaliotojo serverio arba CDN tiekėjo akivaizdoje, todėl tai nėra nuosprendis. Raktinis žodis, kurio klaida kartojasi tik tarp kabučių (`Unknown value: '...'`), taip pat nėra vienas.** Pasirinktinis** raktiniai žodžiai neturi nei vienos išimčių.
+- Nuolatinis `banned` terminalas paleidžia uždrausto signalo kūną esant bet kokiai HTTP būsenai** išskyrus 408, 429 ir 5xx** (trumpalaikė būsena, kurioje cituojama tik uždraudimo frazė, nėra draudimas), per `markAccountUnavailable` → `checkFallbackError`. Kuo siauresnis**`deactivated`** etiketė (`isActive=false` kai ryšys neturi atsarginių API klavišų) parašyta eilutiniu `chatCore.ts` keliu**HTTP 401/403** (klasifikuota per `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Atkreipkite dėmesį, kad `markAccountUnavailable()` kelias įrašo _skirtingą_ terminalo būseną —**`expired`** — tam pačiam `ACCOUNT_DEACTIVATED` signalui (per `resolveTerminalConnectionStatus`), todėl tas pats draudimas gali būti rodomas kaip `deactivated` arba `expired` priklausomai nuo to, kuris kelias apdorojo atsakymą. (Senesnio kodo komentare sakoma, kad „kai 401 korpuse yra šios eilutės“ — kuris nepakankamai įvertina dabartinį elgesį.)
 - `banned` ryšys neįtraukiamas į pasirinkimą visur, kur filtruojamos terminalų būsenos (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Taikymo sritis — kurie teikėjai tikrinami

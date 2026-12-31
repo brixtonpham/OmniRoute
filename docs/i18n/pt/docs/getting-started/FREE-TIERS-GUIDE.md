@@ -31,7 +31,7 @@ Estes fornecedores têm um caminho de acesso gratuito recorrente, sem chave ou i
 | **Polinizações**  | Conjunto atual de modelos sem chave; alguns modelos anteriores foram descontinuados ou requerem chave | Sem chave; sem limite de token publicado                                                                                            | Sem credencial de fornecedor para os modelos sem chave              |
 | **Cloudflare AI** | Catálogo de trabalhadores AI                                                                          | O pool auditado estima ~ 23 milhões de tokens/month a partir de unidades de utilização publicadas (catálogo auditado em 23/11/2026) | conta Cloudflare e credenciais API                                  |
 | **Gemini**        | família Gemini Flash                                                                                  | Limites de taxa variável project/model ; nenhuma concessão de token mensal fixa está incluída no título                             | chave Google AI Studio API ; verifique os limites ativos do projeto |
-| **Groq**          | Modelos Llama, GPT-OSS e Qwen                                                                         | O pool auditado estima ~ 24 milhões de tokens/month (4 limites por modelo, catálogo auditado em 23/11/2026)                         | chave Groq API ; aplicam-se limites de taxa                         |
+| **Groq**          | Modelos Llama, GPT-OSS e Qwen                                                                         | O pool auditado estima ~ 24 milhões de tokens/month (4 limites por modelo, catálogo auditado em 23/11/2026)                         | chave Groq API ; limites de taxa aplicam-se                         |
 
 ### Subsídios de inscrição e créditos específicos do prestador
 
@@ -39,7 +39,7 @@ Estes fornecedores oferecem subsídios de inscrição ou créditos promocionais,
 
 | Provedor       | Créditos Grátis                                                                                   | Modelos                      | Como conseguir                                                        |
 | -------------- | ------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------- |
-| **Cerebras**   | Crédito promocional único de 5 dólares; expira após 30 dias                                       | Catálogo de inferência atual | Conta e forma de pagamento válida                                     |
+| **Cerebras**   | Crédito promocional único de 5 dólares; expira após 30 dias                                       | Catálogo de inferência atual | Conta e método de pagamento válido                                    |
 | **DeepSeek**   | 5 milhões de tokens grátis                                                                        | DeepSeek V4                  | Inscreva-se em platform.deepseek.com                                  |
 | **LongCat**    | Concessão única de 10 milhões de tokens                                                           | LongCat 2.0                  | chave API + KYC; pré-pagamento após a concessão                       |
 | **Vértice AI** | Crédito de inscrição de 300 dólares representado como tokens ~ 300 milhões no modelo de orçamento | modelos Gemini e parceiros   | conta Google Cloud; aplicam-se as regras de faturação e elegibilidade |
@@ -48,8 +48,8 @@ Estes fornecedores oferecem subsídios de inscrição ou créditos promocionais,
 
 Esses fornecedores têm** níveis gratuitos** com limites específicos:
 
-| Provedor                         | Limite Grátis                                                                                       | Modelos                             | Melhor para |
-| -------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------- | ----------- |
+| Provedor                         | Limite Grátis                                                                                       | Melhor para                         |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | **Modelos GitHub**               | Pool partilhado auditado estima ~ 18 milhões de tokens/month                                        | Avaliação ampla do modelo           |
 | **Abraçando o rosto**            | Pequeno pool mensal recorrente                                                                      | Experiências e variedade de modelos |
 | **modelos gratuitos OpenRouter** | Pool partilhado com solicitação limitada; carregamento único opcional aumenta o subsídio recorrente | Amplo catálogo de substitutos       |

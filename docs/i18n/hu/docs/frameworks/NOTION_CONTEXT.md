@@ -33,35 +33,27 @@ Az integráció a hivatalos Notion REST API
 
 ## Beállítás
 
-A Notion-tokenhez **nincs környezeti változó** — azt az SQLite `key_value` táblája tárolja
-(`notion` névtér, `integration_token` kulcs) a `src/lib/db/notion.ts` segítségével.
-Állítsa be a végpont irányítópultjának **Kontextusforrások** lapján
-(az `ObsidianSourceCard` testvére, a `NotionSourceCard`), vagy a beállítási REST API-n keresztül.
+Van** nincs környezeti változó** a Notion token — esetében a SQLite `key_value` táblában (névtér `notion`, `integration_token` kulcs) tárolódik `src/lib/db/notion.ts` keresztül. Konfigurálja a** Kontextusforrások** a Végpont irányítópult lapján (`ObsidianSourceCard` testvére `NotionSourceCard`), vagy a REST API beállításokon keresztül.
 
 > [!NOTE]
-> A token egy **belső Notion-integrációs token**. Hozzon létre egy integrációt a
-> <https://www.notion.com/my-integrations> oldalon, majd ossza meg az integrációval azokat az
-> oldalakat/adatbázisokat, amelyekhez hozzáférést kíván biztosítani az OmniRoute számára
-> (a Notion jogosultsági modellje megosztásalapú, nem az egész munkaterületre kiterjedő).
+> A token a**Notion belső integrációs token** . Hozzon létre egy integrációt <https://www.notion.com/my-integrations> webhelyen, majd ossza meg azt a pages/databases amelyhez OmniRoute hozzá szeretne férni ezzel az integrációval (Notion engedélymodellje megosztásalapú, nem munkaterület-szintű).
 
-### Konfigurálás REST-en keresztül
+### Konfigurálás REST keresztül
 
 ```bash
-# Az integrációs token mentése és ellenőrzése (a POST egy próbakeresés végrehajtásával ellenőrzi)
+# Save + validate the integration token (POST validates by issuing a test search)
 curl -X POST http://localhost:20128/api/settings/notion \
   -H "Content-Type: application/json" \
   -d '{"token":"ntn_xxx"}'
 
-# A kapcsolat állapotának ellenőrzése
+# Check connection status
 curl http://localhost:20128/api/settings/notion
 
-# Leválasztás (törli a tárolt tokent)
+# Disconnect (clears the stored token)
 curl -X DELETE http://localhost:20128/api/settings/notion
 ```
 
-Mindhárom metódus irányítópult-hitelesítést (`isAuthenticated`) igényel. `POST` esetén
-az OmniRoute menti a tokent, majd azonnal lefuttat egy 1 találatos próbakeresést; ha a Notion
-hibaobjektumot ad vissza, a token törlődik, és a hívás `400` hibával meghiúsul.
+Mindhárom módszer műszerfali hitelesítést (`isAuthenticated`) igényel. `POST` n OmniRoute először egy 1-eredményes tesztkeresést hajt végre az új tokennel. Ha Notion visszautasítja, vagy nem érhető el, a hívás `400` -vel meghiúsul, és a már mentett token a helyén marad. Ekkor egy érvényes token váltja fel a mentett jelet; ha nem tárolható, a hívás meghiúsul `500` segítségével.
 
 ## MCP szerszámok (6)
 

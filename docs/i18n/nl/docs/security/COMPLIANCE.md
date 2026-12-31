@@ -10,74 +10,59 @@ OmniRoute registreert administratieve acties, authenticatiegebeurtenissen, wijzi
 
 De implementatie bevindt zich in `src/lib/compliance/index.ts` (T-43 — "Compliance Controls") en `src/lib/compliance/providerAudit.ts`. Audit-schrijfbewerkingen gooien nooit: bij elke fout wordt de oproep stilletjes ingeslikt, zodat auditregistratie de hoofdverzoekstroom niet kan onderbreken.
 
-## Wat Er Wordt Gelogd
+## Wat wordt geregistreerd
 
 ### Administratieve auditgebeurtenissen (`audit_log`)
 
-Elke aanroep van `logAuditEvent({ action, actor, target, details, ... })` produceert
-één rij. Actiereeksen volgen een patroon van `domain.verb` (of
-`domain.verb.outcome`). Bevestigde actietypen in de codebase zijn:
+Elke aanroep naar `logAuditEvent({ action, actor, target, details, ... })` levert één rij op. Actiereeksen volgen een `domain.verb` (of `domain.verb.outcome`) patroon. Bevestigde actietypen in de boomstructuur zijn onder meer:
 
-| Actie                                | Bron                                     |
-| ------------------------------------ | ---------------------------------------- |
-| `auth.login.success`                 | `src/app/api/auth/login/route.ts`        |
-| `auth.login.failed`                  | `src/app/api/auth/login/route.ts`        |
-| `auth.login.locked`                  | `src/app/api/auth/login/route.ts`        |
-| `auth.login.error`                   | `src/app/api/auth/login/route.ts`        |
-| `auth.login.misconfigured`           | `src/app/api/auth/login/route.ts`        |
-| `auth.login.setup_required`          | `src/app/api/auth/login/route.ts`        |
-| `auth.logout.success`                | `src/app/api/auth/logout/route.ts`       |
-| `provider.credentials.created`       | `src/app/api/providers/route.ts`         |
-| `provider.credentials.updated`       | `src/app/api/providers/[id]/route.ts`    |
-| `provider.credentials.revoked`       | `src/app/api/providers/[id]/route.ts`    |
-| `provider.credentials.batch_revoked` | `src/app/api/providers/route.ts`         |
-| `sync.token.created`                 | `src/app/api/sync/tokens/route.ts`       |
-| `sync.token.revoked`                 | `src/app/api/sync/tokens/[id]/route.ts`  |
-| `compliance.cleanup`                 | `src/lib/compliance/index.ts`            |
-| `api_key.auth.touch`                 | `src/server/authz/policies/clientApi.ts` |
+| Actie                                | Bron                                                                |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| `auth.login.success`                 | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.failed`                  | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.locked`                  | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.error`                   | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.misconfigured`           | `src/app/api/auth/login/route.ts`                                   |
+| `auth.login.setup_required`          | `src/app/api/auth/login/route.ts`                                   |
+| `auth.logout.success`                | `src/app/api/auth/logout/route.ts`                                  |
+| `auth.oidc.session_ended`            | `src/lib/auth/oidcSessionRevalidation.ts`, `src/lib/db/settings.ts` |
+| `provider.credentials.created`       | `src/app/api/providers/route.ts`                                    |
+| `provider.credentials.updated`       | `src/app/api/providers/[id]/route.ts`                               |
+| `provider.credentials.revoked`       | `src/app/api/providers/[id]/route.ts`                               |
+| `provider.credentials.batch_revoked` | `src/app/api/providers/route.ts`                                    |
+| `sync.token.created`                 | `src/app/api/sync/tokens/route.ts`                                  |
+| `sync.token.revoked`                 | `src/app/api/sync/tokens/[id]/route.ts`                             |
+| `compliance.cleanup`                 | `src/lib/compliance/index.ts`                                       |
+| `api_key.auth.touch`                 | `src/server/authz/policies/clientApi.ts`                            |
 
-Elke invoer legt `action`, `actor` (standaard `"system"`), `target`,
-`details`/`metadata` (JSON), `ip_address`, `resource_type`, `status`,
-`request_id` en `timestamp` vast. Gevoelige sleutels (`apiKey`, `accessToken`,
-`refreshToken`, `password`, alles wat overeenkomt met `*token`/`*secret`/`*apikey`,
-enzovoort) worden recursief geredigeerd naar `"[redacted]"` voordat de rij wordt
-geschreven.
+Elke invoer bevat `action`, `actor` (standaard `"system"`), `target`, `details`/`metadata` (JSON), `ip_address`, `resource_type`, `status`, `request_id` en `timestamp`. Gevoelige sleutels (`apiKey`, `accessToken`, `refreshToken`, `password`, alles wat overeenkomt `*token`/`*secret`/`*apikey`, enz.) worden recursief geredigeerd naar `"[redacted]"` voordat de rij wordt geschreven.
 
-Rijen met `api_key.auth.touch` leggen geslaagde API-sleutelmetagegevens en
-discovery-reads (GET/HEAD) vast die het requestlog nooit bereiken: welke sleutel,
-wanneer en het genormaliseerde pad, samengevoegd en beperkt tot maximaal 1.000
-rijen. Sleutels met `noLog` en de omgevingssleutel worden overgeslagen. Het
-IP-adres en de user-agent van de aanroeper worden alleen toegevoegd wanneer de
-featureflag `API_KEY_AUDIT_CLIENT_DETAILS_ENABLED` is ingeschakeld (standaard
-uitgeschakeld).
+`api_key.auth.touch` -rijen registreren succesvolle API-sleutel-metagegevens en ontdekkingslezingen (GET/HEAD) die nooit het verzoeklogboek bereiken: welke sleutel, wanneer en het genormaliseerde pad, samengevoegd en afgetopt op 1.000 rijen. Sleutels met `noLog` en de omgevingssleutel worden overgeslagen. Het IP adres en de user-agent van de beller worden alleen toegevoegd als de `API_KEY_AUDIT_CLIENT_DETAILS_ENABLED` -functievlag is ingeschakeld (standaard uitgeschakeld).
 
-### Aanroepen van MCP-tools (`mcp_tool_audit`)
+### MCP tooloproepen (`mcp_tool_audit`)
 
-Elke aanroep van een MCP-tool schrijft een rij via
-`open-sse/mcp-server/audit.ts`. Schema (uit
-`src/lib/db/migrations/002_mcp_a2a_tables.sql`):
+Elke aanroep MCP -tool schrijft een rij door `open-sse/mcp-server/audit.ts`. Schema (van `src/lib/db/migrations/002_mcp_a2a_tables.sql`):
 
-| Kolom            | Opmerkingen                                    |
-| ---------------- | ---------------------------------------------- |
-| `id`             | automatisch opgehoogd                          |
-| `tool_name`      | MCP-toolidentifier                             |
-| `input_hash`     | sha256 van de invoer (geen payload opgeslagen) |
-| `output_summary` | korte, afgekorte samenvatting                  |
-| `duration_ms`    | verstreken tijd                                |
-| `api_key_id`     | aanroeper (kan leeg zijn)                      |
-| `success`        | `1` / `0`                                      |
-| `error_code`     | terminale foutcode bij een fout                |
-| `created_at`     | ISO-tijdstempel                                |
+| Kolom            | Opmerkingen                                 |
+| ---------------- | ------------------------------------------- |
+| `id`             | automatisch verhogen                        |
+| `tool_name`      | MCP tool-ID                                 |
+| `input_hash`     | sha256 van invoer (geen payload opgeslagen) |
+| `output_summary` | korte, ingekorte samenvatting               |
+| `duration_ms`    | muur tijd                                   |
+| `api_key_id`     | beller (nullbaar)                           |
+| `success`        | `1` / `0`                                   |
+| `error_code`     | terminalfoutcode bij storing                |
+| `created_at`     | ISO -tijdstempel                            |
 
-### Request- en gebruikslogs
+### Aanvraag-/gebruikslogboeken
 
-Dit zijn operationele telemetrie (geen strikt administratieve audit), maar ze
-delen dezelfde bewaarpijplijn:
+Dit zijn operationele telemetrie (niet strikt admin-audit), maar delen dezelfde retentiepijplijn:
 
-- `usage_history` — gebruiksoverzicht per request
-- `call_logs` — volledig log per request (onderworpen aan een rijlimiet, zie hieronder)
-- `proxy_logs` — proxyverkeerlog (onderworpen aan een rijlimiet)
-- `request_detail_logs` — legacy gedetailleerd requestlog (wordt nog steeds opgeschoond indien aanwezig)
+- `usage_history` — gebruiksoverzicht per aanvraag
+- `call_logs` — volledig logboek per verzoek (onder voorbehoud van row-cap, zie hieronder)
+- `proxy_logs` — proxy-verkeerslogboek (onder voorbehoud van row-cap)
+- `request_detail_logs` — legacy gedetailleerd verzoeklogboek (nog steeds gesnoeid indien aanwezig)
 
 ## Opslagschema
 
@@ -148,28 +133,26 @@ De header is ORed met de sleutelvlag: een no-log-sleutel blijft no-log, ongeacht
 
 Deze kop wel** niet** schakel Geheugenextractie of de semantische cache uit. Stuur `x-omniroute-no-memory: true` en `x-omniroute-no-cache: true` ernaast als het verzoek ook de inhoud in die subsystemen niet mag behouden.
 
-## REST-API
+## REST API
 
-| Endpoint                    | Methode | Beschrijving                                     | Auth       |
-| --------------------------- | ------- | ------------------------------------------------ | ---------- |
-| `/api/compliance/audit-log` | `GET`   | Gepagineerde beheerauditvermeldingen met filters | management |
-| `/api/mcp/audit`            | `GET`   | Gepagineerde auditvermeldingen voor MCP-tools    | (open-sse) |
-| `/api/mcp/audit/stats`      | `GET`   | Geaggregeerde MCP-auditstatistieken              | (open-sse) |
+| Eindpunt                    | Methode | Beschrijving                                      | Aut        |
+| --------------------------- | ------- | ------------------------------------------------- | ---------- |
+| `/api/compliance/audit-log` | `GET`   | Gepagineerde beheerderscontrole-items met filters | beheer     |
+| `/api/mcp/audit`            | `GET`   | Gepagineerde MCP tool auditinvoer                 | (open-sse) |
+| `/api/mcp/audit/stats`      | `GET`   | Geaggregeerde MCP -auditstatistieken              | (open-sse) |
 
-Er wordt momenteel geen eindpunt voor CSV-export meegeleverd — exporteer vanuit het dashboard of voer rechtstreeks query's uit op de SQLite-database.
+Er wordt vandaag geen CSV exporteindpunt verzonden. — export vanuit het dashboard of rechtstreeks query's uitvoeren op de SQLite database.
 
-### Query's uitvoeren op `/api/compliance/audit-log`
+### `/api/compliance/audit-log` opvragen
 
-Ondersteunde queryparameters (allemaal optioneel; alle tekstfilters gebruiken overeenkomsten op basis van `LIKE %value%`):
+Ondersteunde queryparameters (allemaal optioneel, ze gebruiken allemaal `LIKE %value%` matching voor tekstfilters):
 
-- `action`, `actor`, `target`, `resourceType` (of `resource_type`),
-  `status`, `requestId` (of `request_id`)
-- `from` / `since`, `to` / `until` — ISO-tijdstempels
-- `limit` (standaard `50`, min. `1`, max. `500`)
-- `offset` (standaard `0`, max. `10_000`)
+- `action`, `actor`, `target`, `resourceType` (of `resource_type`), `status`, `requestId` (of `request_id`)
+- `from` / `since`, `to` / `until` — ISO tijdstempels, of alleen een datum (`YYYY-MM-DD`). Alleen een date begint om middernacht UTC in `from` / `since` en omvat die hele dag, in UTC, in `to` / `until`
+- `limit` (standaard `50`, min `1`, max `500`)
+- `offset` (standaard `0`, max `10_000`)
 
-Het antwoord is een JSON-array. Metagegevens voor paginering worden geretourneerd in headers:
-`x-total-count`, `x-page-limit`, `x-page-offset`.
+Het antwoord is een JSON array. Pagineringsmetagegevens worden geretourneerd in headers: `x-total-count`, `x-page-limit`, `x-page-offset`.
 
 ```bash
 curl "http://localhost:20128/api/compliance/audit-log?action=provider.credentials&from=2026-05-01" \

@@ -113,7 +113,7 @@ E2E მატრიცას ავტომატურად, ყოველ�
   - განაახლებს README.md ბეჯებს
 - [ ] ხელით გადახედეთ CHANGELOG.md და საჭიროების შემთხვევაში გაასუფთავეთ შეტყობინებები
 - [ ] დარწმუნდით, რომ უახლესი სემვერის განყოფილება `CHANGELOG.md` ში უდრის `package.json` ვერსიას
-- [ ] შეინახეთ `## [Unreleased]` როგორც პირველი ცვლილებების ჟურნალის განყოფილება მომავალი სამუშაოსთვის
+- [ ] შეინახეთ `## [Unreleased]` როგორც პირველი ცვლილებების განყოფილება მომავალი სამუშაოსთვის
 - [ ] `docs/openapi.yaml` → `info.version` განახლება უნდა იყოს `package.json` ვერსია
 
 ### კოდის ხარისხი
@@ -147,7 +147,7 @@ E2E მატრიცას ავტომატურად, ყოველ�
 - **წინასწარი ბიძგი:** სწრაფი დეტერმინისტული კარიბჭე — `npm run check:any-budget:t11 && npm run check:tracked-artifacts` (გააქტიურებულია 2026-06-13). განზრახ გამორიცხავს `test:unit` (ნელი; დაფარული CI `test-unit` სამუშაოთი).
   - გაუშვით `npm run test:unit` ხელით, სანამ არ დააჭერთ გამოშვების ტოტებს.
 
-თუ კაუჭი ვერ მოხერხდა: მოაგვარეთ ძირითადი პრობლემა, ნუ გადალახავთ `--no-verify`.
+თუ კაუჭი ვერ მოხერხდა: მოაგვარეთ ძირითადი პრობლემა, არ გადახვიდეთ `--no-verify` ით.
 
 ### ჩვეულებრივი ვალდებულებები
 
@@ -178,7 +178,7 @@ E2E მატრიცას ავტომატურად, ყოველ�
 - [ ] `npm run i18n:check` გამოდის 0 — თარგმანის მდგომარეობიდან (`.i18n-state.json`) წყაროს დოკუმენტებთან სინქრონიზებული (არ არის დრიფტიანი წყაროები მკაცრ რეჟიმში; გაფრთხილების რეჟიმი მისაღებია დოკუმენტის ბოლო წუთების შეხებისთვის, მაგრამ უნდა იყოს 0 ტეგამდე)
 - [ ] `npm run i18n:check-ui-coverage` გამოდის 0 — ყოველ UI ლოკალს 80% დაფარვის სართულზე ან ზემოთ
 - [ ] `npm run i18n:sync-ui:dry` იტყობინება 0 დაკარგული გასაღები ყველა 66 სამიზნე ლოკალში (თითოეული ლოკალი გარდა `en` წყაროსა)
-- [ ] თუ წყარო ინგლისური დოკუმენტები შეიცვალა, გაუშვით `npm run i18n:run` (მოითხოვს `OMNIROUTE_TRANSLATION_API_KEY` in `.env`) თეგირების წინ
+- [ ] თუ წყაროს ინგლისური დოკუმენტები შეიცვალა, გაუშვით `npm run i18n:run` (მოითხოვს `OMNIROUTE_TRANSLATION_API_KEY` in `.env`) თეგირების წინ
 - [ ] თარგმანის შენატანები შეიძლება გადაიდოს შემდეგ გამოცემაზე, თუ უმნიშვნელოა (ტრეკზე CHANGELOG)
 
 ### მონაცემთა ბაზის მიგრაცია
@@ -241,7 +241,7 @@ npm run build:release
 - [ ] `npm run build:release` ახერხებს და `dist/BUILD_SHA` == `git rev-parse --short HEAD`
 - [ ] `npm run check:pack-artifact` სუფთა — არ არის `app.__qa_backup`, `scripts/scratch`, `package-lock.json` ან სხვა ადგილობრივი ნარჩენები
 - [ ] `dist/server.js` არსებობს აშენების შემდეგ
-- [ ] სურვილისამებრ ლოკალური შეფუთული კვამლი: `npm run dev:candidate -- validate` მას შემდეგ, რაც `npm run dev:candidate -- build` ჩექმავს შეფუთულ ტარბოლს იზოლირებულ `DATA_DIR` ზე და ამოწმებს `/api/health` + `/v1/models` (იხ. [წვლილის ოქროს გზა](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
+- [ ] სურვილისამებრ ადგილობრივი შეფუთული კვამლი: `npm run dev:candidate -- validate` `npm run dev:candidate -- build` შემდეგ ჩექმის შეფუთულ tarball-ს იზოლირებულ `DATA_DIR` ზე და ამოწმებს `/api/health` + `/v1/models` (იხ. [წვლილის Golden Path](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
 
 ### მონიშვნა და გამოშვება
 
@@ -251,6 +251,7 @@ npm run build:release
   - ხსნის GitHub Release-ს ცვლილებით
   - ამაგრებს Electron ინსტალერებს (თუ აშენებულია)
 - [ ] ან ხელით:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` აბრუნებს `403 LOCAL_ONLY`-ს
 - [ ] `/api/services/*`-ის შეცდომის პასუხები არ შეიცავს `err.stack`-ს ან ფაილების აბსოლუტურ ბილიკებს
 
-## v3.8.0+-ის შემოწმებები
+## v3.8.0 + ამოწმებს
 
-ნებისმიერი v3.8.x რელიზის გამოქვეყნებამდე შეამოწმეთ ეს დამატებითი პუნქტები:
+ნებისმიერი v3.8.x გამოშვების გაგზავნამდე, გადაამოწმეთ ეს დამატებითი ელემენტები:
 
-- [ ] `omniroute --tray` იშვება macOS-ზე (systray2 დაინსტალირებულია `~/.omniroute/runtime/`-ში)
-- [ ] `omniroute --tray` იშვება Linux-ზე (საჭიროებს DISPLAY-ს; თუ დაყენებული არ არის, შეცდომას კორექტულად ამუშავებს)
-- [ ] `omniroute --tray` იშვება Windows-ზე (PowerShell NotifyIcon, დამატებითი ბინარული ფაილების გარეშე)
-- [ ] `omniroute config tray enable` ქმნის ავტომატური გაშვების ჩანაწერს; გამორთვა მას შლის
-- [ ] `npm install -g omniroute@<this-version>` postinstall-ს ფატალური დასრულების გარეშე უშვებს
-- [ ] განახლების გზა ინარჩუნებს არასავალდებულო დამოკიდებულებებს: `omniroute update --apply` და ავტომატური განმაახლებელი
-      უშვებენ `npm install -g … --include=optional`-ს, რათა `optionalDependencies` (better-sqlite3,
-      keytar, tls-client და llmlingua SLM სტეკი: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) განახლებას გადაურჩეს. ultra `modelPath` SLM დონეს ასევე სჭირდება
-      tinybert მოდელი, რომელიც პირველი გამოყენებისას ავტომატურად ჩამოიტვირთება `${DATA_DIR}/models/llmlingua`-ში. შემდეგ postinstall
-      (`scripts/build/colocateOptionals.mjs`) SLM-ის არასავალდებულო დამოკიდებულებების სრულ ჯაჭვს `dist/node_modules`-ში ერთად ათავსებს,
-      რათა worker-მა `@huggingface/transformers` ^4.2.0-ის მხოლოდ ერთი ეგზემპლარი გამოიყენოს
-      — დამოუკიდებელი trace მხოლოდ transformers-ს აერთიანებს და არა დინამიკურად იმპორტირებულ
-      არასავალდებულო დამოკიდებულებებს, ამიტომ ამის გარეშე worker-ი llmlingua-2-ს ძირეული transformers-ის გამოყენებით ჩატვირთავდა
-      და SLM დონე შეუმჩნევლად გადავიდოდა fail-open რეჟიმში.
-- [ ] `omniroute status` მუშაობს `.env`-ის გარეშე (CLI ტოკენის გზა, მხოლოდ loopback)
+- [ ] `omniroute --tray` ჩექმები macOS ზე (systray2 დაინსტალირებულია `~/.omniroute/runtime/` ში)
+- [ ] `omniroute --tray` ჩექმები Linux ზე (საჭიროებს DISPLAY; მოხდენილი შეცდომა, თუ არ არის დაყენებული)
+- [ ] `omniroute --tray` ჩექმები Windows ზე (PowerShell NotifyIcon, დამატებითი ბინარების გარეშე)
+- [ ] `omniroute config tray enable` ქმნის autostart ჩანაწერს; გამორთვა აშორებს მას
+- [ ] `npm install -g omniroute@<this-version>` მუშაობს პოსტინსტალაციაზე ფატალური გასასვლელის გარეშე
+- [ ] განახლების გზა ინახავს არასავალდებულო წვდომას: `omniroute update --apply` და ავტომატური განახლების ავტომატური გაშვება `npm install -g … --include=optional` ასე რომ `optionalDependencies` (better-sqlite3, keytar და llmlingua SLM სტეკი: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) გადარჩება განახლებას. Ultra `modelPath` SLM იარუსს ასევე სჭირდება tinybert მოდელი, რომელიც ავტომატურად ჩამოიტვირთება `${DATA_DIR}/models/llmlingua` ში პირველივე გამოყენებისას. Postinstall (`scripts/build/colocateOptionals.mjs`) შემდეგ ათავსებს SLM არასავალდებულო დახურვას `dist/node_modules` ში, ასე რომ მუშაკი გადაწყვეტს SINGLE `@huggingface/transformers` ^4.3.2 მაგალითს — დამოუკიდებელი კვალი აერთიანებს მხოლოდ ტრანსფორმატორებს და არა დინამიურად იმპორტირებულ ოფციალურებს, ასე რომ, ამის გარეშე მუშაკი ჩატვირთავს llmlingua-2 ს და ტრანსფორმატორს SLM.
+- [ ] `omniroute status` მუშაობს `.env` გარეშე (CLI ნიშნის ბილიკი, მხოლოდ loopback)
 - [ ] `curl http://localhost:20128/api/shutdown` აბრუნებს 401-ს (ყოველთვის დაცული მარშრუტი)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` აბრუნებს 401-ს (loopback-ის დამცავი შემოწმება)
-- [ ] SQLite runtime პირველი გაშვებისას განისაზღვრება როგორც `bundled` (ჩაშენებული ბინარული ფაილი პლატფორმისთვის ვალიდურია)
-- [ ] `node_modules/better-sqlite3`-ის წაშლისას SQLite runtime სარეზერვოდ `runtime`-ზე გადადის
-- [ ] Smart MCP ფილტრი კუმშავს რეალურ `playwright-mcp browser_snapshot` შედეგს (≥50%-იანი შემცირება)
-- [ ] ათივე `skills/omniroute*/SKILL.md` ფაილი საჯაროდ ხელმისაწვდომია GitHub-ის raw URL-ით
-- [ ] ახალი დაყენებისას საწყისი კონფიგურაციის ოსტატი აჩვენებს დონეების მიმოხილვის ნაბიჯს „როგორ მუშაობს“
-- [ ] მთავარი დაფის დონეების დაფარვის ვიჯეტი აჩვენებს კონფიგურირებული/აქტიური ელემენტების რაოდენობებს
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` აბრუნებს 401-ს (უკან მცველი)
+- [ ] SQLite გაშვების დრო გადადის `bundled` ზე პირველ გაშვებაზე (შეფუთული ორობითი მოქმედებს პლატფორმისთვის)
+- [ ] SQLite გაშვების დრო უბრუნდება `runtime`, როდესაც `node_modules/better-sqlite3` წაიშლება
+- [ ] ჭკვიანი MCP ფილტრი კომპრესებს რეალურ `playwright-mcp browser_snapshot` გამომავალს (≥ 50% შემცირება)
+- [ ] ყველა 10 `skills/omniroute*/SKILL.md` ფაილი საჯაროდ ხელმისაწვდომია უმი GitHub URL საშუალებით
+- [ ] ჩასვლის ოსტატი აჩვენებს „როგორ მუშაობს“ საფეხურის ტური ახალ დაყენებაზე
+- [ ] სახლის დაფის დონის დაფარვის ვიჯეტი აჩვენებს configured/active რაოდენობას
 
 ---
 

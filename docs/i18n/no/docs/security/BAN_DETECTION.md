@@ -59,7 +59,9 @@ Merk: vanlige forbigående fraser som**`rate limit`** / `429` håndteres av rate
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - Kampen er en** substreng som ikke skiller mellom store og små bokstaver** søk på svaret** kropp** (`isAccountDeactivated`, `accountFallback.ts`).
+- EN** innebygd** søkeord teller kun med leverandørens egne ord. En HTML -side kommer fra en proxy eller en CDN foran leverandøren, så det er ikke en dom. Et nøkkelord som feilen bare gjentar mellom anførselstegn (`Unknown value: '...'`) er heller ikke ett.** Skikk** søkeord har ingen unntak.
 - Den permanente `banned` -terminaliseringen skyter på et forbudt-signallegeme ved enhver HTTP status** unntatt 408, 429 og 5xx** (en forbigående status som bare siterer en forbudsfrase er ikke et forbud), via `markAccountUnavailable` → `checkFallbackError`. Jo smalere**`deactivated`** etikett (`isActive=false` når tilkoblingen ikke har noen ekstra API nøkler) er skrevet av den innebygde `chatCore.ts` banen på**HTTP 401 / 403** (klassifisert via `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Merk at `markAccountUnavailable()` -banen skriver en _different_ terminalstatus —**`expired`** — for det samme `ACCOUNT_DEACTIVATED` signalet (via `resolveTerminalConnectionStatus`), så det samme forbudet kan dukke opp som enten `deactivated` eller `expired` avhengig av hvilken bane som behandlet svaret. (Den eldre kodekommentaren sier "når en 401-kropp inneholder disse strengene" — som underdriver gjeldende oppførsel.)
 - En `banned` -tilkobling er ekskludert fra valg overalt hvor terminalstatuser filtreres (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

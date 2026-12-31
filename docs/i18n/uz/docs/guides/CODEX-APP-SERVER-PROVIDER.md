@@ -57,15 +57,15 @@ Boshqaruv paneli hech qachon sog'lom mavjud `~/.codex/auth.json` — buzmaydi, u
 
 ### Hisobdan foydalanish va kreditlar
 
-Ochiq** → provayderidan foydalanish chegaralari** tizimga kirgan Codex App Server hisobining foydalanish oynalarini, toʻlangan kredit balansini va Codex tomonidan taqdim etilgan bank oʻrnatilgan kreditlarni koʻrish uchun. Bu, shuningdek, App Server transportidan foydalanish uchun aniq sozlangan Codex ulanishlari uchun ham ishlaydi. Boshqaruv paneliga kiring, so‘ngra App Server hisob qaydnomasidan foydalanish chegaralarini tiklash uchun kredit tanlashda bank kreditini tanlang va tasdiqlang. API mijozlari bank kreditlarini ro'yxatga olish yoki qaytarib olish uchun boshqaruv ma'lumotlariga muhtoj. Ilova serveri versiyalari yoki qayta tiklash-kredit tafsilotlarini o'tkazib yuborgan hisoblar qayta o'rnatishni taklif qilmasdan hisobni ko'rsatishi mumkin.
+Ochiq** Foydalanish → Provayder cheklovlari** tizimga kirgan Codex App Server hisobining foydalanish oynalarini, toʻlangan kredit balansini va Codex tomonidan taqdim etilgan bank oʻrnatilgan kreditlarni koʻrish uchun. Bu, shuningdek, App Server transportidan foydalanish uchun aniq sozlangan Codex ulanishlari uchun ham ishlaydi. Boshqaruv paneliga kiring, so‘ngra App Server hisob qaydnomasidan foydalanish chegaralarini tiklash uchun kredit tanlashda bank kreditini tanlang va tasdiqlang. API mijozlari bank kreditlarini ro'yxatga olish yoki qaytarib olish uchun boshqaruv ma'lumotlariga muhtoj. Ilova serveri versiyalari yoki qayta tiklash-kredit tafsilotlarini o'tkazib yuborgan hisoblar qayta o'rnatishni taklif qilmasdan hisobni ko'rsatishi mumkin.
 
-Tasdiqlangan qayta oʻrnatish sukut boʻyicha ulanish uchun OmniRoute ning mahalliy kvota sovutish muddatini oʻchirmaydi: sovutish vaqti oxirigacha davom etadi. Xuddi shu demon va hisob qaydnomasidan oddiy foydalanishga yana ruxsat berilgani haqida xabar berishi bilanoq, uni tozalash uchun `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` funksiyasi bayrog‘ini va ulanishning Codex kvota-oilaviy modeli blokirovkasini yoqing.
+Tasdiqlangan qayta oʻrnatish sukut boʻyicha ulanish uchun OmniRoute ning mahalliy kvota sovutish muddatini oʻchirmaydi: sovutish vaqti oxirigacha davom etadi. Xuddi shu demon va hisob qaydnomasidan oddiy foydalanishga yana ruxsat berilgani haqida xabar berishi bilanoq uni tozalash uchun `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` funksiyasi bayrog‘ini va ulanishning Codex kvota-oilaviy modeli blokirovkasini yoqing.
 
 ### Doimiy rejim
 
 Burilish 24 soatgacha davom etishi uchun `persistent_mode: true` (yoki `reasoning.effort: "persistent"`) ni `POST /v1/responses` ga yuboring. Ilova-server Codex CLI 0.178.0 yoki undan yangiroq versiyada ishlashi, tizimga kirgan boʻlishi va `persistent` modelning qoʻllab-quvvatlanadigan harakatlari qatoriga kiritishi kerak. Aks holda so'rov navbat boshlanishidan oldin `persistent_*` xato kodi bilan bajarilmaydi.
 
-Oqimsiz so‘rovda navbat davom etayotganda javob identifikatorini olish uchun `background: true` qo‘shing. Holatni o‘qish, burilishni bekor qilish yoki uni boshqarish uchun ushbu identifikatordan foydalaning. [Orqa fon va doimiy javoblarga](../reference/API_REFERENCE.md#background-and-persistent-responses) qarang.
+So'rovni `stream: true` bilan yuboring. `background: true` bilan oqimsiz so‘rov 502 bilan bajarilmaydi, bunda burilish davom etaveradi va ishlaydigan burilishni hali identifikator orqali o‘qib, bekor qilib yoki boshqarib bo‘lmaydi. [Orqa fon va doimiy javoblarga](../reference/API_REFERENCE.md#background-and-persistent-responses) qarang.
 
 ## 4. Joylashtirish stsenariylari
 

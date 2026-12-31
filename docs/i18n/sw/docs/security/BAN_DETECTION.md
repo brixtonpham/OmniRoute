@@ -59,7 +59,9 @@ Kumbuka: misemo ya kawaida ya muda mfupi kama**`rate limit`** / `429` hushughuli
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - mechi ni** mfuatano mdogo usiojali kesi** tafuta majibu** mwili** (`isAccountDeactivated`, `accountFallback.ts`).
-- Utekelezaji wa kudumu `banned` huwaka kwenye mwili wa ishara iliyopigwa marufuku katika hali yoyote ya HTTP** isipokuwa 408, 429 na 5xx** (hali ya muda ambayo inanukuu tu kishazi cha kupiga marufuku sio marufuku), kupitia `markAccountUnavailable` → `checkFallbackError`. nyembamba zaidi**`deactivated`** lebo (`isActive=false` wakati muunganisho hauna funguo za API za ziada) imeandikwa na njia ya ndani `chatCore.ts` kwenye**HTTP 401 / 403** (iliyoainishwa kupitia `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Kumbuka njia `markAccountUnavailable()` inaandika hali _different_ terminal —**`expired`** — kwa mawimbi sawa `ACCOUNT_DEACTIVATED` (kupitia `resolveTerminalConnectionStatus`), kwa hivyo marufuku hiyo hiyo inaweza kuonekana kama `deactivated` au `expired` kulingana na njia iliyoshughulikia majibu. (Maoni ya nambari ya zamani yanasema "wakati mwili wa 401 una kamba hizi" — ambayo inasisitiza tabia ya sasa.)
+- A** iliyojengwa ndani** neno kuu huhesabiwa tu kwa maneno ya mtoaji mwenyewe. Ukurasa HTML unatoka kwa wakala au CDN mbele ya mtoaji, kwa hivyo sio uamuzi. Neno kuu ambalo kosa hurudia tu kati ya nukuu (`Unknown value: '...'`) sio moja pia.** Desturi** maneno muhimu hayana ubaguzi.
+- Utekelezaji wa kudumu `banned` huwaka kwenye mwili wa ishara iliyopigwa marufuku katika hali yoyote ya HTTP** isipokuwa 408, 429 na 5xx** (hali ya muda ambayo inanukuu tu kishazi cha kupiga marufuku sio marufuku), kupitia `markAccountUnavailable` → `checkFallbackError`. Nyembamba zaidi**`deactivated`** lebo (`isActive=false` wakati muunganisho hauna funguo za API za ziada) imeandikwa na njia ya ndani `chatCore.ts` kwenye**HTTP 401 / 403** (iliyoainishwa kupitia `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Kumbuka njia `markAccountUnavailable()` inaandika hali _different_ terminal —**`expired`** — kwa mawimbi sawa `ACCOUNT_DEACTIVATED` (kupitia `resolveTerminalConnectionStatus`), kwa hivyo marufuku hiyo hiyo inaweza kuonekana kama `deactivated` au `expired` kulingana na njia iliyoshughulikia majibu. (Maoni ya nambari ya zamani yanasema "wakati mwili wa 401 una kamba hizi" — ambayo inasisitiza tabia ya sasa.)
 - Muunganisho wa `banned` haujumuishwi kwenye uteuzi kila mahali hali za wastaafu huchujwa (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Wigo — ni watoa huduma gani wanaochanganuliwa

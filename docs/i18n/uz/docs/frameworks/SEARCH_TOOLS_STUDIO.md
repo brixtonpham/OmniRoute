@@ -44,7 +44,7 @@ Mavjud `SearchForm` + `ResultsPanel` + `RerankPanel` ni tabga aylantiradi:
 - Qayta tartiblash bo'limi: qayta tartiblash modelini tanlang, natijalarni qayta tartiblang, `positionDelta` ko'rsating.
 - Qidiruv provayderlari sozlanmagan bo'lsa, CTA bilan bo'sh holat.
 - `SearchHistory.tsx` orqali qidiruv tarixi.
-- `POST /v1/search` chaqiradi (mavjud oxirgi nuqta, o'zgarishlar yo'q).
+- `POST /v1/search` chaqiradi (mavjud so'nggi nuqta, o'zgarishlar yo'q).
 
 ### Yorliqni qirib tashlash
 
@@ -54,7 +54,7 @@ Mavjud `SearchForm` + `ResultsPanel` + `RerankPanel` ni tabga aylantiradi:
 - → fetch → render `ScrapeResult.tsx` yuboring.
 - `ScrapeResult` markdown oldindan ko'rish + raw almashuvini ko'rsatadi.
 - Cap: agar javob tanasi >** 256 KB** , UI `(truncated, view raw)` ko'rsatadi va Monako modali (D21) da raw ochadi.
-- Metadata paneli: provayder (firecrawl/jina-reader/tavily-search/tinyfish/nimble-search/anysearch-search/parallel-search/keenable-search), kechikish, narx, javob hajmi, havolalar soni.
+- Metadata paneli: provayder ( `open-sse/config/webFetchProviders.ts` dagi `WEB_FETCH_PROVIDERS` dan biri), kechikish, narx, javob hajmi, havolalar soni.
 - `useScrapeFetch.ts` kancasidan foydalanadi.
 
 ### Tabni solishtiring
@@ -99,29 +99,60 @@ gacha bo'ylab bir xil query/URL ishlaydi** 4 ta provayder parallel ravishda** (D
 
 ## Provayderlar katalogi
 
+### Context.dev Qidirish va Scrape
+
+Ma'lumotnomalarni topish va [Context.dev](https://docs.context.dev/keyless) orqali umumiy sahifani o'qish uchun `contextdev-search` tanlang. Ikkala marshrut ham to'g'ridan-to'g'ri Context.dev-ga qo'ng'iroq qiladi. Ular faqat aniq tanlanganda ishlaydi va AI/ML API Toolbox ulanishidan foydalanmaydi. Faqat umumiy so'rovlar va URLs foydalaning. Yuqori oqim qidiruv so'zlari va filtrlarini yoki sahifa URL va renderlash parametrlarini oladi.
+
+OmniRoute mahalliy sifatida ishlayotgan bo'lsa, ushbu so'rovlarni sinab ko'ring. Agar shlyuzingiz autentifikatsiyani talab qilsa, ikkala buyruqqa ham uning odatiy mijoz avtorizatsiya sarlavhasini qo'shing.
+
+```sh
+curl -sS http://localhost:20128/v1/search \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"contextdev-search","query":"TypeScript narrowing handbook","max_results":3}'
+
+curl -sS http://localhost:20128/v1/web/fetch \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"contextdev-search","url":"https://www.iana.org/","format":"markdown","include_metadata":true}'
+```
+
+Birinchi javob `results` ostidagi manbalarni sanab o'tadi. Ulardan birini o'qish uchun ikkinchi misoldagi URL ni `url` bilan almashtiring va `content` va `metadata` tekshiring.
+
+| Operatsiya                                                            | Context.dev kalitisiz                                            | Context.dev kaliti bilan                    |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
+| [Qidiruv](https://docs.context.dev/api-reference/web-scraping/search) | Qidiruv tezligi cheklangan, 10 tagacha natijalar                 | Veb yoki yangiliklar, 100 tagacha natijalar |
+| [Tarash](https://docs.context.dev/api-reference/web-scraping/scrape)  | Markdown, HTML yoki HTML dan mahalliy sifatida olingan havolalar | Shuningdek, skrinshotlar va selektor kutadi |
+
+Kalitdan foydalanish uchun ostidagi Context.dev ulanishini qo'shing** Provayderlarni qidirish** `/dashboard/providers` ichida. [Kalitni oling](https://www.context.dev/dashboard/api-keys) va uni shlyuzda saqlang. Tekshiruv bitta natijali qidiruvni amalga oshiradi. Kalit so'rovlar kreditlarni, shu jumladan tekshirishni iste'mol qilishi mumkin. Kalitli qidiruv uchun shlyuz Context.dev hisobotlaridagi kreditlarni 1000 dollar uchun 2 dollar, boshqa rejalar uchun taxminiy toʻlov narxida qayd qiladi. Sahifani o'qish narxsiz qayd etiladi.
+
+Kalitsiz, qidiruvlar va sahifalarni o'qishlar xizmatni sinab ko'rish uchun bir kunlik kvotani bo'lishadilar. U tugagach, OmniRoute kalitsiz soʻrovlarga HTTP 429 bilan javob beradi va 00:00 UTC gacha Context.dev ga qayta qoʻngʻiroq qilmaydi. Kalit bilan so'rovlar ushlanmaydi.
+
+Qidiruv `contextdev` taxallusni ham qabul qiladi. 500 tagacha belgidan iborat soʻrovlardan foydalaning, `language`, `time_range` va `filters.include_domains` yoki `filters.exclude_domains`. Yangiliklar `country` yoki `language` 3 tagacha kiritilgan domenlardan faqat bittasini qabul qiladi va kombinatsiyaga HTTP 400 ga javob beradi. U mahalliy sifatida chiqarib tashlangan xostlarni filtrlaydi. Raqamli ofsetlar qo'llab-quvvatlanmaydi. Butun sahifani oʻqish uchun 0 chuqurlikdagi olib kelish marshrutidan foydalaning. U matnni 100 000 ta belgidan va yuqori oqimdagi javoblarni 4 MiB da qamrab oladi. `links` formati `links` da birlashtirilgan URLs qaytaradi. Skrinshot `screenshot_url` dagi URL ma'lumotlaridir.
+
+**Context.devsiz versiyaga qaytishdan oldin** , saqlangan qidiruvni ko'rib chiqing va `contextdev-search` yoki uning `contextdev` taxalluslaridan foydalanadigan kombinatsiyalarni oling. Eski versiya bu maqsadni jimgina o'tkazib yuborishi va so'rovni kombinatsiyadagi boshqa provayderga yuborishi mumkin. Agar mos keladigan maqsad qolmasa, so'rov HTTP 400 bilan bajarilmasligi mumkin. Past darajaga tushirishdan oldin ta'sirlangan qo'ng'iroqchilarni tasdiqlangan provayderlar bilan kombinatsiyaga o'tkazing yoki ularni pauza qiling. Qayta tiklashdan so'ng, har bir kombinatsiyani sezgir bo'lmagan so'rov yoki umumiy URL bilan sinab ko'ring va trafikni davom ettirishdan oldin uni qaysi provayder bajarganini tekshiring. Yangilanganda saqlangan kombinatsiyalarni qayta tekshiring, chunki o'zgarmagan Context.dev maqsadi yana faollashishi mumkin.
+
 <a id="deepseek-search-and-fetch"></a>
 
 ### DeepSeek Qidirish va olish
 
-The**DeepSeek qidiruvi** karta tegishli** Provayderlarni qidirish** `/dashboard/providers` da, Qidiruv va Fetch imkoniyatlari bilan. DeepSeek chat modelidan mustaqil APIs mustaqil DeepSeek vositalaridan foydalanadi. `deepseek-search` ga DeepSeek API kalitini qo‘shing yoki qidiruv va olish marshrutlariga faol `deepseek` chat ulanishidan foydalanishiga ruxsat bering. API-kalitli ulanish cheklovlari hali ham ushbu zaxira uchun amal qiladi.
+The**DeepSeek qidiruvi** karta tegishli** Provayderlarni qidirish** `/dashboard/providers` da, Qidiruv va Fetch imkoniyatlari bilan. DeepSeek chat modelidan mustaqil APIs mustaqil DeepSeek vositalaridan foydalanadi. `deepseek-search` ga DeepSeek API kalitini qo‘shing yoki qidirish va olish marshrutlariga faol `deepseek` chat ulanishidan foydalanishga ruxsat bering. API-kalitli ulanish cheklovlari hali ham ushbu zaxira uchun amal qiladi.
 
 `POST /v1/search` faqat so'rov unga nom berganda DeepSeek Search-dan foydalanadi. `provider` so'rov, hatto DeepSeek ulanishi faol bo'lsa ham, boshqa qidiruv provayderlari orasidan tanlashda davom etadi.
 
-`provider: "deepseek-search"` `POST /v1/search` yoki `POST /v1/web/fetch` bilan foydalaning (mavjud MCP veb vositalari orqali ham mavjud). Qidiruv qo'shimcha ravishda `deepseek` taxallus so'rovini qabul qiladi. Qidiruv veb-natijalarni, 1–50 ta natijalarni va 1–128 Unicode belgilaridan iborat soʻrovlarni, shu jumladan filtrlarni qoʻllab-quvvatlaydi. `domain_filter`, `language` va day/week/month/year `time_range` xaritasi operatorlarni so'rash uchun. Mavjud so'rov operatorlari saqlanadi. `provider_options` `need_content`, `ori_question` va IP-ga asoslangan `localization` qo'llab-quvvatlaydi; `content_options.full_page` `need_content` ham faollashtiradi.
+`provider: "deepseek-search"` `POST /v1/search` yoki `POST /v1/web/fetch` bilan foydalaning (mavjud MCP veb vositalari orqali ham mavjud). Qidiruv qo'shimcha ravishda `deepseek` taxallus so'rovini qabul qiladi. Qidiruv veb-natijalarni, 1–50 ta natijalarni va 1–128 Unicode belgilardan iborat soʻrovlarni, shu jumladan filtrlarni qoʻllab-quvvatlaydi. `domain_filter`, `language` va day/week/month/year `time_range` xaritasi operatorlarni so'rash uchun. Mavjud so'rov operatorlari saqlanadi. `provider_options` `need_content`, `ori_question` va IP-ga asoslangan `localization` qo'llab-quvvatlaydi; `content_options.full_page` `need_content` ham faollashtiradi.
 
-Mamlakat, sahifalash ofseti, soatlik diapazonlar va `content_options.max_characters` jimgina e'tibordan chetda qolmaydi. Fetch HTTP(S) URLs o‘rnatilgan hisob ma’lumotlarisiz qabul qiladi, faqat Markdownni qaytaradi, qaytarilgan kontentni 100 000 belgidan kattaroq qilib qo‘yadi va skanerlash chuqurligini yoki selektorlarni kutishni qo‘llab-quvvatlamaydi. Ikkala yuqori oqim so'nggi nuqtalari ham o'rnatilgan va API kalitini himoya qilish uchun qayta yo'naltirishlar o'chirilgan.
+Mamlakat, sahifalash ofseti, soatlik diapazonlar va `content_options.max_characters` jimgina e'tibordan chetda qolmaydi. Fetch HTTP(S) URLs o‘rnatilgan hisob ma’lumotlarisiz qabul qiladi, faqat Markdownni qaytaradi, qaytarilgan kontentni 100 000 belgidan kattaroq qilib qo‘yadi va skanerlash chuqurligini yoki selektorlarni kutishni qo‘llab-quvvatlamaydi. Ikkala yuqori oqim so'nggi nuqtalari ham sobit va API kalitini himoya qilish uchun qayta yo'naltirishlar o'chirilgan.
 
 Har bir muvaffaqiyatli bo'sh bo'lmagan yuqori oqim so'rovi xarajatlari** $0,00075** , natijalar sonidan mustaqil. Bo'sh qidiruv natijalari va muvaffaqiyatsizliklar nolga teng; keshlangan qidiruv javoblari boshqa yuqori oqim qo'ng'iroqlarini amalga oshirmaydi. Bu mustaqil API narxi: DeepSeek server tomonidagi asboblar orqali ishlaydigan modelni qidirish har bir so'rov uchun hisoblanmaydi (faqat model tokenlari). [Rasmiy Search & Fetch qoʻllanmasiga](https://api-docs.deepseek.com/guides/search/) qarang.
 
 ### Katalog javobi
 
-`ProviderCatalog.tsx` `GET /api/search/providers` dan to‘liq provayderlar ro‘yxatini ochib beradi (F4 da kengaytirilgan, olib keluvchi provayderlarni o‘z ichiga oladi):
+`ProviderCatalog.tsx` `GET /api/search/providers` dan to‘liq provayderlar ro‘yxatini ochib beradi (F4 da kengaytirilgan va olib keluvchi provayderlarni o‘z ichiga oladi):
 
-| `kind` | `"search"` (24 ta provayder) yoki `"fetch"` (firecrawl, jina-reader, tavily-search, tinyfish, nimble-search, anysearch-search, parallel-search, eenable-search) |
+| `kind` | `"search"` (`SEARCH_PROVIDERS` da `open-sse/config/searchRegistry.ts`) yoki `"fetch"` (`WEB_FETCH_PROVIDERS` da `open-sse/config/webFetchProviders.ts`) |
 
 Holati shunday** so'rov vaqtida olingan** hisob ma'lumotlari mavjudligini va barcha kalitlar hozirda sovutish rejimida ekanligini tekshirish orqali.
 
-`codex-search` (Codex Web Search) ning oʻziga xos kaliti yoʻq: u bogʻlangan Codex (ChatGPT) hisobini qayta ishlatadi, shuning uchun har bir qidiruv ChatGPT obuna kvotasini sarflaydi va taxminan 10–40 soniya vaqt oladi. So'rov unga nom berganda ishlaydi; avtomatik tanlash uchun `CODEX_SEARCH_AUTO_FALLBACK_ENABLED` xususiyat bayrog'i kerak (sukut bo'yicha o'chirilgan).
+`codex-search` (Codex Web Search) ning oʻziga xos kaliti yoʻq: u bogʻlangan Codex (ChatGPT) hisobini qayta ishlatadi, shuning uchun har bir qidiruv ChatGPT obuna kvotasini sarflaydi va taxminan 10–40 soniya vaqt oladi. So'rov unga nom berganda ishlaydi; avtomatik tanlash uchun `CODEX_SEARCH_AUTO_FALLBACK_ENABLED` xususiyati bayrog'i kerak (sukut bo'yicha o'chirilgan).
 
 ---
 
@@ -141,7 +172,7 @@ Ushbu xususiyat uchun faqat bitta orqa qismni o'zgartirish kerak edi:
 
 `src/app/api/search/providers/route.ts` kengaytirildi:
 
-- Massivga har bir olib keluvchi provayderni (`firecrawl`, `jina-reader`, `tavily-search`, `tinyfish`, `nimble-search`, `anysearch-search`, `parallel-search`, `keenable-search`) qo'shing.
+- Massivga har bir olib keluvchi provayderni (`WEB_FETCH_PROVIDERS` in `open-sse/config/webFetchProviders.ts`) qo'shing.
 - Har bir elementga `kind: "search" | "fetch"` qo'shing.
 - Jonli hisob ma'lumotlari holatidan olingan `status: "configured" | "missing" | "rate_limited"` qo'shing.
 - `id` — `name` va boshqalar) orqaga qarab muvofiqligini o'zgarishsiz saqlang.

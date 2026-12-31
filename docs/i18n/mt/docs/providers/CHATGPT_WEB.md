@@ -1,28 +1,29 @@
-# Providers — ChatGPT Web (Codex) (Malti)
+# Providers — ChatGPT Web and ChatGPT Web (Codex) (Malti)
 
 🌐 **Languages:** 🇺🇸 [English](../../../../providers/CHATGPT_WEB.md) · 🇪🇹 [am](../../../am/docs/providers/CHATGPT_WEB.md) · 🇸🇦 [ar](../../../ar/docs/providers/CHATGPT_WEB.md) · 🇦🇿 [az](../../../az/docs/providers/CHATGPT_WEB.md) · 🇧🇬 [bg](../../../bg/docs/providers/CHATGPT_WEB.md) · 🇧🇩 [bn](../../../bn/docs/providers/CHATGPT_WEB.md) · 🇧🇦 [bs](../../../bs/docs/providers/CHATGPT_WEB.md) · 🇨🇿 [cs](../../../cs/docs/providers/CHATGPT_WEB.md) · 🇩🇰 [da](../../../da/docs/providers/CHATGPT_WEB.md) · 🇩🇪 [de](../../../de/docs/providers/CHATGPT_WEB.md) · 🇬🇷 [el](../../../el/docs/providers/CHATGPT_WEB.md) · 🇪🇸 [es](../../../es/docs/providers/CHATGPT_WEB.md) · 🇪🇪 [et](../../../et/docs/providers/CHATGPT_WEB.md) · 🇮🇷 [fa](../../../fa/docs/providers/CHATGPT_WEB.md) · 🇫🇮 [fi](../../../fi/docs/providers/CHATGPT_WEB.md) · 🇫🇷 [fr](../../../fr/docs/providers/CHATGPT_WEB.md) · 🇮🇪 [ga](../../../ga/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [gu](../../../gu/docs/providers/CHATGPT_WEB.md) · 🇳🇬 [ha](../../../ha/docs/providers/CHATGPT_WEB.md) · 🇮🇱 [he](../../../he/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [hi](../../../hi/docs/providers/CHATGPT_WEB.md) · 🇭🇷 [hr](../../../hr/docs/providers/CHATGPT_WEB.md) · 🇭🇺 [hu](../../../hu/docs/providers/CHATGPT_WEB.md) · 🇦🇲 [hy](../../../hy/docs/providers/CHATGPT_WEB.md) · 🇮🇩 [id](../../../id/docs/providers/CHATGPT_WEB.md) · 🇳🇬 [ig](../../../ig/docs/providers/CHATGPT_WEB.md) · 🇮🇹 [it](../../../it/docs/providers/CHATGPT_WEB.md) · 🇯🇵 [ja](../../../ja/docs/providers/CHATGPT_WEB.md) · 🇬🇪 [ka](../../../ka/docs/providers/CHATGPT_WEB.md) · 🇰🇭 [km](../../../km/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [kn](../../../kn/docs/providers/CHATGPT_WEB.md) · 🇰🇷 [ko](../../../ko/docs/providers/CHATGPT_WEB.md) · 🇱🇹 [lt](../../../lt/docs/providers/CHATGPT_WEB.md) · 🇱🇻 [lv](../../../lv/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [ml](../../../ml/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [mr](../../../mr/docs/providers/CHATGPT_WEB.md) · 🇲🇾 [ms](../../../ms/docs/providers/CHATGPT_WEB.md) · 🇲🇲 [my](../../../my/docs/providers/CHATGPT_WEB.md) · 🇳🇵 [ne](../../../ne/docs/providers/CHATGPT_WEB.md) · 🇳🇱 [nl](../../../nl/docs/providers/CHATGPT_WEB.md) · 🇳🇴 [no](../../../no/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [or](../../../or/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [pa](../../../pa/docs/providers/CHATGPT_WEB.md) · 🇵🇭 [phi](../../../phi/docs/providers/CHATGPT_WEB.md) · 🇵🇱 [pl](../../../pl/docs/providers/CHATGPT_WEB.md) · 🇵🇹 [pt](../../../pt/docs/providers/CHATGPT_WEB.md) · 🇧🇷 [pt-BR](../../../pt-BR/docs/providers/CHATGPT_WEB.md) · 🇷🇴 [ro](../../../ro/docs/providers/CHATGPT_WEB.md) · 🇷🇺 [ru](../../../ru/docs/providers/CHATGPT_WEB.md) · 🇱🇰 [si](../../../si/docs/providers/CHATGPT_WEB.md) · 🇸🇰 [sk](../../../sk/docs/providers/CHATGPT_WEB.md) · 🇸🇮 [sl](../../../sl/docs/providers/CHATGPT_WEB.md) · 🇷🇸 [sr](../../../sr/docs/providers/CHATGPT_WEB.md) · 🇸🇪 [sv](../../../sv/docs/providers/CHATGPT_WEB.md) · 🇰🇪 [sw](../../../sw/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [ta](../../../ta/docs/providers/CHATGPT_WEB.md) · 🇮🇳 [te](../../../te/docs/providers/CHATGPT_WEB.md) · 🇹🇭 [th](../../../th/docs/providers/CHATGPT_WEB.md) · 🇹🇷 [tr](../../../tr/docs/providers/CHATGPT_WEB.md) · 🇺🇦 [uk-UA](../../../uk-UA/docs/providers/CHATGPT_WEB.md) · 🇵🇰 [ur](../../../ur/docs/providers/CHATGPT_WEB.md) · 🇺🇿 [uz](../../../uz/docs/providers/CHATGPT_WEB.md) · 🇻🇳 [vi](../../../vi/docs/providers/CHATGPT_WEB.md) · 🇳🇬 [yo](../../../yo/docs/providers/CHATGPT_WEB.md) · 🇨🇳 [zh-CN](../../../zh-CN/docs/providers/CHATGPT_WEB.md) · 🇹🇼 [zh-TW](../../../zh-TW/docs/providers/CHATGPT_WEB.md)
 
 ---
 
-`chatgpt-web-codex` (alias `cgpt-codex`) jgħaddi t-turns ta’ Codex Responses permezz ta’
-sessjoni awtentikata ta’ ChatGPT fil-browser. Huwa indipendenti mill-provider komuni rtirat
-`chatgpt-web` u juża l-implimentazzjoni bl-avviż tal-MIT taħt
-`open-sse/vendor/codex-chatgpt-web/`, aġġornata sal-commit upstream v4.0.7
-`b59d7dc51b84fb1f465ff1d00f5207f3b2b4a494`.
+## ChatGPT Web
 
-## Irtirar tal-provider komuni
+Il-fornitur `chatgpt-web` attiv huwa l-adapter taċ-chat tal-browser indipendenti rrestawrat [#12239](https://github.com/cheaper-inference/OmniRoute/pull/12239). It-talbiet ordinarji tagħha taċ-chat jistgħu jinkludu stampi u fajls. Sejħiet għall-għodda tal-klijenti huma separati mill-apps indiġeni ta' ChatGPT. Il-ġenerazzjoni ta' l-immaġini, l-editjar ta' l-immaġini, u l-outputs indiġeni ta' Deep Research jeħtieġu l-mogħdijiet ta' kunsinna tagħhom stess. Żomm l-intitolament tal-kont u l-permess tal-awtomazzjoni separati mill-appoġġ tal-adapter. [termini ChatGPT](https://openai.com/policies/terms-of-use/)
 
-L-IDs tal-provider komuni preċedenti `chatgpt-web` u `cgpt-web` m’għadhomx jiġu inklużi
-għax il-provenjenza tal-implimentazzjoni tagħhom ta’ pre-key/proof-of-work ma setgħetx
-tiġi ċċarata. Talbiet espliċiti lil kwalunkwe wieħed miż-żewġ IDs, inklużi IDs tal-mudelli
-bi slash fil-bidu u aliases persistenti, ifallu b’mod magħluq b’HTTP `410` u bil-kodiċi
-**PROVIDER_RETIRED** qabel kwalunkwe talba upstream.
+Biex tittrasferixxi fajl wara esportazzjoni nattiva, ittella' l-fajl li għażilt `POST /v1/files` u rkupra l-bytes tiegħu minn `GET /v1/files/{id}/content` billi tuża l-istess ċavetta API. It-upload huwa maħżun taħt dik iċ-ċavetta bħala fajl ipprovdut mill-utent.
 
-Il-migrazzjoni `168_retire_chatgpt_web.sql` timmarka bħala tombstones il-konnessjonijiet
-tal-provider li jaqblu u tinvalida l-leases tas-sessjonijiet attivi tagħhom. Hija
-tippreserva l-istorja tal-konnessjonijiet u l-allowlists tal-API keys; ma żżidx aċċess
-sostitut ma’ allowlist. Il-provider Codex u l-konnessjonijiet tiegħu ma jintlaqtux minn
-dan l-irtirar.
+### Limiti lokali tal-adapter tal-browser
+
+Ir-rotot taċ-chat attivi għal `chatgpt-web` u `gemini-web` jesponu `adapter_limits` `GET /v1/models` u fil-katalgu tad-dashboard. Dawn il-valuri jiddeskrivu l-immaniġġjar tat-talbiet minn OmniRoute. L-oqsma tat-token għadhom jiddeskrivu l-kuntest tal-mudell u l-limiti kkonfigurati. Il-qasam `account_context_window` separat huwa `null` minħabba li l-katalgu ma jistax jikkonferma t-tieqa tal-kuntest tal-kont iffirmat.
+
+- ChatGPT Web jipprepara sa 24,000 unità tal-kodiċi UTF-16 b'mod awtomatiku. Issettja `CHATGPT_WEB_MAX_PROMPT_CHARS` għal valur minn 4,000 sa 200,000 biex tbiddel il-limitu; il-qasam `max_prepared_prompt_characters` jirrapporta l-valur fl-użu. Messaġġ ta' utent ta' daqs kbir waħdu jiġi miċħud u dawriet anzjani fi storja akbar jistgħu jiġu kompatti. L-adapter jeżamina l-annessi fl-istorja sottomessa. Jaċċetta sa 10 attachments, 20 MiB għal kull immaġini, 50 MiB għal kull fajl ieħor, u 50 MiB totali.
+- Gemini Web (`gweb`) jaċċetta attachments mill-aħħar messaġġ tal-utent. L-adapter jillimita l-messaġġ f'10 attachments, 100 MiB għal kull fajl mhux tal-vidjo u 2 GiB għal kull vidjo. Il-qasam `max_total_video_seconds` jirrapporta l-issettjar `GEMINI_WEB_MAX_VIDEO_SECONDS` lokali, li default għal 300 sekonda. Japplika għal MP4, MOV (QuickTime) u 3GP (3GPP), il-formati elenkati `video_duration_limit_mime_types`. L-adapter jirrifjuta fajls f'dawn il-formati jekk ma jistax jaqra t-tul tagħhom. Ibgħat mill-ġdid sekwestru preċedenti jekk segwitu jeħtieġ il-kontenut tiegħu.
+
+### Irtirar tal-fornitur komuni
+
+[#11754](https://github.com/cheaper-inference/OmniRoute/pull/11754) irtirat l-implimentazzjoni komuni ta’ qabel minħabba li l-provenjenza tagħha ma setgħetx tiġi kklerjata. Il-Migration `168_retire_chatgpt_web.sql` tombstones il-konnessjonijiet preċedenti u jinvalida l-kirjiet tas-sessjoni attiva tagħhom filwaqt li jippreserva l-istorja tal-konnessjoni u l-listi permessi taċ-ċavetta API. Talbiet `cgpt-web` espliċiti, inklużi mudell IDs bi prefiss slash u psewdonimi persistenti, għadhom ifallu HTTP `410` u kodiċi**PROVIDER_RETIRED** qabel kwalunkwe talba upstream.
+
+## ChatGPT Web (Codex)
+
+`chatgpt-web-codex` (magħruf ukoll bħala `cgpt-codex`) bridges Codex Ir-risponsi jduru permezz ta' sessjoni tal-browser ChatGPT awtentikata. Huwa indipendenti mill-adapter `chatgpt-web` komuni u juża l-implimentazzjoni nnutata mill-MIT taħt `open-sse/vendor/codex-chatgpt-web/`, aggornata permezz upstream v4.0.7 commit `b59d7dc51b84fb1f465ff1d00f5207f3b2b4a494`.
 
 ## Prerekwiżiti
 
@@ -128,7 +129,7 @@ fallback HTTP/SSE qabel ma jikkonnettja upstream. It-trasferiment imbagħad jgħ
 
 ## Verifika
 
-Ħaddem il-kontrolli tal-fornitur mingħajr ma tinvoka l-fornitur irtirat:
+Mexxi l-kontrolli tal-fornitur mingħajr ma tinvoka l-fornitur irtirat:
 
 ```bash
 node --import tsx/esm --test \\
@@ -137,7 +138,7 @@ node --import tsx/esm --test \\
   tests/unit/chatgpt-web-environment-double-unescape.test.ts
 ```
 
-Il-protezzjonijiet kontra r-rigressjoni tal-irtirar jinsabu f':
+Il-gwardji tar-rigressjoni tal-irtirar jgħixu fi:
 
 - `tests/unit/chatgpt-web-retirement.test.ts`
 - `tests/unit/chatgpt-web-runtime-block.test.ts`

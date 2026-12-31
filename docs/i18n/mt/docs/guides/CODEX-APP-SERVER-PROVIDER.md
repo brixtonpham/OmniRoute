@@ -57,7 +57,7 @@ Id-dashboard qatt ma jaqla' `~/.codex/auth.json` eżistenti b'saħħtu — jikte
 
 ### Użu tal-kont u krediti
 
-Miftuħa** Użu → Limiti tal-Fornitur** biex tara t-twieqi tal-użu tal-kont tal-App Server Codex iffirmat, il-bilanċ tal-kreditu imħallas, u l-krediti ta' reset bankarji meta pprovduti minn Codex. Dan jaħdem ukoll għal konnessjonijiet Codex konfigurati b'mod espliċitu biex jużaw it-trasport tal-App Server. Idħol fid-dashboard, imbagħad agħżel u kkonferma kreditu bankarju fil-picker tal-kreditu biex tirrisettja l-limiti tal-użu tal-kont tal-App Server. Il-klijenti API jeħtieġu kredenzjali ta' ġestjoni biex jelenkaw jew jifdu krediti bankarji. Verżjonijiet tal-App Server jew kontijiet li jħallu barra d-dettalji tal-kreditu reset jistgħu juru għadd mingħajr ma joffru reset.
+Miftuħa** Użu → Limiti tal-Fornitur** biex tara t-twieqi tal-użu tal-kont tal-App Server Codex iffirmat, il-bilanċ tal-kreditu imħallas, u l-krediti ta' reset bankarji meta pprovduti minn Codex. Dan jaħdem ukoll għal konnessjonijiet Codex konfigurati b'mod espliċitu biex jużaw it-trasport tal-App Server. Idħol fid-dashboard, imbagħad agħżel u kkonferma kreditu bankarju fil-picker tal-kreditu biex tirrisettja l-limiti tal-użu tal-kont tal-App Server. Il-klijenti API jeħtieġu kredenzjali ta' ġestjoni biex jelenkaw jew jifdu krediti bankarji. Verżjonijiet tal-App Server jew kontijiet li jħallu barra d-dettalji ta' reset-kreditu jistgħu juru għadd mingħajr ma joffru reset.
 
 Reset ikkonfermat ma jneħħix it-tkessiħ tal-kwota lokali OmniRoute għall-konnessjoni b'mod awtomatiku: il-cooldown jibqa' għaddej sa tmiemu. Ixgħel il-bandiera tal-karatteristika `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` biex tneħħiha, u l-illokkjar tal-mudell tal-familja tal-kwota Codex tal-konnessjoni, hekk kif qari ġdid mill-istess daemon u kont jirrapporta li l-użu ordinarju huwa permess mill-ġdid.
 
@@ -65,7 +65,7 @@ Reset ikkonfermat ma jneħħix it-tkessiħ tal-kwota lokali OmniRoute għall-kon
 
 Ibgħat `persistent_mode: true` (jew `reasoning.effort: "persistent"`) lil `POST /v1/responses` biex tħalli dawra tiġri sa 24 siegħa. L-app-server għandu jħaddem Codex CLI 0.178.0 jew aktar ġdid, ikun iffirmat, u jelenka `persistent` fost l-isforzi appoġġjati tal-mudell. Inkella t-talba tonqos b'kodiċi ta' żball `persistent_*` qabel ma jibda d-dawran.
 
-Fuq talba mhux streaming, żid `background: true` biex tikseb id-rispons lura waqt li d-dawra tibqa għaddejja. Uża dik l-id biex taqra l-istatus, tikkanċella d-dawran jew tmexxiha. Ara [Sfond u Risposti Persistenti](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Ibghat it-talba ma `stream: true`. Talba mhux streaming `background: true` tonqos b'502 waqt li d-dawra tibqa' għaddejja, u dawra li taħdem ma tistax tinqara, ikkanċellata jew immexxija mill-id għadha. Ara [Sfond u Risposti Persistenti](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Xenarji ta' skjerament
 

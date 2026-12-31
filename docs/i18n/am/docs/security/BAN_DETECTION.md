@@ -51,7 +51,9 @@ Google Cloud Code / Antigravity እንደ `403 VALIDATION_REQUIRED` ይመልሱ
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -61,8 +63,9 @@ upstream error response
       → connection is skipped during account selection (combo QUOTA_BLOCKING statuses)
 ```
 
-- ግጥሚያው ሀ** ጉዳይ የማይሰማ ንዑስ ሕብረቁምፊ** መልሱን ይፈልጉ** አካል** (`isAccountDeactivated`, `accountFallback.ts`).
-- የቋሚ `banned` ማቋረጫ በማንኛውም HTTP ሁኔታ በታገደ ሲግናል አካል ላይ ይቃጠላል።** ከ 408, 429 እና 5xx በስተቀር** (የእገዳ ሐረግን ብቻ የሚጠቅስ ጊዜያዊ ሁኔታ እገዳ አይደለም)፣ በ `markAccountUnavailable` → `checkFallbackError` በኩል። ይበልጥ ጠባብ የሆነው**`deactivated`** መለያ (`isActive=false` ግንኙነቱ ምንም መለዋወጫ API ቁልፎች ከሌለው) የተፃፈው በመስመር ላይ ባለው `chatCore.ts` መንገድ ላይ ነው**HTTP 401/403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` በኩል የተመደበ)። የ `markAccountUnavailable()` መንገድ _የተለየ_ ተርሚናል ሁኔታ — እንደሚጽፍ ልብ ይበሉ**`expired`** — ለተመሳሳይ `ACCOUNT_DEACTIVATED` ምልክት (በ `resolveTerminalConnectionStatus` በኩል)፣ ስለዚህ ምላሹን በየትኛው መንገድ እንደያዘው ላይ በመመስረት ተመሳሳይ እገዳ እንደ `deactivated` ወይም `expired` ሊታይ ይችላል። (የቀድሞው ኮድ አስተያየት "የ 401 አካል እነዚህን ሕብረቁምፊዎች ሲይዝ" — የአሁኑን ባህሪ የሚያቃልል ይላል.)
+- ግጥሚያው ሀ** ጉዳይ የማይሰማ ንዑስ ሕብረቁምፊ** ምላሹን ይፈልጉ** አካል** (`isAccountDeactivated`, `accountFallback.ts`).
+- ሀ** አብሮ የተሰራ** ቁልፍ ቃል የሚቆጠረው በአቅራቢው በራሱ ቃላት ብቻ ነው። HTML ገጽ ከአቅራቢው ፊት ለፊት ካለው ፕሮክሲ ወይም CDN ስለሚመጣ ፍርድ አይደለም። ስህተቱ በጥቅሶች መካከል ብቻ የሚደግመው ቁልፍ ቃል (`Unknown value: '...'`) አንድም አይደለም።** ብጁ** ቁልፍ ቃላት ምንም ልዩነት የላቸውም.
+- ቋሚ `banned` ማቋረጫ በማንኛውም HTTP ሁኔታ ላይ በታገደ ሲግናል አካል ላይ ይቃጠላል።** ከ 408, 429 እና 5xx በስተቀር** (የእገዳ ሐረግን ብቻ የሚጠቅስ ጊዜያዊ ሁኔታ እገዳ አይደለም)፣ በ `markAccountUnavailable` → `checkFallbackError` በኩል። ይበልጥ ጠባብ የሆነው**`deactivated`** መለያ (ግንኙነቱ ምንም መለዋወጫ API ቁልፎች ከሌለው `isActive=false` ) የተፃፈው በመስመር ላይ ባለው `chatCore.ts` መንገድ ላይ ነው**HTTP 401/403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` በኩል የተመደበ)። የ `markAccountUnavailable()` መንገድ _የተለየ_ ተርሚናል ሁኔታ — እንደሚጽፍ ልብ ይበሉ**`expired`** — ለተመሳሳይ `ACCOUNT_DEACTIVATED` ምልክት (በ `resolveTerminalConnectionStatus` በኩል)፣ ስለዚህ ምላሹን በየትኛው መንገድ እንደያዘው ላይ በመመስረት ተመሳሳይ እገዳ እንደ `deactivated` ወይም `expired` ሊታይ ይችላል። (የቀድሞው ኮድ አስተያየት "የ 401 አካል እነዚህን ሕብረቁምፊዎች ሲይዝ" — አሁን ያለውን ባህሪ የሚያቃልል ይላል።)
 - `banned` ግንኙነት የተርሚናል ሁኔታዎች በተጣሩበት ቦታ ሁሉ ከመምረጥ ይገለላሉ (`isTerminalConnectionStatus`፣ combo `QUOTA_BLOCKING_CONNECTION_STATUSES`)።
 
 ## ወሰን — የትኞቹ አቅራቢዎች ይቃኛሉ

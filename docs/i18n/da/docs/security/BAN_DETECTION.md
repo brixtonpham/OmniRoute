@@ -59,7 +59,9 @@ Bemærk: almindelige forbigående sætninger som**`rate limit`** / `429` håndte
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - Kampen er en** store og små bogstaver understreng** søg på svaret** legeme** (`isAccountDeactivated`, `accountFallback.ts`).
-- Den permanente `banned` -terminalisering skyder på et forbudt-signallegeme ved enhver HTTP status** undtagen 408, 429 og 5xx** (en forbigående status, der kun citerer en forbudssætning, er ikke et forbud), via `markAccountUnavailable` → `checkFallbackError`. Jo smallere**`deactivated`** label (`isActive=false` når forbindelsen ikke har nogen ekstra API nøgler) er skrevet af den inline `chatCore.ts` -sti på**HTTP 401/403** (klassificeret via `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Bemærk, at `markAccountUnavailable()` -stien skriver en _different_ terminalstatus —**`expired`** — for det samme `ACCOUNT_DEACTIVATED` signal (via `resolveTerminalConnectionStatus`), så det samme ban kan dukke op som enten `deactivated` eller `expired` afhængigt af hvilken sti der håndterede svaret. (Den ældre kodekommentar siger "når en 401 body indeholder disse strenge" —, der underdriver den aktuelle adfærd.)
+- EN** indbygget** søgeord tæller kun med udbyderens egne ord. En HTML -side kommer fra en proxy eller en CDN foran udbyderen, så det er ikke en dom. Et nøgleord, som fejlen kun gentager mellem anførselstegn (`Unknown value: '...'`), er heller ikke et.** Skik** søgeord har ingen undtagelser.
+- Den permanente `banned` -terminalisering skyder på et forbudt-signallegeme ved enhver HTTP status** undtagen 408, 429 og 5xx** (en forbigående status, der kun citerer en forbudssætning, er ikke et forbud), via `markAccountUnavailable` → `checkFallbackError`. Jo smallere**`deactivated`** etiket (`isActive=false` når forbindelsen ikke har nogen ekstra API nøgler) er skrevet af den inline `chatCore.ts` -sti på**HTTP 401/403** (klassificeret via `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Bemærk, at `markAccountUnavailable()` -stien skriver en _different_ terminalstatus —**`expired`** — for det samme `ACCOUNT_DEACTIVATED` signal (via `resolveTerminalConnectionStatus`), så det samme ban kan dukke op som enten `deactivated` eller `expired` afhængigt af hvilken sti der håndterede svaret. (Den ældre kodekommentar siger "når en 401 body indeholder disse strenge" —, der underdriver den aktuelle adfærd.)
 - En `banned` -forbindelse er udelukket fra valg overalt, hvor terminalstatusser filtreres (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Omfang — hvilke udbydere scannes

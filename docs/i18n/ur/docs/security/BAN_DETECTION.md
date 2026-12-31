@@ -59,7 +59,9 @@ Google کلاؤڈ کوڈ / Antigravity اسے `403 VALIDATION_REQUIRED` کے ط�
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,8 +72,9 @@ upstream error response
 ```
 
 - میچ ایک ہے** کیس غیر حساس ذیلی اسٹرنگ** جواب پر تلاش کریں** جسم** (`isAccountDeactivated`، `accountFallback.ts`)
-- مستقل `banned` ٹرمینلائزیشن کسی بھی HTTP کی حیثیت پر ممنوعہ سگنل باڈی پر فائر کرتی ہے۔** سوائے 408، 429 اور 5xx کے** (ایک عارضی حیثیت جو صرف پابندی کے جملے کا حوالہ دیتی ہے پابندی نہیں ہے)، `markAccountUnavailable` → `checkFallbackError` کے ذریعے۔ تنگ کرنے والا**`deactivated`** لیبل (`isActive=false` جب کنکشن میں کوئی فالتو API چابیاں نہ ہوں) ان لائن `chatCore.ts` پاتھ آن کے ذریعہ لکھا جاتا ہے**HTTP 401/403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` کے ذریعے درجہ بندی)۔ نوٹ کریں کہ `markAccountUnavailable()` پاتھ ایک _different_ ٹرمینل اسٹیٹس — لکھتا ہے۔**`expired`** — اسی `ACCOUNT_DEACTIVATED` سگنل کے لیے ( `resolveTerminalConnectionStatus` کے ذریعے)، اس لیے وہی پابندی `deactivated` یا `expired` کے طور پر ظاہر ہو سکتی ہے اس پر منحصر ہے کہ جواب کو کس راستے نے سنبھالا ہے۔ (پرانے کوڈ کے تبصرے میں کہا گیا ہے کہ "جب 401 باڈی میں یہ تار ہوتے ہیں" — جو موجودہ طرز عمل کو کم کرتا ہے۔)
-- `banned` کنکشن ہر جگہ انتخاب سے خارج ہے جہاں ٹرمینل سٹیٹس فلٹر ہوتے ہیں (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`)۔
+- اے** بلٹ میں** مطلوبہ الفاظ کا شمار صرف فراہم کنندہ کے اپنے الفاظ میں ہوتا ہے۔ ایک HTML صفحہ فراہم کنندہ کے سامنے ایک پراکسی یا CDN سے آتا ہے، لہذا یہ کوئی فیصلہ نہیں ہے۔ ایک کلیدی لفظ جس کی غلطی صرف اقتباسات کے درمیان دہرائی جاتی ہے (`Unknown value: '...'`) ایک بھی نہیں ہے۔** حسب ضرورت** مطلوبہ الفاظ میں کوئی استثنا نہیں ہے۔
+- مستقل `banned` ٹرمینلائزیشن کسی بھی HTTP کی حیثیت پر ممنوعہ سگنل باڈی پر فائر کرتی ہے۔** سوائے 408، 429 اور 5xx کے** (ایک عارضی حیثیت جو صرف پابندی کے فقرے کا حوالہ دیتی ہے پابندی نہیں ہے)، `markAccountUnavailable` → `checkFallbackError` کے ذریعے۔ تنگ کرنے والا**`deactivated`** لیبل (`isActive=false` جب کنکشن میں کوئی فالتو API کیز نہ ہوں) ان لائن `chatCore.ts` پاتھ آن کے ذریعہ لکھا جاتا ہے**HTTP 401/403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` کے ذریعے درجہ بندی)۔ نوٹ کریں کہ `markAccountUnavailable()` پاتھ ایک _different_ ٹرمینل اسٹیٹس — لکھتا ہے۔**`expired`** — اسی `ACCOUNT_DEACTIVATED` سگنل کے لیے ( `resolveTerminalConnectionStatus` کے ذریعے)، اس لیے وہی پابندی `deactivated` یا `expired` کے طور پر ظاہر ہو سکتی ہے اس پر منحصر ہے کہ جواب کو کس راستے نے سنبھالا ہے۔ (پرانے کوڈ کے تبصرے میں کہا گیا ہے کہ "جب 401 باڈی میں یہ تار ہوتے ہیں" — جو موجودہ طرز عمل کو کم کرتا ہے۔)
+- `banned` کنکشن کو انتخاب سے خارج کر دیا جاتا ہے جہاں ٹرمینل سٹیٹس فلٹر ہوتے ہیں (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`)۔
 
 ## دائرۂ کار — کن providers کو اسکین کیا جاتا ہے
 
@@ -184,7 +187,7 @@ Fail-safe: اگر flag یا settings lookup میں exception آئے تو isolati
 | سگنل ٹیبلز + میچ                         | `open-sse/services/accountFallback.ts`                                                                        |
 | اختتامی حالت / مستقل ذخیرہ               | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
 | خودکار طور پر غیر فعال کرنے کا دائرۂ کار | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
-| اِن لائن درجہ بندی                       | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
+| اِن لائن درجہ بندی                        | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
 | اختتامی حالت کی بازیابی سے اخراج         | `src/lib/quota/connectionRecovery.ts`                                                                         |
-| حسبِ ضرورت کلیدی الفاظ کا رَن ٹائم لوڈ   | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
+| حسبِ ضرورت کلیدی الفاظ کا رَن ٹائم لوڈ     | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
 | ترتیبات کا صارف انٹرفیس                  | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |

@@ -232,49 +232,49 @@ Har bir provayder uchun env orqali yoqing yoki oʻchiring (quyiga qarang). Oʻch
 
 ## MITM proksi (Antigravity, Linux/macOS/Windows)
 
-Binar fayllarini `OPENAI_BASE_URL` orqali qayta yoʻnaltirib boʻlmaydigan CLI’lar uchun OmniRoute TLS’ni yakunlovchi mahalliy proksini ishga tushiradi. Endpointlar `src/app/api/cli-tools/antigravity-mitm/` ichida joylashgan.
+Ikkilik fayllari `OPENAI_BASE_URL` orqali qayta yoʻnaltirilmaydigan CLIs uchun OmniRoute mahalliy TLS-toʻxtatuvchi proksi-serverni ishga tushiradi. Yakuniy nuqtalar `src/app/api/cli-tools/antigravity-mitm/` ostida yashaydi.
 
-| Metod  | Endpoint                                | Maqsad                                                             |
-| ------ | --------------------------------------- | ------------------------------------------------------------------ |
-| GET    | `/api/cli-tools/antigravity-mitm`       | Holat — ishlayapti, pid, dnsConfigured, certExists                 |
-| POST   | `/api/cli-tools/antigravity-mitm`       | MITM’ni ishga tushirish (`apiKey` + `sudoPassword` talab qilinadi) |
-| DELETE | `/api/cli-tools/antigravity-mitm`       | MITM’ni toʻxtatish                                                 |
-| GET    | `/api/cli-tools/antigravity-mitm/alias` | Model taxalluslarini roʻyxatlash                                   |
-| PUT    | `/api/cli-tools/antigravity-mitm/alias` | Vosita uchun model taxalluslarini saqlash                          |
+| Usul   | Yakuniy nuqta                           | Maqsad                                                           |
+| ------ | --------------------------------------- | ---------------------------------------------------------------- |
+| GET    | `/api/cli-tools/antigravity-mitm`       | Status — ishlayotgan, pid, dnsConfigured, certExists             |
+| POST   | `/api/cli-tools/antigravity-mitm`       | MITM ishga tushirish ( `apiKey` + `sudoPassword` talab qilinadi) |
+| DELETE | `/api/cli-tools/antigravity-mitm`       | MITM                                                             |
+| GET    | `/api/cli-tools/antigravity-mitm/alias` | Model taxalluslarini ro'yxatlash                                 |
+| PUT    | `/api/cli-tools/antigravity-mitm/alias` | Asbob uchun model taxalluslarini saqlang                         |
 
-Ushlab qolinadigan maqsadli host: **`daily-cloudcode-pa.googleapis.com`** (Antigravity’ning yuqori oqim serveri).
+Maqsad tutilgan xost:**`daily-cloudcode-pa.googleapis.com`** (Antigravity ning yuqori oqimi).
 
-### Ishga tushirish ketma-ketligi (`src/mitm/manager.ts::startMitm`)
+### Boshlash ketma-ketligi (`src/mitm/manager.ts::startMitm`)
 
-1. `selfsigned` orqali oʻzi imzolagan sertifikatni yarating (RSA-2048, SHA-256, 1 yil) — `cert/generate.ts`
-2. Sertifikatni tizimning ishonchli sertifikatlar omboriga oʻrnating — `cert/install.ts`
-3. Hosts yozuvini qoʻshing: `127.0.0.1 daily-cloudcode-pa.googleapis.com` — `dns/dnsConfig.ts`
-4. `ROUTER_API_KEY` + `MITM_LOCAL_PORT` (standart qiymat `443`) bilan `src/mitm/server.cjs` jarayonini ishga tushiring
-5. PID’ni `<DATA_DIR>/mitm/.mitm.pid` manziliga saqlang
+1. `selfsigned` (RSA-2048, SHA-256, 1y) — `cert/generate.ts` orqali oʻz-oʻzidan imzolangan sertifikat yaratish
+2. Sertifikatni tizim ishonchli do'koniga — `cert/install.ts` o'rnating
+3. Xostlar kiritish `127.0.0.1 daily-cloudcode-pa.googleapis.com` — `dns/dnsConfig.ts`
+4. `ROUTER_API_KEY` + `MITM_LOCAL_PORT` bilan `src/mitm/server.cjs` hosil qiling (har doim `443`)
+5. PID to `<DATA_DIR>/mitm/.mitm.pid` davom eting
 
-### Linux’da dinamik ishonchli sertifikatlar omborini aniqlash — `cert/install.ts`
+### Linux dinamik ishonchli do'konni aniqlash — `cert/install.ts`
 
-`getLinuxCertConfig()` ustuvorlik roʻyxatini koʻrib chiqadi va mavjud boʻlgan birinchi katalogni tanlaydi:
+`getLinuxCertConfig()` ustuvor ro'yxatda yuradi va birinchi mavjud katalogni tanlaydi:
 
-| Distributiv oilasi       | Katalog                                     | Yangilash buyrugʻi       |
-| ------------------------ | ------------------------------------------- | ------------------------ |
-| Debian / Ubuntu          | `/usr/local/share/ca-certificates`          | `update-ca-certificates` |
-| Arch / CachyOS / Manjaro | `/etc/ca-certificates/trust-source/anchors` | `update-ca-trust`        |
-| Fedora / RHEL / CentOS   | `/etc/pki/ca-trust/source/anchors`          | `update-ca-trust`        |
-| openSUSE                 | `/etc/pki/trust/anchors`                    | `update-ca-certificates` |
+| Distro oilasi           | Katalog                                     | Yangilash buyrug'i       |
+| ----------------------- | ------------------------------------------- | ------------------------ |
+| Debian / Ubuntu         | `/usr/local/share/ca-certificates`          | `update-ca-certificates` |
+| Ark / CachyOS / Manjaro | `/etc/ca-certificates/trust-source/anchors` | `update-ca-trust`        |
+| Fedora / RHEL / CentOS  | `/etc/pki/ca-trust/source/anchors`          | `update-ca-trust`        |
+| openSUSE                | `/etc/pki/trust/anchors`                    | `update-ca-certificates` |
 
-Sertifikat fayli nomi: `omniroute-mitm.crt`. Barmoq izi `getCertFingerprint()` orqali moslashtiriladi (DER’ning SHA-1 xeshi).
+Sertifikat fayl nomi: `omniroute-mitm.crt`. Barmoq izi `getCertFingerprint()` (SHA-1 of DER) orqali mos keladi.
 
-Bundan tashqari, `certutil` mavjud boʻlganda, `updateNssDatabases()` har bir foydalanuvchining NSS maʼlumotlar bazalariga oʻrnatadi: `~/.pki/nssdb`, `~/snap/chromium/.../nssdb`, barcha Firefox profillari (jumladan snap), **`OmniRoute MITM Root CA`** taxallusi ostida.
+Bundan tashqari, `certutil` mavjud bo‘lganda `updateNssDatabases()` har bir foydalanuvchi uchun NSS DBs -ga o‘rnatiladi: `~/.pki/nssdb`, `~/snap/chromium/.../nssdb`, barcha Firefox profillari (jumladan, snap), taxallus ostida**`OmniRoute MITM Root CA`** .
 
 ### macOS / Windows
 
 - **macOS:** `security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain`
-- **Windows:** yuqori huquqli PowerShell → `certutil -addstore Root`
+- **Windows:** yuqori PowerShell → `certutil -addstore Root`
 
-### Autentifikatsiya
+### Avtor
 
-Barcha MITM endpointlari boshqaruv autentifikatsiyasini (`requireCliToolsAuth`) talab qiladi. Sudo paroli modul doirasida keshlanadi (hech qachon `globalThis` ichida emas) va `stopMitm()` chaqirilganda tozalanadi.
+Barcha MITM so'nggi nuqtalari boshqaruv authini (`requireCliToolsAuth`) talab qiladi. Sudo paroli modul doirasida keshlanadi (hech qachon `globalThis`) va `stopMitm()` da tozalanadi.
 
 ---
 

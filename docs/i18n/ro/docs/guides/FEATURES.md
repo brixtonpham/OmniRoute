@@ -10,38 +10,38 @@ Ghid vizual pentru fiecare secțiune a tabloului de bord OmniRoute.
 
 ---
 
-## ✨ Noutăți importante în v3.8.0
+## ✨ v3.8.0 Repere
 
-Ciclul v3.7.x → v3.8.0 a adăugat rutare automată fără configurare, furnizori noi, fluxuri OAuth, reziliență îmbunătățită și o experiență CLI mult mai bogată. Mai jos sunt funcționalitățile principale — detalii complete sunt disponibile mai departe în document și în specificațiile asociate.
+Ciclul v3.7.x → v3.8.0 a adăugat rutare automată cu configurație zero, furnizori noi, fluxuri OAuth, rezistență mai profundă și o experiență CLI mult mai bogată. Caracteristicile titlului de mai jos — detalii complete mai multe în document și în specificațiile legate.
 
-- 🤖 **Combinație automată / Rutare automată fără configurare** — utilizați prefixele `auto/coding`, `auto/fast`, `auto/cheap`, `auto/offline`, `auto/smart`, `auto/lkgp`, `auto/chaos`. Susținută de un motor de evaluare cu 16 factori și 6 **pachete de moduri** atent selectate (ship-fast, cost-saver, quality-first, offline-friendly, reliability-first, chaos-mode)
-- 🆕 **Furnizorul Command Code** (#2199) — înregistrare nativă, cu un catalog de modele și monitorizarea cotelor
-- 🆕 **Furnizorul Z.AI** — furnizor nou cu nivel gratuit și etichete pentru cote
-- 🎬 **Extinderea funcțiilor media KIE** — catalog extins, inclusiv modele de generare video
-- 🔐 **Autentificare Devin** — aplicația Desktop importă o cheie API Devin existentă; CLI-ul utilizează acreditările locale `devin auth login`
-- 🆓 **8 furnizori gratuiți noi** — LLM7, Lepton, UncloseAI, BazaarLink, Completions, Enally, FreeTheAi, Command Code
-- 🎯 **Rutare pe niveluri W1–W4 bazată pe manifeste** — manifestele furnizorilor determină selectarea ponderată a nivelurilor
-- 🎨 **Compatibilitate completă Cursor cu OpenAI** — apeluri de instrumente, streaming și gestionarea sesiunilor de la un capăt la altul
-- 📊 **Utilizarea planului Cursor Pro** — datele privind cotele și ciclurile sunt afișate în tabloul de bord pentru limitele furnizorilor
-- ⚡ **Defalcare pe niveluri de servicii / Analize pentru nivelul rapid Codex** — vizibilitate asupra consumului pentru fiecare nivel
-- 📌 **Rutare persistentă pentru fiecare sesiune** — sesiunile Codex rămân asociate aceluiași cont între interacțiuni
-- 🔊 **Îmbunătățiri Inworld TTS** — cataloage de voci, streaming și îmbunătățiri ale latenței
-- 🔑 **Autentificare Kiro fără interfață grafică** — conectare prin baza SQLite locală a `kiro-cli`, fără a necesita un browser
-- 📉 **Monitorizarea cotelor și limitelor DeepSeek** — utilizarea zilnică/lunară este afișată în tabloul de bord
-- 🔄 **Strategie de rutare care ține cont de resetare** — combinațiile preferă acum conturile a căror fereastră de cotă se resetează cel mai curând
-- ⏱️ **`fallbackDelayMs`** și **detectarea dinamică a limitei de instrumente** — temporizare mai precisă pentru mecanismul de rezervă + limite ale numărului de instrumente pentru fiecare furnizor
-- 🔧 **Degradarea modului de fundal (Responses API)** — revine la modul sincron și emite un avertisment structurat atunci când un serviciu din amonte nu acceptă interogarea periodică în fundal
-- 🚦 **Clasificarea răspunsurilor 429 pentru fiecare furnizor** + opțiunea `useUpstream429BreakerHints` — comportament mai precis al întrerupătorului, utilizând indiciile din amonte privind limitele de rată
-- 🩺 **Tablou de bord pentru perioadele de suspendare ale modelelor** — observați blocările fiecărui model și reactivați-l manual din interfața utilizator
-- 🔒 **Detectarea dinamică MITM a certificatelor Linux** — funcționează pe Debian/Ubuntu, Fedora/RHEL, Arch și alte distribuții
-- 💻 **Suită de îmbunătățiri pentru CLI** — peste 20 de comenzi, inclusiv `omniroute providers`, `omniroute combos`, `omniroute doctor`, `omniroute setup`
-- 🔍 **Descoperirea modelelor de încorporare Qdrant** — sondare automată a modelului depozitului de vectori
-- 🔑 **Chei API / Chei Bearer cu domeniul de acces `manage`** — efectuați programatic operațiuni administrative prin API
-- 🏥 **Analize privind starea țintelor combinațiilor** + **constructor structurat de combinații** — starea fiecărei ținte și un constructor în interfața utilizator pentru asamblarea pașilor `(provider, model, connection)`
-- 🤝 **Furnizor OAuth GitLab Duo** — autentificare cu acreditările GitLab
-- 🧠 **Cache pentru redarea raționamentului** — persistență hibridă, în memorie + SQLite, a urmelor de raționament
+- 🤖** Combo automată / rutare automată zero-config** — folosește prefixele `auto/coding`, `auto/fast`, `auto/cheap`, `auto/offline`, `auto/smart`, `auto/lkgp`, `auto/chaos`. Susținut de un motor de punctare cu 16 factori și 6 organizați** pachete de moduri** (rapid de livrare, economisitor de costuri, calitate mai întâi, prietenos offline, fiabilitate mai întâi, mod haos)
+- 🆕** Furnizor de cod de comandă** (#2199) — înregistrare de primă clasă cu catalog de modele și urmărire cotă
+- 🆕** Z. furnizor AI** — nou furnizor de nivel gratuit cu etichete de cotă
+- 🎬** extinderea media KIE** catalog extins — inclusiv modele de generare video
+- 🔐** autentificare Devin** — Desktop importă o cheie Devin API existentă; CLI folosește acreditările locale `devin auth login`
+- 🆓** 8 noi furnizori gratuiti** — LLM7, Lepton, UncloseAI, BazaarLink, Finalizări, Enally, FreeTheAi, Cod de comandă
+- 🎯** Rutarea nivelului Manifest-aware W1–W4** Manifestele furnizorului — conduc la selecția nivelului ponderat
+- 🎨**Cursor paritate OpenAI completă** Apeluri instrument —, streaming, management de sesiune end-to-end
+- 📊** Utilizarea planului Cursor Pro** Datele privind cotele și ciclurile — au apărut în tabloul de bord cu limitele furnizorilor
+- ⚡** Defalcarea nivelului de servicii / analiză rapidă Codex** — vizibilitatea consumului pe nivel
+- 📌** Rutare lipicioasă pe sesiune** Sesiunile — Codex sunt fixate pe același cont între ture
+- 🔊** Îmbunătățiri TTS Inworld** Cataloage vocale —, streaming și îmbunătățiri ale latenței
+- 🔑**Kiro autentificare fără cap** autentificare — prin magazinul `kiro-cli` SQLite local, nu este nevoie de browser
+- 📉** monitorizarea cotei și limitelor DeepSeek** Utilizarea — daily/monthly expusă prin tabloul de bord
+- 🔄** Strategia de rutare conștientă de resetare** Combo-urile — preferă acum conturile a căror fereastră de cotă se resetează cel mai curând
+- ⏱️**`fallbackDelayMs`** şi** detectarea dinamică a limitei sculei** — timp de rezervă mai fin + limite de număr de instrumente per furnizor
+- 🔧** Degradarea modului de fundal (Răspunsuri API)** — elimină `background: true` și răspunde sincron atunci când solicitarea trece prin Finalizările de chat și înregistrează un avertisment
+- 🚦** Clasificare 429 per furnizor** + `useUpstream429BreakerHints` comutați — comportamentul mai fin al întrerupătorului folosind indicii privind limita de viteză în amonte
+- 🩺** Tabloul de bord pentru răcirea modelului** — observă blocările per model și reactivați manual din UI
+- 🔒**MITM dynamic Linux cert detection** — funcționează în Debian/Ubuntu, Fedora/RHEL, Arch și alte distribuții
+- 💻** suita de îmbunătățire CLI** — 20 de comenzi + inclusiv `omniroute providers`, `omniroute combos`, `omniroute doctor`, `omniroute setup`
+- 🔍** Descoperirea modelului de încorporare Qdrant** — automat vector-store model sonda
+- 🔑**API Keys / Bearer keys with `manage` scope** — efectuează operațiuni de administrare în mod programatic prin API
+- 🏥** Analize combinate pentru sănătate** +** constructor de combo structurat** — per-țintă sănătate și UI builder pentru asamblarea pașilor `(provider, model, connection)`
+- 🤝**GitLab Duo OAuth** autentificare — cu acreditările GitLab
+- 🧠** Cache de redare a raționamentului** — hibrid în memorie + SQLite persistența urmelor de raționament
 
-📚 **Documentație asociată:** [Cadrul pentru abilități](../frameworks/SKILLS.md) · [Sistemul de memorie](../frameworks/MEMORY.md) · [Agenți cloud](../frameworks/CLOUD_AGENT.md) · [Webhook-uri](../frameworks/WEBHOOKS.md) · [Cache pentru redarea raționamentului](../routing/REASONING_REPLAY.md)
+📚** Documente înrudite:** [Cadrul de competențe](../frameworks/SKILLS.md) · [Sistem de memorie](../frameworks/MEMORY.md) · [Agenți cloud](../frameworks/CLOUD_AGENT.md) · [Webhooks](../frameworks/WEBHOOKS.md) · [Cache de redare a raționamentului](../routing/REASONING_REPLAY.md)
 
 ---
 
@@ -95,9 +95,37 @@ Patru moduri pentru depanarea traducerilor API: **Spațiu de testare** (converto
 
 ---
 
-## 🎮 Spațiu de testare pentru modele _(v2.0.9+)_
+## 🎮 Model Playground _(v2.0.9 +)_
 
-Testați orice model direct din panoul de control. Selectați furnizorul, modelul și endpoint-ul, scrieți prompturi cu Monaco Editor, transmiteți răspunsurile în timp real, întrerupeți-le în timpul fluxului și vizualizați metricile temporale.
+Testați orice model direct de pe tabloul de bord. Selectați furnizorul, modelul și punctul final, scrieți solicitări cu Editorul Monaco, transmiteți răspunsuri în timp real, anulați fluxul la mijloc și vizualizați valorile de sincronizare.
+
+### Previzualizează un fișier local
+
+Deschide** Fișier de previzualizare a terenului de joacă →** într-o versiune de tablou de bord care conține vizualizatorul. Browserul citește doar fișierul selectat. Previzualizarea nu îl trimite niciodată unui furnizor sau nu îl atașează la o solicitare. Nu este necesar niciun serviciu suplimentar sau acces la directorul local.
+
+- Deschideți un folder ZIP și selectați un membru pentru a-l inspecta. Vizualizatorul acceptă până la 8 MiB per arhivă, 256 de intrări, 2 MiB per membru, 16 MiB expansiune totală declarată și un raport de compresie maxim de 100 de ori. O arhivă imbricată poate fi deschisă. Arhivele criptate, divizate, ZIP64, corupte sau nesigure nu sunt acceptate.
+- Comutați între** Masă** şi** Sursă** pentru fișierele CSV și TSV. Ambele vizualizări sunt numai pentru citire. Fișierele text trebuie să utilizeze UTF-8 sau UTF-16 cu un semn de ordine a octeților pentru UTF-16.
+- Pentru Markdown, utilizați** Edita** , atunci** Salvați o copie** . Copia păstrează codificarea originală, marca de ordine a octeților și terminațiile de linie existente. Liniile noi folosesc prima linie care se termină în fișier. Previzualizarea verifică copia înainte de a alege o destinație. Limita este de 262.144 de unități de cod UTF-16, numărând CRLF ca două. Dacă browserul începe o descărcare, verificați copia descărcată înainte de a renunța la versiunea nefinalizată. O salvare anulată sau eșuată lasă originalul și editarea dvs. intacte. Numai preferința de vizualizare Markdown persistă. Ștergeți cheia de stocare locală a site-ului `omniroute.playground.markdown-view` pentru a reseta acea preferință.
+- PDF și HTML arată text care poate fi căutat și selectabil. Vizionatorul omite conținutul activ și conținutul media încorporat. Previzualizările PDF sunt limitate la 80 de pagini și 500.000 de caractere. Scanările numai pentru imagini necesită un vizualizator extern. Închideți previzualizarea pentru a elibera fișierul.
+
+### Vizualizați referințe de imagini web
+
+În** Loc de joacă → API** , selectați** Răspunsuri** , modelul dvs. și conexiunea autorizată. Utilizați căutarea de imagini numai atunci când ruta selectată o acceptă. Editorul nu activează căutarea automat. Un furnizor poate percepe taxe pentru căutări. Pentru o solicitare acceptată, păstrați modelul și introducerea existente și utilizați aceste [câmpuri documentate](https://developers.openai.com/api/docs/guides/tools-web-search#image-search-results).
+
+```json
+{
+  "tools": [
+    {
+      "type": "web_search",
+      "search_content_types": ["image", "text"],
+      "image_settings": { "caption": true, "max_results": 3 }
+    }
+  ],
+  "include": ["web_search_call.results"]
+}
+```
+
+Link-urile imaginilor, subtitrările disponibile și paginile sursă apar deasupra răspunsului brut. Deschiderea unui link contactează site-ul respectiv. Un traseu numai text poate să nu returneze imagini. Eliminați opțiunile de imagine și rezultatele includ pentru a opri solicitarea acestora. Pentru intrările de imagine cu detalii `original` solicitate în mod explicit, tabloul de bord raportează un detaliu diferit atunci când furnizorul identifică aceeași intrare și raportează o modificare. Fără aceste dovezi, detaliul real rămâne necunoscut. Niciuna dintre funcții nu stabilește ce acceptă un anumit abonament.
 
 ---
 

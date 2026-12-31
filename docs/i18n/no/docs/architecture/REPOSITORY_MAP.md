@@ -67,7 +67,7 @@ Alle sporede filer ved depotroten (`git ls-files | grep -v /`), gruppert etter f
 | `THIRD_PARTY_NOTICES.md` | Merknader for medfølgende tredjepartskode (for eksempel wreq-js-bindingene)   |
 | `CONTRIBUTING.md`        | Bidragsyterguide: oppsett, konvensjonelle forpliktelser, testmatrise, PR flow |
 | `SECURITY.md`            | Retningslinjer for sårbarhetsrapportering                                     |
-| `CODE_OF_CONDUCT.md`     | Samfunnsatferdsforventninger                                                  |
+| `CODE_OF_CONDUCT.md`     | Forventninger til fellesskapets atferd                                        |
 | `llm.txt`                | Vanlig tekstprosjektsammendrag for LLM crawlere og assistenter                |
 
 ### AI-assistentinstruksjoner
@@ -75,7 +75,7 @@ Alle sporede filer ved depotroten (`git ls-files | grep -v /`), gruppert etter f
 | Fil         | Hensikt                                                                                     |
 | ----------- | ------------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Enkelt kilde til sannhet for hver AI assistent: konvensjoner, kvalitetsporter, harde regler |
-| `CLAUDE.md` | Claude-kodespesifikke deltaer; importerer `AGENTS.md`                                       |
+| `CLAUDE.md` | Claude Kodespesifikke deltaer; importerer `AGENTS.md`                                       |
 | `GEMINI.md` | Gemini-spesifikke deltaer; peker tilbake til `AGENTS.md`                                    |
 
 Nestede guider finnes også ved siden av koden de beskriver: `open-sse/services/AGENTS.md` og `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Nestede guider finnes også ved siden av koden de beskriver: `open-sse/services/
 | `eslint.complexity.config.mjs`            | Frittstående konfigurasjon med bare kjernen `complexity` + `max-lines-per-function` (brukes av tester)         |
 | `prettier.config.mjs` / `.prettierignore` | Prettier -regler og unntak                                                                                     |
 | `.editorconfig`                           | Redaktørstandarder (innrykk med to mellomrom)                                                                  |
-| `.markdownlint.json`                      | Rådgivende markdown lo (`npm run lint:md`)                                                                     |
+| `.markdownlint.json`                      | Rådgivende markdown lint (`npm run lint:md`), filer den hopper over i `.markdownlint-cli2.jsonc`               |
 | `.vale.ini`                               | Rådgivende prosa lo (`npm run lint:prose`), vokabular i `.vale/`                                               |
 
 ### Tester, evaluering og dekning
@@ -153,7 +153,7 @@ Nestede guider finnes også ved siden av koden de beskriver: `open-sse/services/
 | `.gitleaks.toml`                             | gitleaks hemmelige skanningsregler og godkjenningslister                         |
 | `.trivyignore`                               | Undertrykkelse av akseptert risiko for skanning av beholderbilde                 |
 | `.zizmor.yml`                                | zizmor GitHub Handlinger security-audit config                                   |
-| `socket.yml`                                 | Socket.dev app-konfigurasjon (sti ignorerer; ikke en CI -port)                   |
+| `socket.yml`                                 | Socket.dev-appkonfigurasjon (sti ignorerer; ikke en CI -port)                    |
 | `sonar-project.properties`                   | SonarQube/SonarCloud prosjekt konfig                                             |
 | `knip.json`                                  | Knip ubrukt files/exports/deps config (feeds `npm run check:dead-code`)          |
 | `.size-limit.json`                           | Budsjetter i buntstørrelse                                                       |
@@ -218,7 +218,7 @@ src/
 | `app/api/tools/agent-bridge/`                                       | AgentBridge REST API — se [AGENTBRIDGE.md](../frameworks/AGENTBRIDGE.md)                                                                                                                             |
 | `app/api/tools/traffic-inspector/`                                  | Trafikkinspektør REST API — se [TRAFFIC_INSPECTOR.md](../frameworks/TRAFFIC_INSPECTOR.md)                                                                                                            |
 | `app/(dashboard)/dashboard/`                                        | Én mappe per dashbordseksjon (leverandører, kombinasjoner, logger, bruk, kostnader, cache, komprimering, minne, lekeplass, søkeverktøy, innstillinger, verktøy, …)                                   |
-| `app/(dashboard)/home/`                                             | Hjem-skjermen og dens widgets                                                                                                                                                                        |
+| `app/(dashboard)/home/`                                             | Startskjermen og dens widgets                                                                                                                                                                        |
 | `app/docs/`                                                         | Dokumentviser som gjengir Fumadocs-delene oppført i `source.config.ts`                                                                                                                               |
 | `app/layout.tsx`, `page.tsx`, `manifest.ts`, `globals.css`          | Rotoppsett, rotoppføring (omdirigeringer), PWA -manifest, global CSS                                                                                                                                 |
 | `app/error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx` | Feilgrenser og fallbacks                                                                                                                                                                             |
@@ -560,8 +560,9 @@ Full matrise: `CONTRIBUTING.md` → "Running Tests" og [COVERAGE_PLAN.md](../ops
 | Sti                                                | Hensikt                                                                                                    |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `deploy/helm/omniroute/`                           | Rordiagram (`Chart.yaml`, `values.yaml`, maler for distribusjon, service, ingress, PVC, secret, configmap) |
-| `deploy/kubernetes/base/`                          | Tilpass base (navneområde, distribusjon, tjeneste, PVC, configmap, `secret.example.yaml`)                  |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Klyngespesifikke overlegg (inngang, lagringsklasse, ressurser, sonder)                                     |
+| `deploy/kubernetes/base/`                          | Tilpass base (navneområde, distribusjon, tjeneste, PVC, configmap, nettverkspolicy, `secret.example.yaml`) |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Klyngespesifikke overlegg (lagringsklasse, ressurser, sonder)                                              |
+| `deploy/kubernetes/components/`                    | Velg Ingress for ingress-nginx eller Traefik, hver med sin NetworkPolicy allow-regel                       |
 
 Se [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

@@ -59,7 +59,9 @@ Google ਕਲਾਉਡ ਕੋਡ / Antigravity ਇਸਨੂੰ `403 VALIDATION_R
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - ਮੈਚ ਏ** ਕੇਸ-ਸੰਵੇਦਨਸ਼ੀਲ ਸਬਸਟ੍ਰਿੰਗ** ਜਵਾਬ 'ਤੇ ਖੋਜ ਕਰੋ** ਸਰੀਰ** (`isAccountDeactivated`, `accountFallback.ts`)।
-- ਸਥਾਈ `banned` ਟਰਮੀਨਲਾਈਜ਼ੇਸ਼ਨ ਕਿਸੇ ਵੀ HTTP ਸਥਿਤੀ 'ਤੇ ਪਾਬੰਦੀਸ਼ੁਦਾ-ਸਿਗਨਲ ਬਾਡੀ 'ਤੇ ਫਾਇਰ ਕਰਦਾ ਹੈ** 408, 429 ਅਤੇ 5xx ਨੂੰ ਛੱਡ ਕੇ** (ਇੱਕ ਅਸਥਾਈ ਸਥਿਤੀ ਜੋ ਸਿਰਫ ਇੱਕ ਪਾਬੰਦੀ ਵਾਕਾਂਸ਼ ਦਾ ਹਵਾਲਾ ਦਿੰਦੀ ਹੈ ਇੱਕ ਪਾਬੰਦੀ ਨਹੀਂ ਹੈ), `markAccountUnavailable` → `checkFallbackError` ਦੁਆਰਾ। ਤੰਗ**`deactivated`** ਲੇਬਲ (`isActive=false` ਜਦੋਂ ਕੁਨੈਕਸ਼ਨ ਵਿੱਚ ਕੋਈ ਵਾਧੂ API ਕੁੰਜੀਆਂ ਨਹੀਂ ਹੁੰਦੀਆਂ ਹਨ) ਨੂੰ ਇਨਲਾਈਨ `chatCore.ts` ਮਾਰਗ ਦੁਆਰਾ ਲਿਖਿਆ ਜਾਂਦਾ ਹੈ**HTTP 401/403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` ਦੁਆਰਾ ਵਰਗੀਕ੍ਰਿਤ)। ਨੋਟ ਕਰੋ ਕਿ `markAccountUnavailable()` ਮਾਰਗ ਇੱਕ _different_ ਟਰਮੀਨਲ ਸਥਿਤੀ — ਲਿਖਦਾ ਹੈ**`expired`** ਉਸੇ `ACCOUNT_DEACTIVATED` ਸਿਗਨਲ ਲਈ — ( `resolveTerminalConnectionStatus` ਰਾਹੀਂ), ਇਸਲਈ ਉਹੀ ਪਾਬੰਦੀ `deactivated` ਜਾਂ `expired` ਦੇ ਤੌਰ 'ਤੇ ਸਾਹਮਣੇ ਆ ਸਕਦੀ ਹੈ ਇਸ ਗੱਲ 'ਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ ਕਿ ਜਵਾਬ ਨੂੰ ਕਿਸ ਮਾਰਗ ਨੇ ਸੰਭਾਲਿਆ ਹੈ। (ਪੁਰਾਣੀ ਕੋਡ ਟਿੱਪਣੀ ਕਹਿੰਦੀ ਹੈ ਕਿ "ਜਦੋਂ ਇੱਕ 401 ਬਾਡੀ ਵਿੱਚ ਇਹ ਸਤਰ ਹੁੰਦੇ ਹਨ" — ਜੋ ਮੌਜੂਦਾ ਵਿਵਹਾਰ ਨੂੰ ਘੱਟ ਸਮਝਦਾ ਹੈ।)
+- ਏ** ਬਿਲਟ-ਇਨ** ਕੀਵਰਡ ਸਿਰਫ਼ ਪ੍ਰਦਾਤਾ ਦੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ। ਇੱਕ HTML ਪੰਨਾ ਇੱਕ ਪ੍ਰੌਕਸੀ ਜਾਂ ਪ੍ਰਦਾਤਾ ਦੇ ਸਾਹਮਣੇ ਇੱਕ CDN ਤੋਂ ਆਉਂਦਾ ਹੈ, ਇਸਲਈ ਇਹ ਇੱਕ ਫੈਸਲਾ ਨਹੀਂ ਹੈ। ਇੱਕ ਕੀਵਰਡ ਜੋ ਗਲਤੀ ਸਿਰਫ ਕੋਟਸ (`Unknown value: '...'`) ਦੇ ਵਿਚਕਾਰ ਦੁਹਰਾਉਂਦੀ ਹੈ ਉਹ ਵੀ ਇੱਕ ਨਹੀਂ ਹੈ।** ਕਸਟਮ** ਕੀਵਰਡਸ ਦਾ ਕੋਈ ਅਪਵਾਦ ਨਹੀਂ ਹੈ।
+- ਸਥਾਈ `banned` ਟਰਮੀਨਲਾਈਜ਼ੇਸ਼ਨ ਕਿਸੇ ਵੀ HTTP ਸਥਿਤੀ 'ਤੇ ਪਾਬੰਦੀਸ਼ੁਦਾ-ਸਿਗਨਲ ਬਾਡੀ 'ਤੇ ਫਾਇਰ ਕਰਦਾ ਹੈ** 408, 429 ਅਤੇ 5xx ਨੂੰ ਛੱਡ ਕੇ** (ਇੱਕ ਅਸਥਾਈ ਸਥਿਤੀ ਜੋ ਸਿਰਫ ਇੱਕ ਪਾਬੰਦੀ ਵਾਕਾਂਸ਼ ਦਾ ਹਵਾਲਾ ਦਿੰਦੀ ਹੈ ਇੱਕ ਪਾਬੰਦੀ ਨਹੀਂ ਹੈ), `markAccountUnavailable` → `checkFallbackError` ਦੁਆਰਾ। ਤੰਗ**`deactivated`** ਲੇਬਲ (`isActive=false` ਜਦੋਂ ਕੁਨੈਕਸ਼ਨ ਵਿੱਚ ਕੋਈ ਵਾਧੂ API ਕੁੰਜੀਆਂ ਨਹੀਂ ਹੁੰਦੀਆਂ ਹਨ) ਇਨਲਾਈਨ `chatCore.ts` ਮਾਰਗ ਦੁਆਰਾ ਲਿਖਿਆ ਜਾਂਦਾ ਹੈ**HTTP 401/403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` ਦੁਆਰਾ ਵਰਗੀਕ੍ਰਿਤ)। ਨੋਟ ਕਰੋ ਕਿ `markAccountUnavailable()` ਮਾਰਗ ਇੱਕ _different_ ਟਰਮੀਨਲ ਸਥਿਤੀ — ਲਿਖਦਾ ਹੈ**`expired`** ਉਸੇ `ACCOUNT_DEACTIVATED` ਸਿਗਨਲ ਲਈ — ( `resolveTerminalConnectionStatus` ਰਾਹੀਂ), ਇਸਲਈ ਉਹੀ ਪਾਬੰਦੀ `deactivated` ਜਾਂ `expired` ਦੇ ਤੌਰ 'ਤੇ ਸਾਹਮਣੇ ਆ ਸਕਦੀ ਹੈ ਇਸ ਗੱਲ 'ਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ ਕਿ ਜਵਾਬ ਨੂੰ ਕਿਸ ਮਾਰਗ ਨੇ ਸੰਭਾਲਿਆ ਹੈ। (ਪੁਰਾਣੀ ਕੋਡ ਟਿੱਪਣੀ ਕਹਿੰਦੀ ਹੈ ਕਿ "ਜਦੋਂ ਇੱਕ 401 ਬਾਡੀ ਵਿੱਚ ਇਹ ਸਤਰ ਹੁੰਦੇ ਹਨ" — ਜੋ ਮੌਜੂਦਾ ਵਿਵਹਾਰ ਨੂੰ ਘੱਟ ਸਮਝਦਾ ਹੈ।)
 - ਇੱਕ `banned` ਕਨੈਕਸ਼ਨ ਨੂੰ ਚੋਣ ਤੋਂ ਬਾਹਰ ਰੱਖਿਆ ਗਿਆ ਹੈ ਜਿੱਥੇ ਟਰਮੀਨਲ ਸਥਿਤੀਆਂ ਫਿਲਟਰ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`)।
 
 ## ਦਾਇਰਾ — ਕਿਹੜੇ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਸਕੈਨ ਕੀਤਾ ਜਾਂਦਾ ਹੈ
@@ -190,12 +193,12 @@ Fail-safe: ਜੇ flag ਜਾਂ settings lookup exception ਸੁੱਟੇ, isol
 
 ## ਸਰੋਤ ਫ਼ਾਈਲਾਂ
 
-| ਵਿਸ਼ਾ                              | ਫ਼ਾਈਲ                                                                                                         |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| ਵਿਸ਼ਾ                            | ਫ਼ਾਈਲ                                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | ਸਿਗਨਲ ਟੇਬਲਾਂ + ਮੇਲ                 | `open-sse/services/accountFallback.ts`                                                                        |
-| ਸਮਾਪਤੀਕਰਨ / ਸਥਾਇਤਾ                 | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
-| ਸਵੈ-ਅਯੋਗ ਕਰਨ ਦਾ ਦਾਇਰਾ              | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
-| ਇਨਲਾਈਨ ਵਰਗੀਕਰਨ                     | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
+| ਸਮਾਪਤੀਕਰਨ / ਸਥਾਇਤਾ              | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
+| ਸਵੈ-ਅਯੋਗ ਕਰਨ ਦਾ ਦਾਇਰਾ             | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
+| ਇਨਲਾਈਨ ਵਰਗੀਕਰਨ                  | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
 | ਟਰਮੀਨਲ-ਸਥਿਤੀ ਰਿਕਵਰੀ ਤੋਂ ਬਾਹਰ ਰੱਖਣਾ | `src/lib/quota/connectionRecovery.ts`                                                                         |
-| ਕਸਟਮ-ਕੀਵਰਡ ਰਨਟਾਈਮ ਲੋਡ              | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
+| ਕਸਟਮ-ਕੀਵਰਡ ਰਨਟਾਈਮ ਲੋਡ            | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
 | ਸੈਟਿੰਗਾਂ UI                        | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |

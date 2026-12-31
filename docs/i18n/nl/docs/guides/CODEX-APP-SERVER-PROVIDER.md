@@ -51,7 +51,7 @@ is niet nodig.
 
 1. Voeg in het dashboard een verbinding toe voor**OpenAI Codex (app-server)** . Er is geen API sleutel of token vereist (het is een no-auth-provider — de zijspan is eigenaar van auth).
 2. Als de zijspan Codex CLI is** nog niet aangemeld** , meldt de statuscontrole van de verbinding _"actief maar niet aangemeld"_ (geen rode auth-fout). Gebruik** Meld u aan met ChatGPT** : dit voert de standaard Codex device-OAuth uit in uw browser en schrijft vervolgens `~/.codex/auth.json` naar het gedeelde volume via** Autorisatie toepassen** (dezelfde login bedient zowel de `codex` als `codex-app-server` providers).
-3. Voer de verbindingstest uit nadat u zich heeft aangemeld. Het vereist dat `/readyz` HTTP 200 retourneert en dat WebSocket transport van OmniRoute beschikbaar is. Het onderzoekt `account/read` en rapporteert een aanmeldingsvereiste als bekend is dat de CLI is uitgelogd. Een onbesliste accounttest kan nog steeds een groene test opleveren.
+3. Voer de verbindingstest uit nadat u zich heeft aangemeld. Het vereist dat `/readyz` HTTP 200 retourneert en OmniRoute's WebSocket transport beschikbaar is. Het onderzoekt `account/read` en rapporteert een aanmeldingsvereiste als bekend is dat de CLI is uitgelogd. Een onbesliste accounttest kan nog steeds een groene test opleveren.
 
 Het dashboard ondermijnt nooit een gezonde bestaande `~/.codex/auth.json` — het schrijft alleen als het bestand afwezig is of als het token verouderd is (er wordt altijd een back-up gemaakt).
 
@@ -59,13 +59,13 @@ Het dashboard ondermijnt nooit een gezonde bestaande `~/.codex/auth.json` — he
 
 Open** Gebruik → Providerlimieten** om de gebruiksperioden van het ingelogde Codex App Server-account, het betaalde tegoed en het geresettegoed te bekijken indien verstrekt door Codex. Dit werkt ook voor Codex verbindingen die expliciet zijn geconfigureerd om het App Server-transport te gebruiken. Meld u aan bij het dashboard en selecteer en bevestig vervolgens een banktegoed in de kredietkiezer om de gebruikslimieten van het App Server-account opnieuw in te stellen. API klanten hebben een managementreferentie nodig om banktegoeden te vermelden of in te wisselen. App Server-versies of -accounts waarin de gegevens over het opnieuw instellen van het krediet ontbreken, kunnen een telling weergeven zonder een reset aan te bieden.
 
-Een bevestigde reset wist OmniRoute's lokale quota-afkoelperiode voor de verbinding niet standaard: de afkoelperiode loopt tot het einde. Schakel de `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` -functievlag in om deze te wissen, en de Codex quota-family model-vergrendeling van de verbinding, zodra een nieuwe lezing van dezelfde daemon en hetzelfde account meldt dat normaal gebruik weer is toegestaan.
+Een bevestigde reset wist OmniRoute's lokale quota-cooldown voor de verbinding niet standaard: de cooldown loopt tot het einde. Schakel de `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` -functievlag in om deze te wissen, en de Codex quota-family model-vergrendeling van de verbinding, zodra een nieuwe lezing van dezelfde daemon en hetzelfde account meldt dat normaal gebruik weer is toegestaan.
 
 ### Aanhoudende modus
 
 Stuur `persistent_mode: true` (of `reasoning.effort: "persistent"`) naar `POST /v1/responses` om een beurt maximaal 24 uur te laten duren. De app-server moet Codex CLI 0.178.0 of nieuwer draaien, aangemeld zijn en `persistent` vermelden als een van de ondersteunde inspanningen van het model. Anders mislukt het verzoek met een `persistent_*` foutcode voordat de beurt begint.
 
-Voeg bij een niet-streamingverzoek `background: true` toe om een antwoord-ID terug te krijgen terwijl de beurt doorgaat. Gebruik dat ID om de status te lezen, de beurt te annuleren of te sturen. Zie [Achtergrond- en aanhoudende reacties](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Verstuur het verzoek met `stream: true`. Een niet-streaming verzoek met `background: true` mislukt met 502 terwijl de beurt blijft lopen, en een lopende beurt kan nog niet door id worden gelezen, geannuleerd of gestuurd. Zie [Achtergrond en aanhoudende reacties](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Implementatiescenario's
 

@@ -54,7 +54,7 @@ Când `includeBodies` este activat, preferați o cadență la nivel de minute, c
 
 ### Sarcini utile (indemnizații și completări)
 
-În mod implicit, exportul conține doar câmpurile rezumate din Jurnalele** listă** spectacole. Pornind** Exportați solicitări și răspunsuri** (`includeBodies`) livrează, de asemenea, ceea ce jurnalele** detaliu** panoul afișează pentru fiecare apel:
+În mod implicit, exportul conține doar câmpurile rezumate din Jurnalele** listă** spectacole. Pornire** Exportați solicitări și răspunsuri** (`includeBodies`) livrează, de asemenea, ceea ce jurnalele** detaliu** panoul afișează pentru fiecare apel:
 
 | Domeniu                          | Ce ține                                                          |
 | -------------------------------- | ---------------------------------------------------------------- |
@@ -68,7 +68,11 @@ Când `includeBodies` este activat, preferați o cadență la nivel de minute, c
 | `pipeline_error`                 | Detaliu despre eroare la nivel de conductă pentru un apel eșuat  |
 | `bodies_truncated`               | Adevărat când orice câmp de deasupra lovește `maxBodyBytes`      |
 
-Acesta este conținut prompt, așa este** dezactivat implicit** și în mod deliberat o alegere în funcție de destinație. Ceea ce se livrează este ceea ce arată tabloul de bord, deoarece exportul și `getCallLogById` împărtășesc rezoluția detaliilor: încărcăturile utile sunt deja igienizate prin PII și secretate atunci când sunt scrise, iar un apel efectuat cu o cheie `noLog` API nu stochează nicio sarcină utilă, deci nu este nimic de exportat.
+Acesta este conținut prompt, așa este** dezactivat implicit** și în mod deliberat o alegere în funcție de destinație. Ceea ce se livrează este ceea ce arată tabloul de bord, deoarece exportul și `getCallLogById` partajează rezoluția detaliilor. Redactarea are loc atunci când un apel este înregistrat, nu atunci când este exportat:
+
+- **Acreditări:** câmpuri precum `api_key`, `authorization` și `password` sunt stocate ca `[REDACTED]`. O cheie lipită într-un prompt este text, nu un câmp, deci este stocată așa cum a fost introdusă.
+- **Date personale:** stocat ca primit implicit. Cu `PII_RESPONSE_SANITIZATION` activat, în `redact` (modul implicit) sau `block`, tipurile selectate în** Tabloul de bord → Settings → Security → PII masking** sunt mascate în cereri și răspunsuri. Numai `PII_REDACTION_ENABLED` nu este suficient: maschează cererea trimisă furnizorului, în timp ce cererea așa cum a trimis-o clientul și răspunsurile sunt stocate așa cum au primit. Activarea unui semnalizare nu modifică apelurile care sunt deja înregistrate.
+- **Chei fără jurnal:** un apel efectuat cu o cheie `noLog` API nu stochează nicio sarcină utilă, deci nu există nimic de exportat.
 
 Încărcările utile sunt citite pe rând din artefactul sistemului de fișiere, astfel încât hidratarea rulează numai pentru destinațiile care au solicitat-o. Un artefact lipsă sau corupt își exportă rezumatul cu încărcături utile nule, în loc să eșueze lotul și să blocheze cursorul.
 

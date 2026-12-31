@@ -59,7 +59,9 @@ Huomaa: yleisiä ohimeneviä lauseita, kuten**`rate limit`** / `429` käsitellä
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - Ottelu on a** alamerkkijono, jossa kirjainkoolla ei ole merkitystä** etsi vastausta** kehon** (`isAccountDeactivated`, `accountFallback.ts`).
-- Pysyvä `banned` -pääte laukeaa kiellettyyn signaalikappaleeseen missä tahansa HTTP tilassa** paitsi 408, 429 ja 5xx** (lyhytaikainen tila, joka lainaa vain kieltolauseketta, ei ole kielto), kautta `markAccountUnavailable` → `checkFallbackError`. Mitä kapeampi**`deactivated`** otsikko (`isActive=false` kun yhteydellä ei ole vara- API -näppäimiä) kirjoitetaan rivin `chatCore.ts` -polulla**HTTP 401/403** (luokiteltu kautta `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Huomaa, että `markAccountUnavailable()` -polku kirjoittaa _eri_ terminaalin tilan —**`expired`** — samalle `ACCOUNT_DEACTIVATED` signaalille ( `resolveTerminalConnectionStatus` kautta), joten sama kielto voi esiintyä joko `deactivated` tai `expired` riippuen siitä, mikä polku käsitteli vastauksen. (Vanhempi koodikommentti sanoo "kun 401-runko sisältää nämä merkkijonot" —, joka aliarvioi nykyisen toiminnan.)
+- A** sisäänrakennettu** avainsana lasketaan vain palveluntarjoajan omin sanoin. HTML sivu tulee välityspalvelimelta tai CDN ltä palveluntarjoajan edessä, joten se ei ole tuomio. Avainsana, joka toistuu vain lainausmerkkien välissä (`Unknown value: '...'`), ei myöskään ole yksi.** Mukautettu** avainsanoilla ei ole poikkeuksia.
+- Pysyvä `banned` -pääte laukeaa kiellettyyn signaalikappaleeseen missä tahansa HTTP tilassa** paitsi 408, 429 ja 5xx** (lyhytaikainen tila, joka lainaa vain kieltolauseketta, ei ole kielto), kautta `markAccountUnavailable` → `checkFallbackError`. Mitä kapeampi**`deactivated`** otsikko (`isActive=false` kun yhteydellä ei ole vara- API -näppäimiä) kirjoitetaan rivin `chatCore.ts` -polulla**HTTP 401/403** (luokiteltu kautta `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Huomaa, että `markAccountUnavailable()` -polku kirjoittaa _eri_ terminaalin tilan —**`expired`** — samalle `ACCOUNT_DEACTIVATED` signaalille ( `resolveTerminalConnectionStatus` kautta), joten sama ban voi ilmaantua joko `deactivated` tai `expired` riippuen siitä, mikä polku vastasi. (Vanhempi koodikommentti sanoo "kun 401-runko sisältää nämä merkkijonot" —, joka aliarvioi nykyisen toiminnan.)
 - `banned` yhteys jätetään valinnan ulkopuolelle kaikkialla, missä päätteiden tilat suodatetaan (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Soveltamisala — mitkä palveluntarjoajat tarkistetaan

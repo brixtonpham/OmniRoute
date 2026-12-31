@@ -10,6 +10,8 @@ OmniRoute ir trīs atšķirīgi, bet saistīti noturības mehānismi. Katram no 
 
 > Avots: [diagrams/resilience-3layers.mmd](../diagrams/resilience-3layers.mmd)
 
+<!-- -->
+
 > **Env-vs-informācijas paneļa prioritāte elastības pārslēgšanai.** Izvēles noturība pārslēdz no vides — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — tikai nodrošina _noklusējuma_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`). Būla vērtība saglabājās `resilienceSettings` (dashboard →** Iestatījumi → Resilience** / `PATCH /api/resilience`, saglabāts `key_value`) pārspēj env vērtību: normalizācija (`toBoolean`, `src/lib/resilience/settings/normalize.ts`) saglabā saglabāto Būla vērtību, kad vien tāda pastāv. Šāda env var iestatīšana uz `true` izvietošanai, kurā informācijas panelis jau ir saglabāts `false` tāpēc nekas nemainās. — pārslēdz slēdzi** Iestatījumi → Resilience** (vai notīriet saglabāto lauku).
 
 ## 1. Nodrošinātājs Circuit Breaker
@@ -84,7 +86,7 @@ Zem sliekšņa atrodas pakalpojumu sniedzējs** nē** uzskatīta par dzesēšanu
 
 - OAuth bāze: 5s
 - API atslēgas bāze: 3 s
-- API atslēga 429: dod priekšroku augšpus `Retry-After`/reset headers/parseable atiestatīšanas tekstam
+- API atslēga 429: dod priekšroku augšpus `Retry-After` /reset headers/parseable atiestatīšanas tekstam
 - Atkāpšanās: `baseCooldownMs * 2 ** failureIndex`
 
 **Atkārtota mēģinājuma aizkave katram pakalpojumu sniedzējam.** Pakalpojumu sniedzēja informācijas lapā ir a** Mēģiniet vēlreiz, aizkave** izvēlieties (Auto, 15s līdz 1h). Tas ietaupa `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, izmantojot `PATCH /api/resilience`). Ja ātruma ierobežojuma kļūda nesniedz ieteikumu par atkārtotu mēģinājumu augšup, šī vērtība aizstāj nodrošinātāja mērogoto atkāpšanos un atiestata `backoffLevel` uz 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Ierobežota ātruma kļūdas prioritāte, vispirms augstākā: augšējais atkārtotā mēģinājuma padoms, pēc tam katram savienojumam `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, pēc tam katra nodrošinātāja atkārtotā mēģinājuma aizkave, pēc tam env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, pēc tam mērogotā atkāpšanās. Auto noņem lauku. Tas ietekmē tikai ātruma ierobežojuma iemeslu, nevis gala stāvokļus.
@@ -111,7 +113,7 @@ Kiro binārie `reasoningContentEvent` kadri ar netukšu parakstu saglabā šo sp
 
 **Termināla stāvokļi (NOT atdzišana):**
 
-- `banned` — ko iestata aizliegta atslēgvārda/konta aizlieguma noteikšana (skatiet [BAN_DETECTION](../security/BAN_DETECTION.md) ). Augšupējie pieprasījuma atteikumi (`request_rejected`, piemēram, Anthropic OAuth 403 "Pieprasījums nav atļauts") nekad to neiestata: tie tiek skaitīti katram savienojumam un modelim un tiek izņemti no rotācijas ar pieaugošu atdzišanu, kas ierobežota līdz `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 h), vai atdzesē savienojumu, ja nav zināms modelis — `open-sse/services/requestRejectedStreak.ts`
+- `banned` — ko iestata aizliegta atslēgvārda/konta aizlieguma noteikšana (sk. [BAN_DETECTION](../security/BAN_DETECTION.md) ). Augšupējie pieprasījuma atteikumi (`request_rejected`, piemēram, Anthropic OAuth 403 "Pieprasījums nav atļauts") nekad to neiestata: tie tiek skaitīti katram savienojumam un modelim un tiek izņemti no rotācijas ar pieaugošu atdzišanu, kas ierobežota līdz `REQUEST_REJECTED_MAX_COOLDOWN_MS` (1 h), vai atdzesē savienojumu, ja nav zināms modelis — `open-sse/services/requestRejectedStreak.ts`
 - `expired` (pārejas uz termināli pēc ierobežotiem mēģinājumiem — `EXPIRED_RETRY_MAX = 3` ar eksponenciālu atkāpšanos —, lai pārejošas OAuth kļūdas varētu pašdziedināties, pirms konts tiek neatgriezeniski deaktivizēts)
 - `credits_exhausted`
 
@@ -206,10 +208,10 @@ Regresijas aizsargi: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/banke
 
 - TTL izšķirtspēja: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Jaunas tapas: `fill-first`, `priority` un `cost-optimized` piesprauž jaunu sesiju pirmajam piemērotajam kontam prioritāšu secībā (izlaižot kontus pēc to vienlaicības ierobežojuma), tāpēc zemākas prioritātes paliek tikai kļūmjpārlēcei. Citas konta stratēģijas piesprauž to vismazāk izmantotajam kontam (`startsNewSessionsOnLru()`).
+- Jaunas tapas: `fill-first`, `priority` un `cost-optimized` piesprauž jaunu sesiju pirmajam piemērotajam kontam prioritāšu secībā (izlaižot kontus pēc to vienlaicības ierobežojuma), tāpēc zemākas prioritātes paliek tikai kļūmjpārlēcei. `expiry-first` ar `expiryFirstOrder: "deadline"` piesprauž to kontam, kura kvota tiek atiestatīta vispirms. Citas konta stratēģijas un `expiry-first` noklusējuma `rate` secībā piesprauž to vismazāk izmantotajam kontam (`startsNewSessionsOnLru()`).
 - Galvenes izvilkšana (vispārējs, jebkurš nodrošinātājs): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Noturīgs tapu galds: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
-- Iestatījums: `sessionAffinityTtlMs` (globālais TTL ms, `0` atspējo) — `src/lib/db/settings.ts`. Pārdēvēts no Codex-only `codexSessionAffinityTtlMs`, veicot migrāciju `124_generic_session_affinity_ttl.sql`, kas pārņem jebkuru iepriekš konfigurētu Codex TTL kā jauno noklusējuma vērtību.
+- Iestatījums: `sessionAffinityTtlMs` (globālais TTL ms, `0` atspējo) — `src/lib/db/settings.ts`. Pārdēvēts no Codex-only `codexSessionAffinityTtlMs` ar migrāciju `124_generic_session_affinity_ttl.sql`, kas pārņem jebkuru iepriekš konfigurētu Codex TTL kā jauno noklusējuma vērtību.
 
 Pirms #7274 `resolveSessionAffinityTtlMs()` tika stingri savienots ar `0` visiem pakalpojumu sniedzējiem, izņemot `codex`, tāpēc TTL iestatījumam (un sesijas galvenēm) nekur citur nebija nekādas ietekmes, lai gan piespraušanas mehānisms un galvenes izvilkšana jau bija pakalpojumu sniedzēja agnostiķis. Labojums noņēma šo agrīno atgriešanos; TTL tagad vienādi attiecas uz katru pakalpojumu sniedzēju, kad tas globāli iestatīts virs `0`.
 
@@ -221,7 +223,7 @@ Trīs sesijas radniecības galvenes nekad netiek pārsūtītas, jo — izpildīt
 
 **Mērķis:** kad konts atbild ar atsaukšanas klasi 401 (`token_invalidated`, `token_revoked`, noraidīts atsvaidzināšanas marķieris, deaktivizēts konts), noklusējuma maršrutētājs atkārto pieprasījumu nākamajā kontā. OAuth sēdvietām, kurām ir viena augšpuses darbvieta (piemēram, vairākas ChatGPT Business/Team sēdvietas), tiek atskaņota saruna, kas sākās atsauktajā sēdvietā tās pašas darbvietas brāļa sēdeklī. Operatori, kuri labprātāk izmantos 401, var ierobežot vai izslēgt šo kļūmjpārlēci.
 
-- Iestatījums: `revokedCredentialFailover: { mode, providers }` — `mode` ir `any-account` (noklusējums), `other-workspace` (izlaist kontus ar to pašu `providerSpecificData.workspaceId`, vērtība Codex tiek nosūtīta kā `chatgpt-account-id`) vai `none` (nav cita pakalpojumu sniedzēja konta; klients saņem 401). `providers` ignorē `mode` pēc pakalpojumu sniedzēja id. Shēma: `src/shared/validation/settingsSchemas.ts`; Izšķirtspēja: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
+- Iestatījums: `revokedCredentialFailover: { mode, providers }` — `mode` ir `any-account` (noklusējums), `other-workspace` (izlaist kontus ar to pašu `providerSpecificData.workspaceId`, vērtība Codex tiek nosūtīta kā `chatgpt-account-id`) vai `none` (nav cita pakalpojumu sniedzēja konta; klients saņem 401). `providers` ignorē `mode` katram nodrošinātāja ID. Shēma: `src/shared/validation/settingsSchemas.ts`; Izšķirtspēja: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
 - Izpilde: `src/sse/handlers/chat/revokedCredentialFailover.ts` (klasifikators un pieprasījuma tvēruma aizsargs), pievienots `handleSingleModelChat` `src/sse/handlers/chat.ts`. Kombinētajam mērķim, ko aizsargs bloķē, tiek lokāli atbildēts ar `revoked_credential_failover_blocked`— pieprasījuma tvēruma kodu, tāpēc konts, kuru tas nekad nav sastādījis, netiek atdzesēts.
 - Mainās tikai pieprasījuma kļūmjpārlēce. Atsauktais konts joprojām ir atzīmēts ar `markAccountUnavailable` un atsvaidzināšanas ceļu, kā iepriekš, un vēlākais pieprasījums tiek maršrutēts kā parasti. Konti bez darbvietas ID nekad netiek uzskatīti par koplietojamiem kontiem; izmantojiet `none`, ja tas ir pārāk pieļaujams.
 
@@ -233,7 +235,7 @@ Regresa aizsargs: `tests/unit/revoked-credential-failover.test.ts`.
 
 **Mērķis:** nodrošiniet ilgstošas ekskluzīvas savienojuma īpašumtiesības klientiem, kuriem ir nepieciešams stingrs maršrutēšanas žogs pāri pieprasījumiem. Tas atšķiras no sesijas radniecības, kas ir mīksta nepārtrauktības izvēle: ekskluzīva noma saglabā dzīves cikla stāvokli SQLite, nodrošina globālu aktīvā īpašnieka un aktīvā savienojuma unikalitāti un noraida novecojušu ģenerēšanu pirms pakalpojumu sniedzēja nosūtīšanas.
 
-Funkciju var izvēlēties katrai API atslēgai. Pārvaldītajai atslēgai ir jābūt `lease:exclusive` tvērumam un precīzam `allowedConnections` sarakstam, kas nav tukšs. Jebkurš HTTP klients var izmantot dzīves cikla galapunktu; nav nepieciešams klienta nosaukums, lietotāja aģents, nodrošinātājs, OAuth metode vai modelis. Nomas līgumam pieder savienojums, nevis modelis, tāpēc modeļa maiņa saglabā saistošo spēku, kamēr savienojums joprojām ir piemērots. Parasta modeļa, kvotas, veselības stāvokļa, atdzišanas un atļaušanas saraksta noteikumi paliek autoritatīvi un var pāriet to pašu paaudzi uz citu bezmaksas piemērotu savienojumu.
+Funkciju var izvēlēties katrai API atslēgai. Pārvaldītajai atslēgai ir jābūt `lease:exclusive` tvērumam un nepārprotamam `allowedConnections` sarakstam, kas nav tukšs. Jebkurš HTTP klients var izmantot dzīves cikla galapunktu; nav nepieciešams klienta nosaukums, lietotāja aģents, nodrošinātājs, OAuth metode vai modelis. Nomas līgumam pieder savienojums, nevis modelis, tāpēc modeļa maiņa saglabā saistību, kamēr savienojums joprojām ir piemērots. Parasta modeļa, kvotas, veselības stāvokļa, atdzišanas un atļaušanas saraksta noteikumi paliek autoritatīvi un var pāriet to pašu paaudzi uz citu bezmaksas piemērotu savienojumu.
 
 Dzīves cikls ir `POST /api/v1/session-leases` ar JSON darbībām `acquire`, `renew` un `release`. Pārvaldītie secinājumu pieprasījumi uzrāda necaurspīdīgo `X-OmniRoute-Lease-Owner` vērtību un precīzu `X-OmniRoute-Lease-Generation`. Īpašnieks izmanto `vlo_` kam seko 43 base64url rakstzīmes; tiek saglabāts tikai tā SHA-256 hash. Katrs galīgais nosūtīšanas žogs saista arī autentificēto API taustiņu ID un aktīvo savienojumu ID. Nomas kontroles galvenes tiek noņemtas no žurnāliem, saglabātajiem pieprasījumu momentuzņēmumiem un iepriekšējās izpildītāja galvenes.
 
@@ -362,6 +364,8 @@ Abonēšanas konti (GLM, MiniMax utt.) bieži vien pieņem tikai ~ 1–3 vienlai
 
 Katrs pakalpojumu sniedzēja savienojums var deklarēt `max_concurrent` griestus (`provider_connections.max_concurrent`, kas iestatīts savienojumā modāls / API / DB). Atstājiet to tukšu bez ierobežojumiem. Šī ir vienīgā poga, kas vada serializācijas slāni zem — iestata to uz konta reālo vienlaicību (piemēram GLM ~ 1, MiniMax ~ 2).
 
+Kombinācijā ar sakārtotu stratēģiju mērķis, kura visi savienojumi ir ierobežoti, tiek novirzīts, kamēr cits mērķis var apkalpot pieprasījumu. Ja darbībā nav norādīts savienojums, pakalpojumu sniedzēja konta stratēģija izvēlas savienojumus, kuriem joprojām ir slots. Ja neviens nevar vai ja kombinācijai ir viens mērķis, darbība, kurā nav nosaukts savienojums, gaida slotu. Darbība, kurā tiek nosaukts savienojums vai stratēģija tiek paplašināta līdz vienam mērķim katram savienojumam, negaida, ja vien tā nodrošinātājam nav sava konta rinda: ja katrs solis tiek izlaists šādā veidā, atbilde ir `429 concurrency_limited`. Ja kombinācijā ir `queueDepth` virs `0`, abu veidu soļi pagaida līdz `queueTimeoutMs`, lai izveidotu slotu, pirms kombinācija turpinās.
+
 ### Vienlaicības ierobežojumi katram modelim (`modelConcurrency`)
 
 Savienojums savā `rateLimitOverrides` kartē var papildus deklarēt precīzus katra modeļa vienlaicīguma griestus:
@@ -379,7 +383,7 @@ Iestatiet to savienojuma modālā (** Likmes ierobežojums ignorē → Vienlaic�
 
 - **Visā savienojumā salīdzinājumā ar modeli:** `maxConcurrent` joprojām ir koplietošanas savienojuma griesti. Ja tiek piemēroti abi, abi vārti tiek iegūti atomiski tajos pašos saliktajos vārtos (`global → provider → account → model`); efektīva rīcība ir stingrāka piemērojamā robeža.
 - **Precīza modeļa un atslēgas atbilstība:** galvenais ir modeļa virkne, kas tiek nodota izpildītājam pēc maršrutēšanas izšķirtspējas — parasti tukšais augšpus modeļa ID (`glm-5`), nevis klienta puses `provider/model` aizstājvārds (`zai/glm-5` neatbilst `glm-5`). Vērtības ir pozitīvu veselu skaitļu vienlaicīga pieprasījuma griesti.
-- **Vietējā rinda, bez atklāšanas:** lieko pieprasījumu rinda lokāli ar esošo queue/timeout semantiku (ierakstītas `SEMAPHORE_TIMEOUT` / `SEMAPHORE_QUEUE_FULL` uzņemšanas kļūdas). OmniRoute neatklāj vai neizsecina augšupējo politiku. — tā ievieš precīzus operatora konfigurētos griestus. Piesātināta modeļa vārti nekad neatspējo pakalpojumu sniedzēju un nerada pastāvīgu modeļa bloķēšanu; augšpus 429/cooldown/fallback uzvedība joprojām ir kļūdas bloķētājs.
+- **Vietējā rinda, bez atklāšanas:** lieko pieprasījumu rinda lokāli ar esošo queue/timeout semantiku (ierakstītas `SEMAPHORE_TIMEOUT` / `SEMAPHORE_QUEUE_FULL` uzņemšanas kļūdas). OmniRoute neatklāj vai neizsecina augšupvērsto politiku. — tā ievieš precīzus operatora konfigurētos griestus. Piesātināta modeļa vārti nekad neatspējo pakalpojumu sniedzēju un nerada pastāvīgu modeļa bloķēšanu; augšpus 429/cooldown/fallback uzvedība joprojām ir kļūdas bloķētājs.
 - **Katram savienojumam, katram procesam:** vāciņi ir katram datu bāzes savienojumam un tiek turēti atmiņā, tāpēc divi savienojumi, kas atkārtoti izmanto vienu un to pašu augšupējo API taustiņu, nesaskaņojas viens ar otru.
 - **Nekonfigurēts nozīmē nemainīts:** izlaižot karti (vai atstājot informācijas paneļa lauku tukšu), modeļa vārti netiek pievienoti. Konfigurācijas piemērs, nenosakot nekādu universālo pakalpojumu sniedzēja ierobežojumu:
 
@@ -388,19 +392,34 @@ glm-5=1
 glm-4.7=3
 ```
 
+### Ikdienas pieprasījuma ierobežojums vienam savienojumam (`rpd`)
+
+`rateLimitOverrides.rpd` nosaka, cik tērzēšanas pieprasījumu savienojums nosūta dienā. Iestatiet to savienojuma modālā (** Likmes ierobežojums ignorē → RPD** ) vai caur API; `0` vai tukšs lauks nozīmē bez vāciņa:
+
+```json
+{ "rateLimitOverrides": { "rpd": 200, "rpdResetMode": "fixed", "rpdResetTime": "08:30" } }
+```
+
+- **Atiestatīt:** `rolling` (noklusējums) skaita pēdējās 24 stundas; `fixed` sāk jaunu dienu ar `rpdResetTime` (UTC, noklusējuma `00:00`).
+- **Logs:** `rpdWindowHours` (1–24, noklusējuma vērtība 24) saīsina periodu, ko aptver vāciņš. Rolling skaita, ka daudzas stundas atpakaļ. Fiksētais skaits šāda garuma logus no `rpdResetTime` un sākas tur katru dienu: `5` no `00:00` tiek atiestatīts 05, 10, 15, 20 un 00 h.
+- **Kas skaitās:** iekļauti visi pakalpojumu sniedzējam nodotie tērzēšanas mēģinājumi, neveiksmīgie un informācijas paneļa modeļa testi. Pieprasījums, ko vietējā rinda noraida, atdod savu vietu.
+- **Pie vāciņa:** savienojums saņem `rate_limited_until` = nākamo atiestatīšanu, un pieprasījums tiek nosūtīts uz citu kontu vai kombinēto mērķi. Ja neviena vairs nav, klients saņem ātruma ierobežojuma kļūdu. Tas ir vietējais atteikums: nav slēdža atteices, nav modeļa bloķēšanas.
+- **Vāciņa maiņa** atceļ pauzi, ko vecais rakstīja, un saglabā skaitīšanu. Pakalpojumu sniedzēja noteiktais ilgāks dzesēšanas periods nekad netiek saīsināts vai atcelts.
+- **Restartēt:** Skaitļi tiek saglabāti `key_value` (nosaukumtelpā `rpdCounters`), kas tiek ierakstīti 15 sekunžu laikā un pēc izslēgšanas.
+
 ### Kvotas dalīšanas pieprasījuma serializācija
 
-Ja kvotas sadales nosūtīšanas mērķis ir savienojums, kas deklarē pozitīvu `max_concurrent`, tam tiek nosūtīti vienlaicīgi pieprasījumi** kontu** tiek serializēti, izmantojot katra savienojuma semaforu (taustiņu `qsconn:<connectionId>`): lieki pieprasījumi** gaidiet rindā** tā vietā, lai pārpludinātu kontu. Tā ir** neveiksmīgs** — piesātināta rinda vai taimauts turpinās bez slota, nevis nekad noraidītu nosūtāmu pieprasījumu. Pārslēgt** Iestatījumi → Noturība → Kvotas koplietošanas savienojuma vienlaicīgums** (`resilienceSettings.quotaShareConcurrencyLimit.enabled`, noklusējuma ieslēgts). Bez `max_concurrent` vāciņa uzvedība nemainās.
+Ja kvotas sadales nosūtīšanas mērķis ir savienojums, kas deklarē pozitīvu `max_concurrent`, tam tiek nosūtīti vienlaicīgi pieprasījumi** kontu** tiek serializēti, izmantojot katra savienojuma semaforu (atslēga `qsconn:<connectionId>`): lieki pieprasījumi** gaidiet rindā** tā vietā, lai pārpludinātu kontu. Tā ir** neveiksmīgs** — piesātināta rinda vai taimauts turpinās bez slota, nevis nekad noraidītu nosūtāmu pieprasījumu. Pārslēgt** Iestatījumi → Noturība → Kvotas koplietošanas viena savienojuma vienlaicīgums** (`resilienceSettings.quotaShareConcurrencyLimit.enabled`, noklusējuma ieslēgts). Bez `max_concurrent` vāciņa uzvedība nemainās.
 
 > Kvotas koplietošanas maršrutēšanas vārti (`selectQuotaShareTarget`, DRR + P2C) pati par sevi ir atvērti kļūmēm un tikai _atšķiras no prioritātēm_ at-cap savienojumam — ar viena savienojuma kopu, ko nevar stingri ierobežot, tāpēc šis semafors ir tas, kas faktiski satur plūdus.
 
-### Atkārtots mēģinājums pēc atdzišanas
+### Atkārtots mēģinājums kombinētajā režīmā
 
-Katrai kombinācijas stratēģijai (ja ir iespējota) pieprasījums, kas izkristalizētu 429 SHORT pārejošai atdzišanai, gaida to un tiek nosūtīts atkārtoti, nevis atgriež 429 — tas attiecas uz Gemini klases TPM/RPM logiem (~ 60s atkārtots mēģinājums pēc) vairāku modeļu kombinācijas, piemēram, ķemmes 2 mērķa trāpīšanas ātrums katram modelim. Ierobežo `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`)** Iestatījumi → Resilience** . Tas nekad negaida `quota_exhausted` (bloķēts līdz pusnaktij) vai auth/not-found iemeslu dēļ. Ja ir iestatīts `comboTimeoutMs`, gaidīšana, kas nevar beigties pirms šī termiņa, nesākas (#18998): kombinācija atbild uzreiz ar termināla atbildi, nevis `COMBO_TIMEOUT` 504.
+Katrai kombinācijas stratēģijai (ja ir iespējota) pieprasījums, kas izkristalizētu 429 SHORT pārejošai atdzišanai, gaida to un tiek nosūtīts atkārtoti, nevis atgriež 429 — tas attiecas uz Gemini klases TPM/RPM logiem (~ 60s atkārtots mēģinājums pēc) vairāku modeļu kombinācijas, piemēram, ķemmes 2 mērķa trāpīšanas ātrums katram modelim. Ierobežo `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`)** Iestatījumi → Resilience** ; `COMBO_COOLDOWN_WAIT_*` env vars iestata noklusējuma iestatījumus, līdz tur tiek saglabāta vērtība. Tas nekad negaida `quota_exhausted` (bloķēts līdz pusnaktij) vai auth/not-found iemeslu dēļ. Ja ir iestatīts `comboTimeoutMs`, gaidīšana, kas nevar beigties pirms šī termiņa, nesākas (#18998): kombinācija atbild uzreiz ar termināla atbildi, nevis `COMBO_TIMEOUT` 504.
 
-Kombinācijā var atteikties ar `config.comboCooldownWaitEnabled: false`. Tikai burtiskā `false` atspējo šīs koplietotās kombinētās gaidīšanas (pēc nosūtīšanas atdzesēšanas un pirmsnosūtīšanas circuit-open/model-lock gaidīšanas) un to gaidīšanas budžeta noildzes un grīdas pagarinājumu. Trūkst vai `true` saglabā globālo politiku; `true` nevar iespējot globāli atspējotu gaidīšanu. Skaidrs `targetTimeoutMs` joprojām uzvar. Šī atteikšanās nemaina atsevišķu vietējā Codex pagriežamo pirmsnosūtīšanas gaidīšanu.
+Kombinācijā var atteikties ar `config.comboCooldownWaitEnabled: false`. Tikai burtiskā `false` atspējo šīs koplietotās kombinētās gaidīšanas (pēc nosūtīšanas atdzesēšanas un pirmsnosūtīšanas circuit-open/model-lock gaidīšanas) un to gaidīšanas budžeta noildzes un grīdas pagarinājumu. Trūkst vai `true` saglabā globālo politiku; `true` nevar iespējot globāli atspējotu gaidīšanu. Skaidrs `targetTimeoutMs` joprojām uzvar. Šī atteikšanās nemaina atsevišķo vietējā Codex pagriežamo pirmsnosūtīšanas gaidīšanu.
 
-Tie paši vārti aptver pirmsnosūtīšanas gadījumu (#16319): ja katrs kombinācijas mērķis tiek izlaists pirms jebkāda mēģinājuma, jo tā modelis atrodas īsā pārejā bloķētā stāvoklī, nulles mēģinājuma ceļš gaida bloķēšanu zem tiem pašiem griestiem un tiek nosūtīts atkārtoti, tā vietā, lai atbildētu uz `503 ALL_TARGETS_SKIPPED` bez mājiena. Ja nav atļauts gaidīt (griesti, mēģinājums vai budžets ir izsmelts vai funkcija ir izslēgta), termināļa atbilde tiek atjaunināta uz `429 rate_limit_error` kas pārnēsā `retry_after` / `reset_at` no agrākās īslaicīgās slēdzenes derīguma termiņa beigām; Kvotas, autentifikācijas un neatrastas slēdzenes saglabā 503. izmantošanu bez mājiena.
+Tie paši vārti aptver pirmsnosūtīšanas gadījumu (#16319): ja katrs kombinācijas mērķis tiek izlaists pirms jebkāda mēģinājuma, jo tā modelis atrodas īsā pārejā bloķētā stāvoklī, nulles mēģinājuma ceļš gaida bloķēšanu zem tiem pašiem griestiem un tiek nosūtīts atkārtoti, tā vietā, lai atbildētu uz `503 ALL_TARGETS_SKIPPED` bez mājiena. Ja nav atļauts gaidīt (griesti, mēģinājums vai budžets ir izsmelts vai funkcija ir izslēgta), termināļa atbilde tiek atjaunināta uz `429 rate_limit_error` kas pārnēsā `retry_after` / `reset_at` no agrākās īslaicīgās slēdzenes derīguma termiņa beigām; Kvotas, autentifikācijas un neatrastas slēdzenes saglabā 503. mājienu bez mājiena.
 
 ```text
 #16319 · comboCooldownWait · pre-dispatch (attempts = 0)
@@ -741,7 +760,7 @@ Pakalpojumu sniedzēji `EGRESS_BUCKETED_LOCK_PROVIDERS` (atvērtā koda saime) t
 
 - **22 maršrutēšanas stratēģijas** (prioritāte, svērtais, apļveida, konteksta relejs, aizpildiet vispirms, p2c, nejaušs, vismazāk izmantots, izmaksu optimizēts, atiestatīts, atiestatīšanas logs, derīguma termiņš vispirms, slodze, kvotas svērtais, stingri nejaušs, automātisks, lkgp, kontekstam optimizēts, kešatmiņai optimizēts, sapludināšana) — [AUTO-COMBO.md](../routing/AUTO-COMBO.md)
 - **Reset-aware maršrutēšana** (v3.8.0) — piešķir prioritāti savienojumiem pēc kvotas atiestatīšanas laika.
-- **Fona režīma pasliktināšanās** — atbildes API `background: true` ir degradētas, lai sinhronizētu ar brīdinājumu.
+- **Fona režīma pasliktināšanās** — a Responses API pieprasījums, kas iziet cauri tērzēšanas pabeigšanai, zaudē `background: true` un tiek pabeigts sinhroni ar brīdinājumu žurnālā. Pakalpojumu sniedzēji, kas tieši izmanto Responses API to vēl neatbalsta: skatiet [sadaļu Traucējummeklēšana](../guides/TROUBLESHOOTING.md#responses-api-background-true-fails-or-is-ignored).
 - **Dinamiskā instrumentu ierobežojumu noteikšana** — atkāpjas no pakalpojumu sniedzējiem, kad tiek sasniegti rīku skaita ierobežojumi.
 - **Avārijas atkāpšanās** — kontrolē `OMNIROUTE_EMERGENCY_FALLBACK`; operatori var to ignorēt no funkciju karogu lapas bez restartēšanas. Kombinētie mērķi un automatizētās pārbaudes (informācijas paneļa konta pārbaude, kombinētā tiešraides pārbaude, novērtējumi) to nekad neņem, tāpēc testā tiek ziņots par paša pārbaudītā konta kļūdu.
 

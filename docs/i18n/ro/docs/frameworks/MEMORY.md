@@ -417,48 +417,45 @@ de chat — apelați-o dintr-un cron, dintr-o acțiune administrativă sau prin 
 integrare `MemoryConfig.autoSummarize` dacă aveți nevoie de compactare continuă.
 Pierderea datelor este ireversibilă: textul original este suprascris.
 
-## API REST
+## REST API
 
-Toate endpointurile necesită autentificare de administrare (`requireManagementAuth`).
+Toate punctele finale necesită autentificare de gestionare (`requireManagementAuth`).
 
-### Endpointuri de bază pentru memorie (existente + actualizate)
+### Puncte finale ale memoriei de bază ( + existent actualizat)
 
-| Metodă   | Cale                 | Descriere                                                                                                                                                                                    |
-| -------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/memory`        | Listă paginată cu filtre: `apiKeyId`, `type`, `sessionId`, `q`, `limit`, `page`, `offset`. Răspunsul include `stats.total`, `stats.tokensUsed`, `stats.hitRate`, `cacheStats`                |
-| `POST`   | `/api/memory`        | Creează o intrare (validată cu Zod: `content`, `key`, opțional `type`, `sessionId`, `apiKeyId`, `metadata`, `expiresAt`). Apelează `createMemory()`, care face upsert după `(apiKeyId, key)` |
-| `GET`    | `/api/memory/[id]`   | Preia o singură intrare după UUID                                                                                                                                                            |
-| `PUT`    | `/api/memory/[id]`   | Actualizează câmpurile intrării (`type`, `key`, `content`, `metadata`). Corp: `MemoryUpdatePutSchema`. Sincronizează și vectorul dacă sursa reprezentării embedding este disponibilă.        |
-| `DELETE` | `/api/memory/[id]`   | Șterge o intrare; o șterge și din `vec_memories` (D15), precum și din Qdrant în regim best-effort. Returnează 404 dacă lipsește.                                                             |
-| `GET`    | `/api/memory/health` | Rulează `verifyExtractionPipeline("health-check")` — ciclu complet creare→listare→ștergere. Returnează `{working, latencyMs, error?}`                                                        |
+| Metodă   | Cale                 | Descriere                                                                                                                                                                                                                                                                                                                                              |
+| -------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`    | `/api/memory`        | Lista paginată cu filtre: `apiKeyId`, `type`, `sessionId`, `q`, `limit`, `page`, `offset`. Răspunsul include `stats.total`, `stats.tokensUsed`, `stats.hitRate`, `cacheStats`                                                                                                                                                                          |
+| `POST`   | `/api/memory`        | Creați intrare (validat Zod: `content`, `key`, opțional `type`, `sessionId`, `apiKeyId`, `metadata`, `expiresAt`). Apelează `createMemory()` care ridică pe `(apiKeyId, key)`                                                                                                                                                                          |
+| `GET`    | `/api/memory/[id]`   | Preluați o singură intrare prin UUID                                                                                                                                                                                                                                                                                                                   |
+| `PUT`    | `/api/memory/[id]`   | Actualizați câmpurile de intrare (`type`, `key`, `content`, `metadata`, `apiKeyId`). Corp: `MemoryUpdatePutSchema`. De asemenea, sincronizează vectorul dacă sursa de încorporare este disponibilă. Returnează 400 când `apiKeyId` nu este o cheie existentă și 409 când un nou `apiKeyId` sau `key` se potrivește cu o altă memorie a aceleiași chei. |
+| `DELETE` | `/api/memory/[id]`   | Ștergeți o intrare; șterge, de asemenea, din `vec_memories` (D15) și Qdrant best-effort. Returnează 404 când lipsește.                                                                                                                                                                                                                                 |
+| `GET`    | `/api/memory/health` | Rulează `verifyExtractionPipeline("health-check")` — round-trip create → list → delete. Returnează `{working, latencyMs, error?}`                                                                                                                                                                                                                      |
 
-### Endpointuri noi ale motorului de memorie (planul 21)
+### Puncte finale noi ale motorului de memorie (planul 21)
 
-| Metodă | Cale                              | Descriere                                                                                                                                                                                                             |
-| ------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST` | `/api/memory/retrieve-preview`    | Simulare a `retrieveMemories` — returnează rezultate clasificate, cu scor, nivel și tokenuri. Corp: `RetrievePreviewSchema`. NU injectează și nu modifică memorii.                                                    |
-| `GET`  | `/api/memory/embedding-providers` | Listează furnizorii împreună cu modelele de embedding, indicând care dintre aceștia au configurată o cheie API.                                                                                                       |
-| `GET`  | `/api/memory/engine-status`       | Returnează starea completă a motorului: nivelul cuvintelor-cheie, rezoluția embeddingului, statisticile depozitului vectorial, starea Qdrant și configurația de reclasificare. Structură: `MemoryEngineStatusSchema`. |
-| `POST` | `/api/memory/summarize`           | Declanșează manual compactarea memoriei. Corp: `MemorySummarizeSchema` (`olderThanDays`, `apiKeyId?`, `dryRun`). Returnează `{candidates, tokensSaved}`.                                                              |
-| `POST` | `/api/memory/reindex`             | Declanșează reindexarea vectorială pentru memoriile cu `needs_reindex=1`. Corp: `MemoryReindexSchema` (`force`). Returnează `{started, pending}`.                                                                     |
+| Metodă | Cale                              | Descriere                                                                                                                                                                                                       |
+| ------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/api/memory/retrieve-preview`    | Dry Run of `retrieveMemories` — returnează rezultate clasate cu scor, nivel, jetoane. Corp: `RetrievePreviewSchema`. NOT injectează sau modifică amintirile.                                                    |
+| `GET`  | `/api/memory/embedding-providers` | Listează furnizorii cu modele de încorporare, indicând care au o cheie API configurată.                                                                                                                         |
+| `GET`  | `/api/memory/engine-status`       | Returnează starea completă a motorului: nivel de cuvinte cheie, rezoluție de încorporare, statistici ale magazinului de vectori, sănătate Qdrant, configurație de reclasare. Forma: `MemoryEngineStatusSchema`. |
+| `POST` | `/api/memory/summarize`           | Declanșați manual compactarea memoriei. Corp: `MemorySummarizeSchema` (`olderThanDays`, `apiKeyId?`, `dryRun`). Returnează `{candidates, tokensSaved}`.                                                         |
+| `POST` | `/api/memory/reindex`             | Trigger vector reindex pentru amintiri cu `needs_reindex=1`. Corp: `MemoryReindexSchema` (`force`). Returnează `{started, pending}`.                                                                            |
 
-### Endpointuri pentru setări
+### Setări puncte finale
 
-| Metodă | Cale                                    | Descriere                                                                                             |
-| ------ | --------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `GET`  | `/api/settings/memory`                  | Valoarea `MemorySettingsExtended` normalizată curentă (7 câmpuri noi + câmpuri moștenite)             |
-| `PUT`  | `/api/settings/memory`                  | Actualizează orice câmp din `MemorySettingsExtendedSchema` (12 câmpuri în total)                      |
-| `GET`  | `/api/settings/qdrant`                  | Setările Qdrant curente (`QdrantSettingsSchema`)                                                      |
-| `PUT`  | `/api/settings/qdrant`                  | Actualizează setările Qdrant. Corp: `QdrantSettingsUpdateSchema`. `apiKey` = șirul gol elimină cheia. |
-| `GET`  | `/api/settings/qdrant/health`           | Verificare a disponibilității instanței Qdrant configurate. Returnează `QdrantHealthResultSchema`.    |
-| `POST` | `/api/settings/qdrant/search`           | Test de căutare semantică în Qdrant. Corp: `QdrantSearchSchema` (`query`, `topK`).                    |
-| `POST` | `/api/settings/qdrant/cleanup`          | Elimină punctele Qdrant pentru memorii expirate / vechi.                                              |
-| `GET`  | `/api/settings/qdrant/embedding-models` | Listează modelele de embedding disponibile pentru Qdrant.                                             |
+| Metodă | Cale                                    | Descriere                                                                                            |
+| ------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `GET`  | `/api/settings/memory`                  | `MemorySettingsExtended` normalizat curent (7 câmpuri noi + moștenire)                               |
+| `PUT`  | `/api/settings/memory`                  | Actualizați orice câmp din `MemorySettingsExtendedSchema` (12 câmpuri în total)                      |
+| `GET`  | `/api/settings/qdrant`                  | Setări curente Qdrant (`QdrantSettingsSchema`)                                                       |
+| `PUT`  | `/api/settings/qdrant`                  | Actualizați setările Qdrant. Corp: `QdrantSettingsUpdateSchema`. `apiKey` = șirul gol elimină cheia. |
+| `GET`  | `/api/settings/qdrant/health`           | Sondă de viabilitate împotriva instanței Qdrant configurate. Returnează `QdrantHealthResultSchema`.  |
+| `POST` | `/api/settings/qdrant/search`           | Test de căutare semantică împotriva Qdrant. Corp: `QdrantSearchSchema` (`query`, `topK`).            |
+| `POST` | `/api/settings/qdrant/cleanup`          | Eliminați punctele Qdrant pentru amintirile expirate/vechi.                                          |
+| `GET`  | `/api/settings/qdrant/embedding-models` | Listați modelele de încorporare disponibile pentru Qdrant.                                           |
 
-Interogarea listei `/api/memory` acceptă fie paginarea bazată pe `page`
-(`parsePaginationParams`), **fie** valoarea brută `offset` — când `offset` este prezent,
-acesta are prioritate, iar pentru structura răspunsului este calculată o valoare `page`
-derivată.
+Interogarea listă `/api/memory` acceptă fie paginarea `page` -based (`parsePaginationParams`)** sau** `offset` — brut când `offset` este prezent, acesta are prioritate și se calculează un `page` derivat pentru forma răspunsului.
 
 ## Instrumente MCP (`open-sse/mcp-server/tools/memoryTools.ts`)
 
@@ -478,45 +475,39 @@ metadata?}` → încapsulează `createMemory()`. Acceptă doar cele 4 tipuri can
 
 Consultați [MCP-SERVER.md](./MCP-SERVER.md) pentru detalii despre transport și domeniul de aplicare.
 
-## Panou de control (Memory Studio)
+## Tabloul de bord (Memory Studio)
 
-`src/app/(dashboard)/dashboard/memory/page.tsx` este acum un **Studio cu 3 file**:
+`src/app/(dashboard)/dashboard/memory/page.tsx` este acum a** Studio cu 3 file** :
 
-### Filă: Memorii
+### Fila: Amintiri
 
-- Card conceptual (explicație restrângibilă „Cum funcționează”).
-- Listă în timp real, căutare și paginare (temporizare de 300 ms).
-- Filtru după tip (`factual` / `episodic` / `procedural` / `semantic` / toate).
-- Fereastră modală pentru adăugarea memoriei (cheie, conținut, tip).
+- Cartelă conceptuală (explicatorul pliabil „Cum funcționează”).
+- Listă în timp real, căutare și paginare (renunțate la 300 ms).
+- Tip filtru (`factual` / `episodic` / `procedural` / `semantic` / all).
+- Adaugă-memorie modal (cheie, conținut, tip).
 - Editare în linie (buton creion → `PUT /api/memory/[id]`).
-- Ștergere pentru fiecare rând (cu dialog de confirmare).
-- Export JSON al paginii curente; import JSON prin selectorul de fișiere.
-- Carduri cu statistici: `totalEntries`, `tokensUsed`, `hitRate`.
-- Butonul „Compactează intrările vechi” → `POST /api/memory/summarize` (simularea inițială afișează
-  numărul de candidați, apoi solicită confirmarea).
-- Un indicator verde/roșu pentru starea de funcționare, actualizat prin `GET /api/memory/health`.
+- Butonul „Atribuiți cheie” pe memoriile pe care nicio cheie API existentă nu le deține (`PUT /api/memory/[id]` cu `apiKeyId`).
+- Ștergeți pe rând (cu dialog de confirmare).
+- JSON exportul paginii curente; import JSON prin selector de fișiere.
+- Cărți statistice: `totalEntries`, `tokensUsed`, `hitRate`.
+- Butonul „Compact vechi” → `POST /api/memory/summarize` (execuția uscată arată mai întâi numărul de candidați, apoi confirmă).
+- Un punct de sănătate green/red condus de `GET /api/memory/health`.
 
-### Filă: Spațiu de testare
+### Filă: Loc de joacă
 
-- Câmp pentru interogare + selector de strategie (Exactă / Semantică / Hibridă) + buget de tokenuri.
-- „Simulează” → `POST /api/memory/retrieve-preview` — afișează rezultatele clasificate cu
-  `score`, `tier`, `tokens`, `vecScore`, `ftsScore`.
-- Panou de rezoluție care afișează ce sursă de încorporări / depozit vectorial a fost utilizat și
-  dacă s-a recurs la o variantă de rezervă.
+- Selector de strategie + de intrare de interogare (exact / semantic / hibrid) bugetul de simbol +.
+- „Simulați” → `POST /api/memory/retrieve-preview` — arată rezultate clasate cu `score`, `tier`, `tokens`, `vecScore`, `ftsScore`.
+- Panou de rezoluție care arată ce sursă de încorporare/magazin de vectori a fost utilizată și dacă a avut loc o rezervă.
 
-### Filă: Motor
+### Fila: Motor
 
-- Panou pentru starea motorului (indicator FTS5 pentru cuvinte-cheie, indicator pentru încorporări, indicator pentru depozitul vectorial,
-  indicator pentru starea Qdrant, indicator pentru reclasificare).
-- Butonul „Reindexează acum” → `POST /api/memory/reindex`.
-- Selector pentru sursa încorporărilor (automat / la distanță / static / transformatoare + comutatoare).
-- Card de configurare Qdrant (comutator de activare, gazdă/port/colecție/cheie, testarea conexiunii,
-  test de căutare semantică, curățare).
-- Card de configurare a reclasificării (comutator de activare, selector furnizor/model).
+- Panoul de stare a motorului (cuvânt cheie cip FTS5, cip de încorporare, cip de stocare vectorială, cip de sănătate Qdrant, cip rerank).
+- Butonul „Reindexați acum” → `POST /api/memory/reindex`.
+- Selector de sursă încorporat (commutări automate / la distanță / static / transformatoare + ).
+- card de configurare Qdrant (activare comutare, host/port/collection/key, conexiune de testare, test de căutare semantică, curățare).
+- Reclasează cardul de configurare (activare comutare, selector provider/model ).
 
-Setările pentru memorie și Qdrant sunt disponibile și în
-`/dashboard/settings → Memory & Skills` (`MemorySkillsTab.tsx`) pentru
-interfața de setări moștenită/globală.
+Setările de memorie și Qdrant se află, de asemenea, sub `/dashboard/settings → Memory & Skills` (`MemorySkillsTab.tsx`) pentru suprafața setărilor legacy/global.
 
 ## Memorare în cache
 

@@ -455,46 +455,43 @@ logikájából. Az adatvesztés egyirányú: az eredeti szöveg felülíródik.
 
 ## REST API
 
-Minden végpont kezelési hitelesítést igényel (`requireManagementAuth`).
+Minden végpont kezelési hitelesítést (`requireManagementAuth`) igényel.
 
-### Alapvető memóriavégpontok (meglévők + frissítettek)
+### Alapmemória-végpontok (a meglévő + frissítve)
 
-| Metódus  | Útvonal              | Leírás                                                                                                                                                                                                                                 |
-| -------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/memory`        | Lapozott lista a következő szűrőkkel: `apiKeyId`, `type`, `sessionId`, `q`, `limit`, `page`, `offset`. A válasz tartalmazza a `stats.total`, `stats.tokensUsed`, `stats.hitRate`, `cacheStats` mezőket                                 |
-| `POST`   | `/api/memory`        | Bejegyzés létrehozása (Zod által validálva: `content`, `key`, opcionálisan `type`, `sessionId`, `apiKeyId`, `metadata`, `expiresAt`). Meghívja a `createMemory()` függvényt, amely upsert műveletet végez az `(apiKeyId, key)` alapján |
-| `GET`    | `/api/memory/[id]`   | Egyetlen bejegyzés lekérése UUID alapján                                                                                                                                                                                               |
-| `PUT`    | `/api/memory/[id]`   | A bejegyzés mezőinek frissítése (`type`, `key`, `content`, `metadata`). Törzs: `MemoryUpdatePutSchema`. Ha elérhető a beágyazási forrás, a vektort is szinkronizálja.                                                                  |
-| `DELETE` | `/api/memory/[id]`   | Bejegyzés törlése; a `vec_memories` (D15) tárolóból és lehetőség szerint a Qdrantból is törli. Ha nem található, 404-es választ ad vissza.                                                                                             |
-| `GET`    | `/api/memory/health` | Futtatja a `verifyExtractionPipeline("health-check")` ellenőrzést — teljes létrehozás→listázás→törlés ciklus. Visszatérési érték: `{working, latencyMs, error?}`                                                                       |
+| Módszer  | Útvonal              | Leírás                                                                                                                                                                                                                                                                                                                  |
+| -------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/memory`        | Lapozott lista szűrőkkel: `apiKeyId`, `type`, `sessionId`, `q`, `limit`, `page`, `offset`. A válasz a következőket tartalmazza: `stats.total`, `stats.tokensUsed`, `stats.hitRate`, `cacheStats`                                                                                                                        |
+| `POST`   | `/api/memory`        | Bejegyzés létrehozása (Zod-validated: `content`, `key`, opcionális `type`, `sessionId`, `apiKeyId`, `metadata`, `expiresAt`). Meghívja `createMemory()`, ami felveszi a `(apiKeyId, key)`                                                                                                                               |
+| `GET`    | `/api/memory/[id]`   | A UUID egyetlen bejegyzésének lekérése                                                                                                                                                                                                                                                                                  |
+| `PUT`    | `/api/memory/[id]`   | Frissítse a beviteli mezőket (`type`, `key`, `content`, `metadata`, `apiKeyId`). Test: `MemoryUpdatePutSchema`. Szinkronizálja a vektort is, ha elérhető beágyazási forrás. 400-at ad vissza, ha `apiKeyId` nem létező kulcs, és 409-et, ha egy új `apiKeyId` vagy `key` megegyezik ugyanazon kulcs másik memóriájával. |
+| `DELETE` | `/api/memory/[id]`   | Bejegyzés törlése; törli `vec_memories` (D15) és Qdrant best-effort-ból is. 404-et ad vissza, ha hiányzik.                                                                                                                                                                                                              |
+| `GET`    | `/api/memory/health` | Futtatja `verifyExtractionPipeline("health-check")` — oda-vissza → lista létrehozása → delete parancsot. `{working, latencyMs, error?}` ad vissza                                                                                                                                                                       |
 
 ### Új memóriamotor-végpontok (21. terv)
 
-| Metódus | Útvonal                           | Leírás                                                                                                                                                                                                   |
-| ------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST`  | `/api/memory/retrieve-preview`    | A `retrieveMemories` próbaüzemű futtatása — pontszámmal, szinttel és tokenszámmal ellátott, rangsorolt eredményeket ad vissza. Törzs: `RetrievePreviewSchema`. NEM illeszt be és nem módosít memóriákat. |
-| `GET`   | `/api/memory/embedding-providers` | Felsorolja a beágyazási modellekkel rendelkező szolgáltatókat, jelezve, hogy melyikhez van konfigurálva API-kulcs.                                                                                       |
-| `GET`   | `/api/memory/engine-status`       | Visszaadja a motor teljes állapotát: kulcsszavas szint, beágyazás feloldása, vektortár-statisztikák, Qdrant-állapot, újrarangsorolási konfiguráció. Alak: `MemoryEngineStatusSchema`.                    |
-| `POST`  | `/api/memory/summarize`           | Manuálisan elindítja a memóriatömörítést. Törzs: `MemorySummarizeSchema` (`olderThanDays`, `apiKeyId?`, `dryRun`). Visszatérési érték: `{candidates, tokensSaved}`.                                      |
-| `POST`  | `/api/memory/reindex`             | Elindítja a `needs_reindex=1` értékű memóriák vektoros újraindexelését. Törzs: `MemoryReindexSchema` (`force`). Visszatérési érték: `{started, pending}`.                                                |
+| Módszer | Útvonal                           | Leírás                                                                                                                                                                    |
+| ------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST`  | `/api/memory/retrieve-preview`    | — `retrieveMemories` száraz futtatása. Test: `RetrievePreviewSchema`. NOT beilleszti vagy módosítja a memóriákat.                                                         |
+| `GET`   | `/api/memory/embedding-providers` | Felsorolja a beágyazott modellekkel rendelkező szolgáltatókat, jelezve, hogy melyek rendelkeznek konfigurált API kulccsal.                                                |
+| `GET`   | `/api/memory/engine-status`       | Visszaadja a motor teljes állapotát: kulcsszószint, beágyazási felbontás, vektortár statisztikái, Qdrant állapot, rerank konfiguráció. Forma: `MemoryEngineStatusSchema`. |
+| `POST`  | `/api/memory/summarize`           | Manuálisan indítsa el a memóriatömörítést. Test: `MemorySummarizeSchema` (`olderThanDays`, `apiKeyId?`, `dryRun`). `{candidates, tokensSaved}` adja vissza.               |
+| `POST`  | `/api/memory/reindex`             | Kioldó vektor-újraindex a memóriákhoz `needs_reindex=1` segítségével. Test: `MemoryReindexSchema` (`force`). `{started, pending}` értéket adja vissza.                    |
 
-### Beállítási végpontok
+### Végpontok beállításai
 
-| Metódus | Útvonal                                 | Leírás                                                                                                                       |
-| ------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `GET`   | `/api/settings/memory`                  | Az aktuális normalizált `MemorySettingsExtended` (7 új mező + örökölt mezők)                                                 |
-| `PUT`   | `/api/settings/memory`                  | A `MemorySettingsExtendedSchema` bármely mezőjének frissítése (összesen 12 mező)                                             |
-| `GET`   | `/api/settings/qdrant`                  | Aktuális Qdrant-beállítások (`QdrantSettingsSchema`)                                                                         |
-| `PUT`   | `/api/settings/qdrant`                  | A Qdrant-beállítások frissítése. Törzs: `QdrantSettingsUpdateSchema`. Az `apiKey` = üres karakterlánc eltávolítja a kulcsot. |
-| `GET`   | `/api/settings/qdrant/health`           | Élőségi próba a konfigurált Qdrant-példányon. Visszatérési érték: `QdrantHealthResultSchema`.                                |
-| `POST`  | `/api/settings/qdrant/search`           | Szemantikus keresési teszt a Qdranton. Törzs: `QdrantSearchSchema` (`query`, `topK`).                                        |
-| `POST`  | `/api/settings/qdrant/cleanup`          | Az elévült / régi memóriákhoz tartozó Qdrant-pontok eltávolítása.                                                            |
-| `GET`   | `/api/settings/qdrant/embedding-models` | A Qdranthoz elérhető beágyazási modellek listázása.                                                                          |
+| Módszer | Útvonal                                 | Leírás                                                                                                                  |
+| ------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `GET`   | `/api/settings/memory`                  | Jelenlegi normalizált `MemorySettingsExtended` (7 új mező, + örökölt)                                                   |
+| `PUT`   | `/api/settings/memory`                  | Bármely mező frissítése `MemorySettingsExtendedSchema` (összesen 12 mező)                                               |
+| `GET`   | `/api/settings/qdrant`                  | Jelenlegi Qdrant beállítások (`QdrantSettingsSchema`)                                                                   |
+| `PUT`   | `/api/settings/qdrant`                  | Frissítse Qdrant beállításokat. Test: `QdrantSettingsUpdateSchema`. `apiKey` = üres karakterlánc eltávolítja a kulcsot. |
+| `GET`   | `/api/settings/qdrant/health`           | Életesség-próba a konfigurált Qdrant példány ellen. `QdrantHealthResultSchema` adja vissza.                             |
+| `POST`  | `/api/settings/qdrant/search`           | Szemantikus keresési teszt Qdrant ellen. Törzs: `QdrantSearchSchema` (`query`, `topK`).                                 |
+| `POST`  | `/api/settings/qdrant/cleanup`          | Távolítsa el Qdrant pontokat a lejárt / régi emlékekért.                                                                |
+| `GET`   | `/api/settings/qdrant/embedding-models` | Sorolja fel Qdrant számára elérhető beágyazási modelleket.                                                              |
 
-Az `/api/memory` listázási lekérdezése támogatja a `page` alapú lapozást
-(`parsePaginationParams`) **vagy** a nyers `offset` értéket — ha az `offset`
-meg van adva, az élvez elsőbbséget, és a válasz szerkezetéhez egy származtatott
-`page` érték kerül kiszámításra.
+A `/api/memory` listalekérdezés támogatja a `page` -based lapozást (`parsePaginationParams`)** vagy** nyers `offset` — ha `offset` jelen van, elsőbbséget élvez, és egy származtatott `page` számítanak ki a válasz alakjára.
 
 ## MCP-eszközök (`open-sse/mcp-server/tools/memoryTools.ts`)
 
@@ -517,43 +514,37 @@ Az átvitellel és a hatókörrel kapcsolatos részletekért lásd az [MCP-SERVE
 
 ## Irányítópult (Memory Studio)
 
-A `src/app/(dashboard)/dashboard/memory/page.tsx` mostantól egy **3 lapos Studio**:
+`src/app/(dashboard)/dashboard/memory/page.tsx` most a** 3 lapos stúdió** :
 
 ### Lap: Emlékek
 
-- Koncepciókártya (összecsukható „Hogyan működik” magyarázat).
-- Valós idejű lista, keresés és lapozás (300 ms késleltetéssel).
-- Típusszűrő (`factual` / `episodic` / `procedural` / `semantic` / összes).
-- Emlék hozzáadására szolgáló modális ablak (kulcs, tartalom, típus).
-- Beágyazott szerkesztés (ceruzagomb → `PUT /api/memory/[id]`).
-- Törlés soronként (megerősítő párbeszédablakkal).
-- Az aktuális oldal JSON-exportja; JSON-import fájlválasztón keresztül.
+- Koncepciókártya (összecsukható „Hogyan működik” magyarázó).
+- Valós idejű lista, keresés és oldalszámozás (visszapattanás 300 ms).
+- Írja be a szűrőt (`factual` / `episodic` / `procedural` / `semantic` / all).
+- Add-memory modális (kulcs, tartalom, típus).
+- Soron belüli szerkesztés (ceruzagomb → `PUT /api/memory/[id]`).
+- "Kulcs hozzárendelése" gomb azokon a memóriákon, amelyek egyetlen létező API kulcs birtokában sem (`PUT /api/memory/[id]` a `apiKeyId`-vel).
+- Törlés soronként (megerősítő párbeszédpanelen).
+- az aktuális oldal JSON exportálása; JSON importálás fájlválasztón keresztül.
 - Statisztikai kártyák: `totalEntries`, `tokensUsed`, `hitRate`.
-- „Régiek tömörítése” gomb → `POST /api/memory/summarize` (először egy
-  próbaüzem jeleníti meg a jelöltek számát, majd megerősítést kér).
-- Egy zöld/piros állapotjelző pont, amelyet a `GET /api/memory/health` vezérel.
+- "Régi kompakt" gomb → `POST /api/memory/summarize` (a szárazonfutás először a jelöltek számát mutatja, majd megerősíti).
+- Egy green/red egészségügyi pont, amelyet `GET /api/memory/health` hajt.
 
 ### Lap: Játszótér
 
-- Lekérdezésbeviteli mező + stratégiaválasztó (Pontos / Szemantikus / Hibrid) + tokenkeret.
-- „Szimuláció” → `POST /api/memory/retrieve-preview` — rangsorolt találatokat
-  jelenít meg a következőkkel: `score`, `tier`, `tokens`, `vecScore`, `ftsScore`.
-- Feloldási panel, amely megmutatja, hogy mely beágyazási forrás / vektortár
-  került használatra, és hogy történt-e tartalékmegoldásra váltás.
+- Lekérdezés bemeneti + stratégia választó (pontos / szemantikus / hibrid) + token költségvetése.
+- "Szimulálás" → `POST /api/memory/retrieve-preview` — `score`, `tier`, `tokens`, `vecScore`, `ftsScore` paraméterekkel rangsorolt eredményeket jelenít meg.
+- Felbontási panel, amely megmutatja, hogy melyik beágyazási forrást/vektortárat használta, és hogy történt-e tartalék.
 
 ### Lap: Motor
 
-- Motorállapot-panel (kulcsszavas FTS5-jelvény, beágyazási jelvény,
-  vektortárjelvény, Qdrant-állapotjelvény, újrarangsorolási jelvény).
-- „Újraindexelés most” gomb → `POST /api/memory/reindex`.
-- Beágyazásiforrás-választó (automatikus / távoli / statikus / transformers + kapcsolók).
-- Qdrant-konfigurációs kártya (engedélyezési kapcsoló, gazdagép/port/gyűjtemény/kulcs,
-  kapcsolat tesztelése, szemantikus keresés tesztelése, tisztítás).
-- Újrarangsorolási konfigurációs kártya (engedélyezési kapcsoló, szolgáltató-/modellválasztó).
+- Motor állapotpanel (kulcsszó FTS5 chip, beágyazó chip, vektortároló chip, Qdrant egészségügyi chip, rerank chip).
+- "Újraindexelés most" gomb → `POST /api/memory/reindex`.
+- Beágyazó forrás választó (automatikus / távoli / statikus / transzformátorok + váltása).
+- Qdrant konfigurációs kártya (bekapcsolás engedélyezése, host/port/collection/key, kapcsolat tesztelése, szemantikus keresési teszt, tisztítás).
+- A konfigurációs kártya újrarangsorolása (kapcsoló engedélyezése, provider/model választó).
 
-A memória- és Qdrant-beállítások a
-`/dashboard/settings → Memory & Skills` (`MemorySkillsTab.tsx`) alatt is
-elérhetők a régi/globális beállítási felületen.
+A memória és Qdrant beállítások `/dashboard/settings → Memory & Skills` (`MemorySkillsTab.tsx`) alatt is megtalálhatók a legacy/global beállítási felületen.
 
 ## Gyorsítótárazás
 

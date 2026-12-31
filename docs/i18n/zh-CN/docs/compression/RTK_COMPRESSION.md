@@ -147,13 +147,13 @@ RTK 在两个相互独立的层级合并重复行：
 
 ## 结构渲染器（选择加入）
 
-工具结果可以通过其格式进行总结，而不是通过过滤器进行切割。默认情况下此功能处于关闭状态，并且需要以下所有功能：功能标志`OMNIROUTE_RTK_STRUCTURAL_RENDERERS_ENABLED` （请参阅[功能标志](../reference/FEATURE_FLAGS.md)）、 `rtkConfig.enableRenderers: true`、 `rtkConfig.applyToToolResults: true`以及压缩策略允许RTK的请求（ `safe`请求从不运行RTK，因此它永远不会到达此路径）。关闭其中任何一个后，输出的字节与传统管道相同。每个请求在压缩入口点读取一次该标志，并与请求一起传送到记忆密钥和压缩工作器；无法从`stepConfig`设置。
+工具结果可以通过其格式进行总结，而不是通过过滤器进行剪切。默认情况下此功能处于关闭状态，并且需要以下所有功能：功能标志`OMNIROUTE_RTK_STRUCTURAL_RENDERERS_ENABLED` （请参阅[功能标志](../reference/FEATURE_FLAGS.md)）、 `rtkConfig.enableRenderers: true`、 `rtkConfig.applyToToolResults: true`以及压缩策略允许RTK的请求（ `safe`请求从不运行RTK，因此它永远不会到达此路径）。关闭其中任何一个后，输出的字节与传统管道相同。每个请求在压缩入口点读取一次该标志，并与请求一起传送到记忆密钥和压缩工作器；无法从`stepConfig`设置。
 
 第一种格式是统一的`git diff` (`engines/rtk/renderers/gitDiff.ts`, `renderUnifiedDiff`)。它保留每个文件头、重要元数据（创建、删除、重命名、复制和模式更改的文件）、每个大块头和每个更改的行，添加根据整个输入计算的每个文件的`# +N -M`计数，并删除 blob id 和未更改的上下文。 Dispatch 位于`engines/rtk/renderers/structural.ts`中：
 
 - 它在任何过滤器、重复数据删除或截断之前在原始输出上运行。接受的摘要直接进入代币会计和原始输出保留。
 - 如果有的话，格式来自相关的 shell 命令 (`git diff` / `git show`)，否则来自第一行的 diff 签名。非 shell 工具、辅助文本和代码块永远不会路由到这里，但有一个例外：本机`Grep`工具（请参阅下面的“搜索匹配项”），按工具名称选择；在响应正文中，只有符合条件的`local_shell_call_output`才是。与以前一样，标记为`is_error: true`或携带`cache_control` Anthropic `tool_result`块将原封不动地返回。
-- 返回无法忠实总结的已识别差异**不变**：组合（合并）差异、冲突标记、二进制部分（`Binary files … differ`、 `GIT binary patch`）、声明行数不匹配的块、字差异输出（`--word-diff`、 `--color-words`或没有更改行的块）、截断的部分或尾随文本。当摘要超过`maxLinesPerResult` / `maxCharsPerResult` （在`effectiveMaxLines`的强度缩放之后，其永远不会低于一行，因此`0`的`maxLinesPerResult`在这里是一行预算，与传统路径上完全相同）或在令牌中不小于时，同样适用。
+- 返回无法忠实总结的已识别差异**不变**：组合（合并）差异、冲突标记、二进制部分（`Binary files … differ`、 `GIT binary patch`）、声明行数不匹配的块、字差异输出（`--word-diff`、 `--color-words`或没有更改行的块）、截断的部分或尾随文本。当摘要超过`maxLinesPerResult` / `maxCharsPerResult` （在`effectiveMaxLines`的强度缩放之后，它永远不会低于一行，因此`0`的`maxLinesPerResult`在这里是一行预算；在遗留路径上，它会削减任何超过一行的输出，但保留完整的头部和尾部）或在标记中不小于时，同样适用。
 - 分析上限：一行输入超过 512 个KiB、8,192 行或 16 KiB （UTF-8字节）会跳过解析器并使用旧版RTK；记录规则`rtk:structural:over-budget` ，以便可以测量发生率。
 - 与命令匹配的项目或全局过滤器、任何显式启用的过滤器或显式禁用的匹配过滤器都会保留旧路径。 `rtkConfig.renderers`允许列表与格式名称（`git-diff`、 `shell-grep`、 `git-status`、 `docker-logs`、 `json-output`、 `aws`、测试输出的运行程序名称以及下面的列表格式）进行匹配。
 
@@ -172,7 +172,7 @@ RTK 在两个相互独立的层级合并重复行：
 
 ### 搜索匹配项（`rg`、 `grep`、 `ag`、本机`Grep`）
 
-`renderSearchMatches` （`renderers/searchMatches.ts`，格式`shell-grep`）总结内容模式搜索输出，其中每一行都是`path:line:text` （`rg -n`， `grep -rn`）。每个文件，按照首次看到的顺序，它保留路径、匹配总数、前五个匹配逐字记录（包括行号）和`(+N omitted)`计数；一行`N matches in M files`标题打开摘要。该命令是从相关的 shell 调用（`rg`、 `grep`、 `ag`）中识别的，并且输出也必须像匹配列表一样打开，否则将运行旧路径。对于`rg`和`grep`该命令还必须要求提供行号（`-n`、 `--line-number`、 `--vimgrep`；最后一个`-n` / `-N` / `--no-line-number`获胜）：如果没有它们，数字前缀就是文件内容，而不是位置，因此输出返回不变。
+`renderSearchMatches` （`renderers/searchMatches.ts`，格式`shell-grep`）总结内容模式搜索输出，其中每一行都是`path:line:text` （`rg -n`， `grep -rn`）。每个文件，按照首次看到的顺序，它保留路径、匹配总数、前五个匹配逐字记录（包括行号）和`(+N omitted)`计数；一行`N matches in M files`标题可打开摘要。该命令是从相关的 shell 调用（`rg`、 `grep`、 `ag`）中识别的，并且输出也必须像匹配列表一样打开，否则将运行旧路径。对于`rg`和`grep`该命令还必须要求提供行号（`-n`、 `--line-number`、 `--vimgrep`；最后一个`-n` / `-N` / `--no-line-number`获胜）：如果没有它们，数字前缀就是文件内容，而不是位置，因此输出返回不变。
 
 本机`Grep`工具按其工具名称（不区分大小写）通过`structural.ts`中的`NATIVE_TOOL_ROUTES`进行路由，因为RTK从不在非 shell 工具上运行 shell 过滤器。内容模式输出以同样的方式总结；可选的`Found N matches`标头和`[Showing results with pagination = …]`页脚被逐字保留，因此信封得以保留。 `files_with_matches`、 count 和“无匹配项”输出不会像匹配列表一样打开并保留在旧路径上。
 
@@ -193,7 +193,7 @@ RTK 在两个相互独立的层级合并重复行：
 - **其他任何内容都会完整返回**，不交给遗留过滤器：失败、快照差异或堆栈跟踪、控制台或`stdout |`块、pytest 警告、覆盖率表、丢失或截断的摘要、详细的 Jest 标题、xdist 或监视模式输出、终端重画代码（光标移动、擦除行）、混合运行程序格式或不相加的计数。
 - 上面分析上限的输入仍然使用旧版RTK （上限记录`rtk:structural:over-budget`的测试命令）。
 
-**Repeated logs** （`docker logs`、 `docker compose logs`； `engines/rtk/renderers/repeatedLogs.ts`，格式名称`docker-logs`）。格式仅来自相关命令。渲染器将一系列字节相同、连续且常规的`>= 3`行（级别`TRACE`、 `DEBUG`、 `INFO`、 `NOTICE`，带有可选的 compose 前缀和时间戳）折叠到第一行加上`[N repetições omitidas]`，其中`N`是删除的行数。它使用旧版重复数据删除器使用的相同帮助器 (`identicalRunLength`) 来计算运行，其输出未更改。其他所有内容都按顺序逐字复制：诊断级别（`WARN`、 `ERROR`、 `FATAL`等）（即使重复）、例行行，从共享严重性词汇中提到故障词或携带结果（`started`、 `finished`、 `listening`等）、连续行（堆栈帧、有效负载、空行）以及拥有连续行的例行记录。由任何其他线分隔的两个突发将单独计数。已包含形状类似于省略标记的线条的输入是不明确的，并且会原封不动地返回，任何没有运行折叠的文本也是如此。
+**重复日志**（`docker logs`、 `docker compose logs`； `engines/rtk/renderers/repeatedLogs.ts`，格式名称`docker-logs`）。格式仅来自相关命令。渲染器将一系列字节相同、连续且常规的`>= 3`行（级别`TRACE`、 `DEBUG`、 `INFO`、 `NOTICE`，带有可选的 compose 前缀和时间戳）折叠到第一行加上`[N repetições omitidas]`，其中`N`是删除的行数。它使用旧版重复数据删除器使用的相同帮助器 (`identicalRunLength`) 来计算运行，其输出未更改。其他所有内容都按顺序逐字复制：诊断级别（`WARN`、 `ERROR`、 `FATAL`等）（即使重复）、例行行，从共享严重性词汇中提到故障词或携带结果（`started`、 `finished`、 `listening`等）、连续行（堆栈帧、有效负载、空行）以及拥有连续行的例行记录。由任何其他线分隔的两个突发分别计数。已包含形状类似于省略标记的线条的输入是不明确的，并且会原封不动地返回，任何没有运行折叠的文本也是如此。
 
 ### JSON (`json-output`, `aws`)
 
@@ -426,6 +426,8 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 
 两者都**头**和**尾巴**每个部分的内容都被保留；当截断开始时，中间内容将被删除。严重性行和与过滤器的`preserve.*Patterns`匹配的行保留在这些切片之外，并且`[rtk:truncated N lines]`标记在字符传递后重新计数，因此文本中的数字始终与缺少的数字匹配。
 
+当`maxLinesPerResult`等于`1`或更大时，缩放后的预算对于完整的头部和尾部来说太小，最终的上限会按比例缩小，直到它们适合（包括标记线）。严重性线仍然排在首位，因此包含许多严重性线的产出可能会比预算长。这行步骤总是留下第一行和最后一行，所以它的最小结果是三行；字符限制还可以进一步削减。 `0`保留完整的头部和尾部，并且过滤器自己的`headLines` / `tailLines`永远不会缩小。
+
 ### 哪些内容保留，哪些内容被删除
 
 | 内容                 | 最小的   | 标准     | 挑衅的   |
@@ -443,7 +445,7 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 - **结果线仍然存在。**退出状态行 (`exit code 0` / `exit code 1`)、大写状态标记（例如通过检查时打印的脚本）以及管道自己的`[rtk:...]` / `[dedup:...]` / `[ccr:...]` / `[COMPRESSED:...]`标记不受`dropPatterns`约束，始终由`includePatterns`保留，并且从不折叠（`severityVocabulary.ts:isOutcomeLine`，从`lineFilter.ts`调用）。详细的每个测试行（以`ok`结尾的每个测试行，或命名测试文件的`PASS`行）仍然是可删除的：这就是jest/cargo包含列表的用途。
 - **过滤器仅在其命令被确认时才能删除行。**过滤器选择也回落到过滤器自己的`match.patterns`，并且内容命中之一是置信度`0.25`。因此，行删除阶段（`includePatterns` / `dropPatterns` / `collapsePatterns`）需要检测器置信度`>= 0.5`或过滤器自己的`commands`模式与检测到的命令（`index.ts:258`， `filterLoader.ts:filterMatchesCommand`）相匹配。在较弱的证据上，过滤器仍然贡献其preserve/priority模式，它只是无法删除任何内容。
 - **每个文件都会忽略多文件结果。**连接多个文件（`--- path ---`、 `=== path ===`、 `<file path=...>`）的工具结果被分成多个段，每个段都保留自己的标头以及自己内容的切片，每个段都有自己的掉落计数（`smartTruncate.ts:splitFileSegments`）。少于两个标头意味着不会分割，因此单个文件读取永远不会被重新调整。
-- **非 shell 读取不限制一次内容检测器命中。**对于`read`/`glob`/`grep`风格的工具，在应用通用line/char上限 (`index.ts:isDocumentLikeRead`) 之前，分类需要两个对齐的内容模式。
+- **非 shell 读取不限于一次内容检测器命中。**对于`read`/`glob`/`grep`风格的工具，在应用通用line/char上限 (`index.ts:isDocumentLikeRead`) 之前，分类需要两个对齐的内容模式。
 
 ### 选择正确的强度
 
@@ -486,7 +488,7 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 }
 ```
 
-**以编程方式**:
+**以编程方式**：
 
 `rtkEngine` (`@omniroute/open-sse/services/compression/engines/rtk`) 是一个`CompressionEngine`并且没有`updateConfig`方法。通过注册表助手更新引擎的配置：
 
@@ -652,8 +654,8 @@ RTK_FILTER_LOADER: filter "my-filter" failed validation:
 1. **始终包含`tests[]`** —他们证明你的过滤器有效并防止回归
 2. **使用`matchOutput`进行短路**—如果单行讲述故事，则替换整个块
 3. **更喜欢`keep`而不是`strip`** —明确的“始终保留”规则比“始终删除”更安全
-4. **在所有 3 个强度级别进行测试**— `minimal`只会扩大线路预算，因此删除太多内容的过滤器在那里同样可见； `aggressive`应该仍然保留错误
-5. **使用`unless`字段**—保护短路“如果 X 存在则不触发”
+4. **在所有 3 个强度级别进行测试**— `minimal`只会扩大线路预算，因此删除太多的过滤器在那里同样可见； `aggressive`应该仍然保留错误
+5. **使用`unless`字段**—防护短路“如果 X 存在则不触发”
 
 ---
 

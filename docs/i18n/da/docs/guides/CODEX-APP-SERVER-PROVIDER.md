@@ -50,7 +50,7 @@ nødvendig.
 ## 3. Tilslut + log ind
 
 1. Tilføj en forbindelse til i dashboardet**OpenAI Codex (App-server)** . Ingen API nøgle eller token er påkrævet (det er en no-auth-udbyder — sidevognen ejer auth).
-2. Hvis sidevognens Codex CLI er** endnu ikke logget ind** , rapporterer forbindelsessundhedstjekket _"kører, men ikke logget på"_ (ikke en rød godkendelsesfejl). Bruge** Log ind med ChatGPT** : dette kører standard Codex device-OAuth i din browser og skriver derefter `~/.codex/auth.json` i den delte diskenhed via** Anvend godkendelse** (det samme login tjener både `codex` og `codex-app-server` udbyderne).
+2. Hvis sidevognens Codex CLI er** endnu ikke logget ind** , rapporterer forbindelsessundhedstjekket _"kører, men ikke logget på"_ (ikke en rød godkendelsesfejl). Bruge** Log ind med ChatGPT** : dette kører standard Codex device-OAuth i din browser og skriver derefter `~/.codex/auth.json` ind i den delte diskenhed via** Anvend godkendelse** (det samme login tjener både `codex` og `codex-app-server` udbyderne).
 3. Kør forbindelsestesten efter at have logget ind. Det kræver, at `/readyz` returnerer HTTP 200 og OmniRoute's WebSocket transport for at være tilgængelig. Den sonderer `account/read` og rapporterer et krav om tilmelding, hvis CLI vides at være logget ud. En inkonklusiv kontosonde kan stadig forlade testen grøn.
 
 Dashboardet lukker aldrig en sund eksisterende `~/.codex/auth.json` — det skriver kun, når filen er fraværende, eller dens token er forældet (en sikkerhedskopi tages altid).
@@ -65,7 +65,7 @@ En bekræftet nulstilling rydder ikke OmniRoute lokale kvoteafkøling for forbin
 
 Send `persistent_mode: true` (eller `reasoning.effort: "persistent"`) til `POST /v1/responses` for at lade en tur køre i op til 24 timer. App-serveren skal køre Codex CLI 0.178.0 eller nyere, være logget ind og angive `persistent` blandt modellens understøttede indsats. Ellers mislykkes anmodningen med en `persistent_*` fejlkode, før turen starter.
 
-På en ikke-streaming-anmodning skal du tilføje `background: true` for at få et svar-id tilbage, mens turen fortsætter. Brug det id til at læse status, annullere svinget eller styre det. Se [Baggrund og vedvarende svar](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Send anmodningen med `stream: true`. En ikke-streaming-anmodning med `background: true` mislykkes med 502, mens svinget bliver ved med at køre, og et kørende sving kan ikke læses, annulleres eller styres af id endnu. Se [Baggrund og vedvarende svar](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Implementeringsscenarier
 

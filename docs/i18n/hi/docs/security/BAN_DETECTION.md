@@ -59,7 +59,9 @@ Google क्लाउड कोड / Antigravity इसे `403 VALIDATION_REQU
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - मैच एक है** केस-असंवेदनशील सबस्ट्रिंग** प्रतिक्रिया पर खोजें** शरीर** (`isAccountDeactivated`, `accountFallback.ts`)।
+- ए** निर्मित में** कीवर्ड केवल प्रदाता के अपने शब्दों में गिना जाता है। एक HTML पृष्ठ प्रदाता के सामने प्रॉक्सी या CDN से आता है, इसलिए यह कोई निर्णय नहीं है। एक कीवर्ड जिसमें त्रुटि केवल उद्धरण चिह्नों (`Unknown value: '...'`) के बीच दोहराई जाती है, वह भी एक नहीं है।** रिवाज़** कीवर्ड का कोई अपवाद नहीं है.
 - स्थायी `banned` टर्मिनलीकरण किसी भी HTTP स्थिति पर प्रतिबंधित-सिग्नल बॉडी पर सक्रिय होता है** 408, 429 और 5xx को छोड़कर** (एक क्षणिक स्थिति जो केवल प्रतिबंध वाक्यांश को उद्धृत करती है वह प्रतिबंध नहीं है), `markAccountUnavailable` → `checkFallbackError` के माध्यम से। जितना संकरा**`deactivated`** लेबल (`isActive=false` जब कनेक्शन में कोई अतिरिक्त API कुंजी नहीं है) इनलाइन `chatCore.ts` पथ द्वारा लिखा जाता है**HTTP 401/403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` के माध्यम से वर्गीकृत)। ध्यान दें कि `markAccountUnavailable()` पथ एक _भिन्न_ टर्मिनल स्थिति — लिखता है**`expired`** समान `ACCOUNT_DEACTIVATED` सिग्नल के लिए — ( `resolveTerminalConnectionStatus` के माध्यम से), इसलिए वही प्रतिबंध `deactivated` या `expired` के रूप में सामने आ सकता है, यह इस बात पर निर्भर करता है कि किस पथ ने प्रतिक्रिया को संभाला है। (पुरानी कोड टिप्पणी कहती है "जब 401 बॉडी में ये तार होते हैं" — जो वर्तमान व्यवहार को कम करता है।)
 - एक `banned` कनेक्शन को हर जगह चयन से बाहर रखा गया है जहां टर्मिनल स्थितियाँ फ़िल्टर की जाती हैं (`isTerminalConnectionStatus`, कॉम्बो `QUOTA_BLOCKING_CONNECTION_STATUSES`)।
 
@@ -188,12 +191,12 @@ test-all को रखरखाव उपकरण के रूप में �
 
 ## स्रोत फ़ाइलें
 
-| विषय                                 | फ़ाइल                                                                                                         |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| सिग्नल तालिकाएँ + मिलान              | `open-sse/services/accountFallback.ts`                                                                        |
-| टर्मिनलीकरण / स्थायित्व              | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
-| स्वतः-अक्षम करने का दायरा            | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
-| इनलाइन वर्गीकरण                      | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
+| विषय                          | फ़ाइल                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| सिग्नल तालिकाएँ + मिलान         | `open-sse/services/accountFallback.ts`                                                                        |
+| टर्मिनलीकरण / स्थायित्व          | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
+| स्वतः-अक्षम करने का दायरा        | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
+| इनलाइन वर्गीकरण                | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
 | टर्मिनल-स्थिति पुनर्प्राप्ति अपवर्जन | `src/lib/quota/connectionRecovery.ts`                                                                         |
-| कस्टम-कीवर्ड रनटाइम लोड              | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
-| सेटिंग्स UI                          | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |
+| कस्टम-कीवर्ड रनटाइम लोड         | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
+| सेटिंग्स UI                      | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |

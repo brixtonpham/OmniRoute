@@ -51,7 +51,9 @@ Note: common transient phrases like**`rate limit`** / `429`由速率限制/连�
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -62,6 +64,7 @@ upstream error response
 ```
 
 - 这场比赛是一场**不区分大小写的子字符串**搜索响应**身体**（`isAccountDeactivated`， `accountFallback.ts`）。
+- 一个**内置**关键字仅计入提供者自己的字数。 HTML页面来自提供者前面的代理或CDN ，因此它不是一个判决。错误仅在引号 (`Unknown value: '...'`) 之间重复的关键字也不是一个。**风俗**关键词也不例外。
 - 永久`banned`终端化会在任何HTTP状态下对禁止信号体进行触发**408、429 和 5xx 除外**（仅引用禁令短语的短暂状态不是禁令），通过`markAccountUnavailable` → `checkFallbackError`。越窄**`deactivated`**标签（当连接没有备用API密钥时为`isActive=false` ）由内联`chatCore.ts`路径写入**HTTP 401 / 403** （通过`classifyProviderError` → `ACCOUNT_DEACTIVATED`分类）。注意`markAccountUnavailable()`路径写入_不同_终端状态—**`expired`** —对于相同的`ACCOUNT_DEACTIVATED`信号（通过`resolveTerminalConnectionStatus`），因此相同的禁令可以作为`deactivated`或`expired`出现，具体取决于处理响应的路径。 （较旧的代码注释说“当 401 主体包含这些字符串时” —低估了当前的行为。）
 - 在任何终端状态被过滤的地方（`isTerminalConnectionStatus`、组合`QUOTA_BLOCKING_CONNECTION_STATUSES`）， `banned`连接都会被排除在选择之外。
 

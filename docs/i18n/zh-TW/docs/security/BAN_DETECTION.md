@@ -57,7 +57,9 @@ Google雲代碼 / Antigravity將其傳回為`403 VALIDATION_REQUIRED`。這是**
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -68,6 +70,7 @@ upstream error response
 ```
 
 - 這場比賽是一場**不區分大小寫的子字串**搜尋回應**身體**（`isAccountDeactivated`， `accountFallback.ts`）。
+- 一個**內建**關鍵字僅計入提供者自己的字數。 HTML頁面來自提供者前面的代理人或CDN ，因此它不是一個判決。錯誤僅在引號 (`Unknown value: '...'`) 之間重複的關鍵字也不是一個。**風俗**關鍵字也不例外。
 - 永久`banned`終端化會在任何HTTP狀態下對禁止訊號體進行觸發**408、429 和 5xx 除外**（僅引用禁令短語的短暫狀態不是禁令），透過`markAccountUnavailable` → `checkFallbackError`。越窄**`deactivated`**標籤（當連接沒有備用API密鑰時為`isActive=false` ）由內聯`chatCore.ts`路徑寫入**HTTP 401 / 403** （透過`classifyProviderError` → `ACCOUNT_DEACTIVATED`分類）。注意`markAccountUnavailable()`路徑寫入_不同_終端狀態—**`expired`** —對於相同的`ACCOUNT_DEACTIVATED`訊號（透過`resolveTerminalConnectionStatus`），因此相同的禁令可以作為`deactivated`或`expired`出現，這取決於處理回應的路徑。 （較舊的程式碼註解說「當 401 主體包含這些字串時」 —低估了當前的行為。）
 - 在任何終端狀態被過濾的地方（`isTerminalConnectionStatus`、組合`QUOTA_BLOCKING_CONNECTION_STATUSES`）， `banned`連線都會被排除在選擇之外。
 

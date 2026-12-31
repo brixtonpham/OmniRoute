@@ -52,7 +52,9 @@ Not: gibi yaygın geçici ifadeler**`rate limit`** / `429` hız sınırı / bağ
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -63,7 +65,8 @@ upstream error response
 ```
 
 - Maç bir** büyük/küçük harfe duyarlı olmayan alt dize** yanıtta arama yapın** vücut** (`isAccountDeactivated`, `accountFallback.ts`).
-- Kalıcı `banned` terminalizasyonu, herhangi bir HTTP durumunda yasaklı bir sinyal gövdesine ateşlenir** 408, 429 ve 5xx hariç** (yalnızca bir yasaklama ifadesini alıntılayan geçici bir durum, bir yasaklama değildir), `markAccountUnavailable` → `checkFallbackError` aracılığıyla. Daha dar**`deactivated`** etiketi (bağlantıda yedek API anahtarı olmadığında `isActive=false` ), satır içi `chatCore.ts` yolu tarafından yazılır.**HTTP 401 / 403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` aracılığıyla sınıflandırılmıştır). `markAccountUnavailable()` yolunun bir _farklı_ terminal durumu — yazdığını unutmayın**`expired`** — aynı `ACCOUNT_DEACTIVATED` sinyali için ( `resolveTerminalConnectionStatus` aracılığıyla), dolayısıyla aynı yasak, yanıtı hangi yolun işlediğine bağlı olarak `deactivated` veya `expired` olarak ortaya çıkabilir. (Eski kod yorumu "401 gövdesi bu dizeleri içerdiğinde" — diyor ve bu da mevcut davranışı olduğundan az gösteriyor.)
+- A** yerleşik** anahtar kelime yalnızca sağlayıcının kendi kelimelerinde sayılır. Bir HTML sayfası, sağlayıcının önündeki bir proxy veya CDN gelir, dolayısıyla bu bir karar değildir. Hatanın yalnızca tırnak işaretleri arasında tekrarladığı bir anahtar kelime (`Unknown value: '...'`) de bir anahtar kelime değildir.** Gelenek** anahtar kelimelerin de istisnası yoktur.
+- Kalıcı `banned` terminalizasyonu, herhangi bir HTTP durumunda yasaklı bir sinyal gövdesine ateşlenir** 408, 429 ve 5xx hariç** (yalnızca bir yasaklama ifadesini alıntılayan geçici bir durum, bir yasaklama değildir), `markAccountUnavailable` → `checkFallbackError` aracılığıyla. Daha dar**`deactivated`** etiketi (bağlantıda yedek API anahtarı olmadığında `isActive=false` ), satır içi `chatCore.ts` yolu tarafından yazılır.**HTTP 401 / 403** ( `classifyProviderError` → `ACCOUNT_DEACTIVATED` aracılığıyla sınıflandırılmıştır). `markAccountUnavailable()` yolunun bir _farklı_ terminal durumu — yazdığını unutmayın**`expired`** — aynı `ACCOUNT_DEACTIVATED` sinyali için ( `resolveTerminalConnectionStatus` aracılığıyla), dolayısıyla aynı yasak, yanıtı hangi yolun işlediğine bağlı olarak `deactivated` veya `expired` olarak ortaya çıkabilir. (Eski kod yorumunda "bir 401 gövdesi bu dizeleri içerdiğinde" — ifadesi mevcut davranışı olduğundan az gösterir.)
 - Bir `banned` bağlantısı, terminal durumlarının filtrelendiği her yerde (`isTerminalConnectionStatus`, kombo `QUOTA_BLOCKING_CONNECTION_STATUSES`) seçimin dışında bırakılır.
 
 ## Kapsam — hangi sağlayıcılar taranır

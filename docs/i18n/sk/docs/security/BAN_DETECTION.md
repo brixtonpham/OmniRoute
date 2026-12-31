@@ -59,7 +59,9 @@ Poznámka: bežné prechodné frázy ako**`rate limit`** / `429` sú spracované
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - Zápas je a** podreťazec bez rozlišovania malých a veľkých písmen** hľadať v odpovedi** telo** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** vstavaný** kľúčové slovo sa počíta iba vo vlastných slovách poskytovateľa. Stránka HTML pochádza zo servera proxy alebo CDN pred poskytovateľom, takže nejde o verdikt. Kľúčové slovo, ktoré sa chyba opakuje iba medzi úvodzovkami (`Unknown value: '...'`), tiež nie je jedno.** Vlastné** kľúčové slová nemajú žiadnu výnimku.
 - Trvalá terminácia `banned` sa spustí na tele zakázaného signálu pri akomkoľvek stave HTTP** okrem 408, 429 a 5xx** (prechodný stav, ktorý uvádza iba zákazovú frázu, nie je zákazom), cez `markAccountUnavailable` → `checkFallbackError`. Tým užším**`deactivated`** štítok (`isActive=false` keď pripojenie nemá žiadne náhradné kľúče API ) je zapísaný vloženou cestou `chatCore.ts`**HTTP 401/403** (klasifikované cez `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Všimnite si, že cesta `markAccountUnavailable()` zapisuje _iný_ stav terminálu —**`expired`** — pre rovnaký signál `ACCOUNT_DEACTIVATED` (cez `resolveTerminalConnectionStatus`), takže rovnaký zákaz sa môže objaviť ako `deactivated` alebo `expired` v závislosti od toho, ktorá cesta spracovala odpoveď. (Starší komentár kódu hovorí „keď telo 401 obsahuje tieto reťazce“ — čo podhodnocuje aktuálne správanie.)
 - Pripojenie `banned` je vylúčené z výberu všade, kde sú filtrované terminálové stavy (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

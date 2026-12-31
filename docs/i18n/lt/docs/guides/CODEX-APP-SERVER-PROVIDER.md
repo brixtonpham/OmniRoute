@@ -65,7 +65,7 @@ Patvirtinus nustatymą iš naujo pagal numatytuosius nustatymus OmniRoute nepaš
 
 Siųskite `persistent_mode: true` (arba `reasoning.effort: "persistent"`) į `POST /v1/responses`, kad posūkis veiktų iki 24 valandų. Programos serveris turi paleisti Codex CLI 0.178.0 arba naujesnę versiją, būti prisijungęs ir nurodyti `persistent` tarp modelio palaikomų pastangų. Priešingu atveju užklausa nepavyksta, nes prieš prasidedant posūkiui pateikiamas `persistent_*` klaidos kodas.
 
-Jei norite gauti ne srautinio perdavimo užklausą, pridėkite `background: true` kad gautumėte atsakymo ID, kol eismas tęsis. Naudokite tą ID norėdami perskaityti būseną, atšaukti posūkį arba jį vairuoti. Žr. [Fonas ir nuolatiniai atsakymai](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Siųsti užklausą su `stream: true`. Ne srautinio perdavimo užklausa su `background: true` nepavyksta su 502, kol posūkis tęsiasi, o vykdomo posūkio dar negalima nuskaityti, atšaukti ar valdyti ID. Žr. [Fonas ir nuolatiniai atsakymai](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Diegimo scenarijai
 

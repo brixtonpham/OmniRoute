@@ -57,7 +57,7 @@ Dasbor tidak pernah merusak `~/.codex/auth.json` — yang sudah ada dan sehat, i
 
 ### Penggunaan akun dan kredit
 
-Membuka** Batasan Penyedia → Penggunaan** untuk melihat jendela penggunaan akun Codex App Server yang masuk, saldo kredit berbayar, dan kredit reset yang disimpan di bank ketika disediakan oleh Codex. Ini juga berfungsi untuk koneksi Codex yang dikonfigurasi secara eksplisit untuk menggunakan transportasi App Server. Masuk ke dasbor, lalu pilih dan konfirmasikan kredit yang disimpan di bank di pemilih kredit untuk mengatur ulang batas penggunaan akun Server Aplikasi. API klien memerlukan kredensial manajemen untuk mendaftarkan atau menebus kredit yang disimpan di bank. Versi Server Aplikasi atau akun yang menghilangkan detail kredit reset mungkin menampilkan hitungan tanpa menawarkan reset.
+Membuka** Batasan Penyedia → Penggunaan** untuk melihat jendela penggunaan akun Codex App Server yang masuk, saldo kredit berbayar, dan kredit reset yang disimpan di bank ketika disediakan oleh Codex. Ini juga berfungsi untuk koneksi Codex yang dikonfigurasi secara eksplisit untuk menggunakan transportasi App Server. Masuk ke dasbor, lalu pilih dan konfirmasi kredit yang ditransfer ke pemilih kredit untuk mengatur ulang batas penggunaan akun Server Aplikasi. API klien memerlukan kredensial manajemen untuk mendaftarkan atau menebus kredit yang disimpan di bank. Versi Server Aplikasi atau akun yang menghilangkan detail kredit reset mungkin menampilkan hitungan tanpa menawarkan reset.
 
 Reset yang dikonfirmasi tidak menghapus cooldown kuota lokal OmniRoute untuk koneksi secara default: cooldown berjalan sampai akhir. Aktifkan tanda fitur `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` untuk menghapusnya, dan kunci model keluarga kuota Codex koneksi, segera setelah pembacaan baru dari daemon dan akun yang sama melaporkan bahwa penggunaan biasa diizinkan lagi.
 
@@ -65,7 +65,7 @@ Reset yang dikonfirmasi tidak menghapus cooldown kuota lokal OmniRoute untuk kon
 
 Kirim `persistent_mode: true` (atau `reasoning.effort: "persistent"`) ke `POST /v1/responses` agar giliran berjalan hingga 24 jam. Server aplikasi harus menjalankan Codex CLI 0.178.0 atau yang lebih baru, masuk, dan mencantumkan `persistent` di antara upaya model yang didukung. Jika tidak, permintaan akan gagal dengan kode kesalahan `persistent_*` sebelum giliran dimulai.
 
-Pada permintaan non-streaming, tambahkan `background: true` untuk mendapatkan kembali id respons saat giliran terus berjalan. Gunakan id itu untuk membaca status, membatalkan belokan atau mengarahkannya. Lihat [Latar Belakang dan Tanggapan yang persisten](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Kirim permintaan dengan `stream: true`. Permintaan non-streaming dengan `background: true` gagal dengan 502 saat giliran terus berjalan, dan giliran yang berjalan belum dapat dibaca, dibatalkan, atau diarahkan oleh id. Lihat [Latar Belakang dan Tanggapan yang persisten](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Skenario penerapan
 

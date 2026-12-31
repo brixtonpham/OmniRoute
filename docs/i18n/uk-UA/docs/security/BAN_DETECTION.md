@@ -52,7 +52,9 @@ Google Cloud Code / Antigravity повертає його як `403 VALIDATION_R
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -63,6 +65,7 @@ upstream error response
 ```
 
 - Збіг - це a** підрядок без урахування регістру** пошук відповіді** тіло** (`isAccountDeactivated`, `accountFallback.ts`).
+- А** вбудований** ключове слово зараховується лише словами постачальника. Сторінка HTML надходить з проксі або CDN перед провайдером, тому це не вирок. Ключове слово, яке помилка повторюється лише між лапками (`Unknown value: '...'`), також не є одним.** Custom** ключові слова не мають винятків.
 - Постійна терміналізація `banned` спрацьовує на тілі із забороненим сигналом у будь-якому статусі HTTP** крім 408, 429 і 5хх** (перехідний статус, який містить лише фразу заборони, не є забороною), через `markAccountUnavailable` → `checkFallbackError`. Чим вужчий**`deactivated`** мітка (`isActive=false` коли підключення не має запасних ключів API ) записується вбудованим шляхом `chatCore.ts` на**HTTP 401 / 403** (класифіковано через `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Зауважте, що шлях `markAccountUnavailable()` записує _різний_ статус терміналу —**`expired`** — для того самого сигналу `ACCOUNT_DEACTIVATED` (через `resolveTerminalConnectionStatus`), тому одна й та сама заборона може з’явитися як `deactivated` або `expired` залежно від того, який шлях обробив відповідь. (У старішому коментарі до коду сказано «коли тіло 401 містить ці рядки» —, що занижує поточну поведінку.)
 - З’єднання `banned` виключається з вибору скрізь, де фільтруються статуси терміналів (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

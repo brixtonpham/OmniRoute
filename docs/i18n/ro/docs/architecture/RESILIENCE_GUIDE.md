@@ -10,6 +10,8 @@ OmniRoute are trei mecanisme de reziliență distincte, dar legate. Fiecare are 
 
 > Sursa: [diagrams/resilience-3layers.mmd](../diagrams/resilience-3layers.mmd)
 
+<!-- -->
+
 > **Prioritatea Env-vs-dashboard pentru comutările de reziliență.** Reziliența opt-in comută generată din mediu — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — furnizează doar _default_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`). Un boolean a persistat în `resilienceSettings` (Dashboard →** Setări → Reziliență** / `PATCH /api/resilience`, stocat în `key_value`) câștigă peste valoarea env: normalizarea (`toBoolean`, `src/lib/resilience/settings/normalize.ts`) păstrează booleanul stocat ori de câte ori există unul. Setarea unui astfel de env var la `true` într-o implementare în care tabloul de bord deja salvat `false` prin urmare, nu schimbă nimic — răsturnați comutatorul** Setări → Reziliență** (sau ștergeți câmpul stocat).
 
 ## 1. Furnizor întrerupător de circuit
@@ -84,7 +86,7 @@ Sub pragul se află furnizorul** nu** considerată răcire; un succes curăță 
 
 - Baza OAuth : 5s
 - Baza cheii API: 3s
-- Cheia API 429: preferă textul de resetare `Retry-After`/reset headers/parseable în amonte
+- Cheia API 429: preferă textul de resetare `Retry-After` /reset headers/parseable în amonte
 - Backoff: `baseCooldownMs * 2 ** failureIndex`
 
 **Întârziere de reîncercare pentru fiecare furnizor.** Pagina de detalii a furnizorului are un** Reîncercați întârziere** selectați (Automat, 15s până la 1h). Salvează `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, prin `PATCH /api/resilience`). Când o eroare de limită a ratei nu prezintă nicio indicație de reîncercare în amonte, acea valoare înlocuiește backoff-ul scalat pentru furnizor și resetează `backoffLevel` la 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Prioritate pentru o eroare cu rată limitată, mai întâi cea mai mare: indiciu de reîncercare în amonte, apoi `providerSpecificData.rotationOverrides.rateLimitResetSeconds` per conexiune, apoi întârzierea reîncercării per furnizor, apoi env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, apoi retragerea scalată. Auto elimină câmpul. Afectează doar motivul pentru limita de rată, niciodată stările terminale.
@@ -127,7 +129,7 @@ Acestea persistă până când acreditările se schimbă sau un operator le rese
 - activarea steagului șterge ceea ce a fost deja persistent și `clearCoolingForOptedOutConnections()` mătură astfel de rânduri la pornire;
 - blocări de model (`lockModel`, `lockExactModel`, `recordModelLockoutFailure`, `isModelLocked`), Codex child (codex/spark) cooldown-uri, întrerupătorul de circuit pentru conexiune, trackerul de răcire combinat per conexiune, blocul de semafor al contului și pauzele din amonte ale managerului de limita de rată citesc toate `isConnectionCoolingDisabled()` (2 `src/lib/db/providers/rateLimit.ts`).
 
-Stările terminale (`banned`, `expired`, `credits_exhausted`, `deactivated`) încă elimină conexiunea, la fel și protecția cheltuielilor Claude „blocați utilizarea suplimentară” (`lastErrorSource: "extra_usage"`), care este politica operatorului mai degrabă decât răcirea. Mecanismele la nivel de furnizor (întrerupător de circuit al furnizorului, fereastra de răcire a furnizorului) nu sunt afectate.
+Stările terminale (`banned`, `expired`, `credits_exhausted`, `deactivated`) încă elimină conexiunea, la fel și protecția cheltuielilor Claude „blocați utilizarea suplimentară” (`lastErrorSource: "extra_usage"`), care este politica operatorului mai degrabă decât răcirea. Mecanismele la nivel de furnizor (întrerupător de circuit al furnizorului, fereastră de răcire a furnizorului) nu sunt afectate.
 
 ### Zidul de utilizare Claude OAuth : resetarea limitei de sesiune a benzii cu prioritate inferioară +
 
@@ -206,7 +208,7 @@ Gardieni de regresie: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/bank
 
 - rezoluție TTL : `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Pinuri noi: `fill-first`, `priority` și `cost-optimized` fixează o nouă sesiune la primul cont eligibil în ordinea priorităților (sărirea conturilor la limita de concurență), astfel încât prioritățile inferioare rămân doar pentru trecerea la erori. Celelalte strategii de cont îl fixează pe contul cel mai puțin folosit recent (`startsNewSessionsOnLru()`).
+- Pinuri noi: `fill-first`, `priority` și `cost-optimized` fixează o nouă sesiune la primul cont eligibil în ordinea priorităților (sărirea conturilor la limita de concurență), astfel încât prioritățile inferioare rămân doar pentru trecerea la erori. `expiry-first` cu `expiryFirstOrder: "deadline"` îl fixează în contul a cărui cotă se resetează mai întâi. Celelalte strategii de cont și `expiry-first` în ordinea sa implicită `rate`, îl fixează la cel mai puțin recent cont utilizat (`startsNewSessionsOnLru()`).
 - Extragere antet (generic, orice furnizor): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Tabel de pin persistent: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Setare: `sessionAffinityTtlMs` ( TTL global în ms, `0` dezactivează) — `src/lib/db/settings.ts`. Redenumită din codul `codexSessionAffinityTtlMs` numai pentru Codex prin migrare `124_generic_session_affinity_ttl.sql`, care transferă orice Codex TTL configurat anterior ca nou implicit.
@@ -217,7 +219,7 @@ Cele trei anteturi de afinitate de sesiune nu sunt niciodată redirecționate î
 
 ### Failover după o acreditare revocată (`revokedCredentialFailover`)
 
-**Domeniu de aplicare:** o cerere client (fiecare țintă a unei solicitări combo o partajează). înscriere; absent sau `any-account` păstrează failover-ul implicit.
+**Domeniu de aplicare:** o cerere client (fiecare țintă a unei cereri combo o partajează). înscriere; absent sau `any-account` păstrează failover-ul implicit.
 
 **Scop:** când un cont răspunde cu o clasă de revocare 401 (`token_invalidated`, `token_revoked`, un jeton de reîmprospătare respins, un cont dezactivat), routerul implicit redă cererea pe următorul cont. Pentru locurile OAuth care împart un spațiu de lucru în amonte (de exemplu, mai multe locuri ChatGPT Business/Team ), aceasta redă o conversație care a început pe scaunul revocat pe un loc de frate din același spațiu de lucru. Operatorii care preferă să iasă la suprafață pe 401 pot limita sau dezactiva acest failover.
 
@@ -233,7 +235,7 @@ Garda de regresie: `tests/unit/revoked-credential-failover.test.ts`.
 
 **Scop:** oferiți o proprietate durabilă exclusivă a conexiunii pentru clienții care au nevoie de un gard dur de rutare între solicitări. Aceasta diferă de afinitatea sesiunii, care este o preferință de continuitate ușoară: o închiriere exclusivă persistă starea ciclului de viață în SQLite, impune unicitatea globală a proprietarului activ și a conexiunii active și respinge o generație învechită înainte de expedierea furnizorului.
 
-Funcția este opt-in pe cheie API. O cheie gestionată trebuie să aibă domeniul de aplicare `lease:exclusive` și o listă `allowedConnections` explicită nevide. Orice client HTTP poate folosi punctul final al ciclului de viață; nu este necesar niciun nume de client, utilizator-agent, furnizor, metodă OAuth sau model. Contractul de închiriere deține o conexiune, nu un model, astfel încât o schimbare de model păstrează obligația în timp ce conexiunea rămâne în mod obișnuit eligibilă. Regulile normale de model, cotă, sănătate, cooldown și liste de permise rămân autoritare și pot trece aceeași generație la o altă conexiune eligibilă gratuită.
+Caracteristica este opt-in pe cheie API. O cheie gestionată trebuie să aibă domeniul de aplicare `lease:exclusive` și o listă `allowedConnections` explicită nevide. Orice client HTTP poate folosi punctul final al ciclului de viață; nu este necesar un nume de client, utilizator-agent, furnizor, metodă OAuth sau model. Contractul de închiriere deține o conexiune, nu un model, astfel încât o schimbare de model păstrează obligația în timp ce conexiunea rămâne în mod obișnuit eligibilă. Regulile normale de model, cotă, sănătate, cooldown și liste de permise rămân autoritare și pot trece aceeași generație la o altă conexiune eligibilă gratuită.
 
 Ciclul de viață este `POST /api/v1/session-leases` cu acțiuni JSON `acquire`, `renew` și `release`. Solicitările de inferență gestionate prezintă valoarea `X-OmniRoute-Lease-Owner` opac și `X-OmniRoute-Lease-Generation` exact. Proprietarul folosește `vlo_` urmat de 43 de caractere base64url; numai hash-ul său SHA-256 este stocat. Fiecare gard final de expediere leagă, de asemenea, cheia API ID autentificată și conexiunea activă ID. Antetele de control al leasingului sunt eliminate din jurnale, instantaneele cererilor reținute și antetele executorului din amonte.
 
@@ -336,11 +338,13 @@ Garda de regresie: `tests/unit/cross-key-model-cooldown.test.ts`.
 
 ## 4. Controlul concurenței cotelor de partajare (v3.8.36)
 
-Conturile de abonament (GLM, MiniMax, etc.) acceptă adesea doar ~ 1–3 solicitări concurente; depășirea acesteia declanșează 429s și cooldown-uri. Acest lucru este acut sub** cotă-cotă** (`qtSd/…`) combo, în care mai multe chei API partajează un cont în amonte. Trei straturi împiedică inundarea unui cont partajat.
+Conturile de abonament (GLM, MiniMax, etc.) acceptă adesea doar ~ 1–3 solicitări concurente; depășirea acesteia declanșează 429s și cooldown-uri. Aceasta este sub acută** cotă-cotă** (`qtSd/…`) combo, în care mai multe chei API partajează un cont în amonte. Trei straturi împiedică inundarea unui cont partajat.
 
 ### Limită de concurență pe conexiune (`max_concurrent`)
 
 Fiecare conexiune de furnizor poate declara un plafon `max_concurrent` (`provider_connections.max_concurrent`, setat în modal de conexiune / API / DB). Lăsați-l gol fără limită. Acesta este singurul buton care conduce stratul de serializare de mai jos — îl setează la concurența reală a contului (de exemplu GLM ~ 1, MiniMax ~ 2).
+
+Într-un combo cu o strategie ordonată, o țintă ale cărei conexiuni sunt toate la limita lor este trecută peste, în timp ce o altă țintă poate servi cererea. Când un pas nu denumește nicio conexiune, strategia de cont a furnizorului alege dintre conexiunile care au încă un slot. Când niciunul nu poate sau când combo-ul are o singură țintă, un pas care nu denumește nicio conexiune așteaptă un slot. Un pas care își denumește conexiunea sau pe care strategia se extinde într-o țintă per conexiune, nu așteaptă decât dacă furnizorul său are propria coadă de cont: atunci când fiecare pas este sărit în acest fel, răspunsul este `429 concurrency_limited`. Cu `queueDepth` deasupra `0` în combo, ambele tipuri de pași așteaptă până la `queueTimeoutMs` un slot înainte ca combo-ul să continue.
 
 ### Limite de concurență pe model (`modelConcurrency`)
 
@@ -368,17 +372,32 @@ glm-5=1
 glm-4.7=3
 ```
 
+### Limită de solicitare zilnică per conexiune (`rpd`)
+
+`rateLimitOverrides.rpd` limitează câte solicitări de chat trimite o conexiune pe zi. Setați-l în modal de conectare (** Limita ratei depășește → RPD** ) sau prin API; `0` sau un câmp gol înseamnă că nu există limită:
+
+```json
+{ "rateLimitOverrides": { "rpd": 200, "rpdResetMode": "fixed", "rpdResetTime": "08:30" } }
+```
+
+- **Resetare:** `rolling` (implicit) contorizează ultimele 24 de ore; `fixed` începe o nouă zi la `rpdResetTime` (UTC, implicit `00:00`).
+- **Fereastră:** `rpdWindowHours` (1–24, implicit 24) scurtează perioada acoperită de plafon. Rolling contează atâtea ore înapoi. S-a remediat contorizarea ferestrelor de acea lungime de la `rpdResetTime` și începe de acolo în fiecare zi: `5` de la `00:00` se resetează la 05, 10, 15, 20 și 00 h.
+- **Ce conteaza:** fiecare încercare de chat transmisă furnizorului, cele nereușite și teste de model de tablou de bord incluse. O solicitare pe care coada locală o refuză îi returnează slotul.
+- **La capac:** conexiunea primește `rate_limited_until` = următoarea resetare, iar cererea se duce către alt cont sau țintă combinată. Dacă nu a mai rămas niciunul, clientul primește o eroare de limita de rată. Este un refuz local: nicio defecțiune a întreruptorului, nicio blocare a modelului.
+- **Schimbarea capacului** ridică pauza pe care a scris cel vechi și ține socoteala. O perioadă de timp mai lungă stabilită de furnizor nu este niciodată scurtată sau ridicată.
+- **Repornire:** contoarele sunt păstrate în `key_value` (spațiul de nume `rpdCounters`), scris în 15 secunde și la oprire.
+
 ### Serializarea cererii de cotă de partajare
 
-Când o trimitere de cotă-share vizează o conexiune care declară un `max_concurrent` pozitiv, solicitările concomitente către acel** cont** sunt serializate printr-un semafor per conexiune (cheie `qsconn:<connectionId>`): solicitări în exces** așteaptă la coadă** în loc să inunde contul. Este** fail-deschide** — o coadă saturată sau timeout continuă fără un slot, mai degrabă decât să respingă vreodată o solicitare care poate fi expediată. Comutați** Setări → Reziliență → Concurență de cotă per conexiune** (`resilienceSettings.quotaShareConcurrencyLimit.enabled`, implicit activat). Fără o limită `max_concurrent` comportamentul este neschimbat.
+Atunci când o trimitere de cotă-share vizează o conexiune care declară un `max_concurrent` pozitiv, solicitările concurente către acel** cont** sunt serializate printr-un semafor per conexiune (cheie `qsconn:<connectionId>`): solicitări în exces** așteaptă la coadă** în loc să inunde contul. Este** fail-deschide** — o coadă saturată sau timeout continuă fără un slot, mai degrabă decât să respingă vreodată o solicitare care poate fi expediată. Comutați** Setări → Reziliență → Concurență de cotă per conexiune** (`resilienceSettings.quotaShareConcurrencyLimit.enabled`, implicit activat). Fără o limită `max_concurrent` comportamentul este neschimbat.
 
 > Poarta de rutare cu cotă-share (`selectQuotaShareTarget`, DRR + P2C) este ea însăși deschisă prin eșec și doar _deprioritizează_ o conexiune at-cap — cu un pool de conexiune unică pe care nu-l poate limita, astfel încât acest semafor este ceea ce conține de fapt inundația.
 
 ### Reîncercare combinată care ține cont de cooldown
 
-Pentru fiecare strategie combo (atunci când este activată), o solicitare care ar cristaliza un 429 pentru o răcire tranzitorie SHORT îl așteaptă și retrimite în loc să returneze 429 — acest lucru acoperă ferestrele TPM/RPM din clasa Gemini (~ 60s retry-after) pe combo-uri cu mai multe modele, de ex. limită. Delimitat de `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) în** Setări → Reziliență** . Nu așteaptă niciodată din motive `quota_exhausted` (blocat până la miezul nopții) sau auth/not-found. Cu `comboTimeoutMs` setat, o așteptare care nu se poate termina înainte de acel termen nu începe (#18998): combo răspunde imediat cu răspunsul său terminal în loc de un `COMBO_TIMEOUT` 504.
+Pentru fiecare strategie combo (atunci când este activată), o solicitare care ar cristaliza un 429 pentru o răcire tranzitorie SHORT îl așteaptă și retrimite în loc să returneze 429 — acest lucru acoperă ferestrele TPM/RPM din clasa Gemini (~ 60s retry-after) pe combo-uri cu mai multe modele, de ex. limită. Delimitat de `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) în** Setări → Reziliență** ; `COMBO_COOLDOWN_WAIT_*` env vars setează valorile implicite până când o valoare este salvată acolo. Nu așteaptă niciodată din motive `quota_exhausted` (blocat până la miezul nopții) sau auth/not-found. Cu `comboTimeoutMs` setat, o așteptare care nu se poate termina înainte de acel termen nu începe (#18998): combo răspunde imediat cu răspunsul său terminal în loc de un `COMBO_TIMEOUT` 504.
 
-O combinație poate renunța cu `config.comboCooldownWaitEnabled: false`. Numai `false` literal dezactivează aceste așteptări combinate partajate (răcire după expediere și așteptări circuit-open/model-lock înainte de expediere) și extensia de etaj de expirare a bugetului de așteptare. Lipsă sau `true` păstrează politica globală; `true` nu poate activa așteptarea dezactivată la nivel global. Un `targetTimeoutMs` explicit încă câștigă. Această renunțare nu modifică așteptarea separată de pre-expediere a codului nativ-Codex.
+O combinație poate renunța cu `config.comboCooldownWaitEnabled: false`. Numai `false` literal dezactivează aceste așteptări combinate partajate (răcire după expediere și așteptări circuit-open/model-lock înainte de expediere) și extensia de etaj de expirare a bugetului de așteptare. Lipsă sau `true` păstrează politica globală; `true` nu poate activa așteptarea dezactivată la nivel global. Un `targetTimeoutMs` explicit încă câștigă. Această renunțare nu modifică așteptarea de pre-expediere a codului nativ separat.
 
 Aceeași poartă acoperă cazul înainte de expediere (#16319): atunci când fiecare țintă a unui combo este omisă înainte de orice încercare, deoarece modelul său se află într-un blocaj tranzitoriu scurt, calea zero-tentativă așteaptă blocarea sub aceleași plafoane și re-expediază, în loc să răspundă la un `503 ALL_TARGETS_SKIPPED` fără indicii. Când nu este permisă nicio așteptare (plafon, încercare sau buget epuizat sau funcția dezactivată), răspunsul terminalului se actualizează la `429 rate_limit_error` care transportă `retry_after` / `reset_at` de la cea mai devreme expirare a blocării tranzitorii; Blocările de cotă, de autentificare și negăsit păstrează 503 fără indicii.
 
@@ -525,7 +544,7 @@ Furnizorii din `EGRESS_BUCKETED_LOCK_PROVIDERS` (familie opencode) sunt tratați
 
 - **22 de strategii de rutare** (prioritate, ponderat, round-robin, context-releu, umplere mai întâi, p2c, aleatoriu, cel mai puțin utilizat, optimizat pentru cost, resetare-aware, reset-window, expiry-first, headroom, ponderat-cotă, strict-random, auto, lkgp, context-optimized, cache-optimized, fusion, pipeline, — [AUTO-COMBO.md](../routing/AUTO-COMBO.md) )
 - **Resetare conștientă de rutare** (v3.8.0) — prioritizează conexiunile după timpul de resetare a cotei.
-- **Degradarea modului de fundal** Răspunsuri — API `background: true` degradat pentru a se sincroniza cu avertisment.
+- **Degradarea modului de fundal** — o solicitare Responses API care trece prin Chat Completions pierde `background: true` și se finalizează sincron, cu un avertisment în jurnal. Furnizorii care folosesc Responses API în mod direct nu îl acceptă încă: consultați [Depanarea](../guides/TROUBLESHOOTING.md#responses-api-background-true-fails-or-is-ignored).
 - **Detectarea dinamică a limitei sculei** — dă înapoi furnizorii când ating limitele numărului de instrumente.
 - **Rezervă de urgență** — controlat de `OMNIROUTE_EMERGENCY_FALLBACK`; operatorii îl pot suprascrie din pagina Indicatori de caracteristici fără repornire. Țintele combinate și sondele automate (testul contului din tabloul de bord, testul combo live, evaluările) nu le acceptă niciodată, așa că un test raportează eroarea proprie a contului testat.
 

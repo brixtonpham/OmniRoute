@@ -59,7 +59,9 @@ Poznámka: běžné přechodné fráze jako**`rate limit`** / `429` jsou zpracov
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - Zápas je a** podřetězec nerozlišující malá a velká písmena** hledat v odpovědi** tělo** (`isAccountDeactivated`, `accountFallback.ts`).
-- Trvalá terminace `banned` se spustí na těle zakázaného signálu v jakémkoli stavu HTTP** kromě 408, 429 a 5xx** (přechodný stav, který uvádí pouze zákazovou frázi, není zákazem), přes `markAccountUnavailable` → `checkFallbackError`. Tím užším**`deactivated`** návěští (`isActive=false` když připojení nemá žádné náhradní klíče API ) je zapsáno inline cestou `chatCore.ts`**HTTP 401/403** (klasifikováno přes `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Všimněte si, že cesta `markAccountUnavailable()` zapisuje _jiný_ stav terminálu —**`expired`** — pro stejný signál `ACCOUNT_DEACTIVATED` (přes `resolveTerminalConnectionStatus`), takže stejný zákaz se může objevit jako `deactivated` nebo `expired` v závislosti na tom, která cesta zpracovala odpověď. (Starší komentář ke kódu říká „když tělo 401 obsahuje tyto řetězce“ — což podhodnocuje aktuální chování.)
+- A** vestavěný** klíčové slovo se počítá pouze ve vlastních slovech poskytovatele. Stránka HTML pochází z proxy nebo CDN před poskytovatelem, takže to není verdikt. Klíčové slovo, které se chyba opakuje pouze mezi uvozovkami (`Unknown value: '...'`), také není jedno.** Zvyk** klíčová slova nemají žádnou výjimku.
+- Trvalá `banned` terminace se spustí na těle zakázaného signálu v jakémkoli stavu HTTP** kromě 408, 429 a 5xx** (přechodný stav, který uvádí pouze zákazovou frázi, není zákazem), přes `markAccountUnavailable` → `checkFallbackError`. Tím užším**`deactivated`** návěští (`isActive=false` když připojení nemá žádné náhradní klíče API ) je zapsáno inline cestou `chatCore.ts`**HTTP 401/403** (klasifikováno přes `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Všimněte si, že cesta `markAccountUnavailable()` zapisuje _jiný_ stav terminálu —**`expired`** — pro stejný signál `ACCOUNT_DEACTIVATED` (přes `resolveTerminalConnectionStatus`), takže stejný zákaz se může objevit jako `deactivated` nebo `expired` v závislosti na tom, která cesta zpracovala odpověď. (Starší komentář ke kódu říká „když tělo 401 obsahuje tyto řetězce“ — což podhodnocuje aktuální chování.)
 - Připojení `banned` je vyloučeno z výběru všude tam, kde jsou filtrovány terminálové stavy (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Rozsah — kteří poskytovatelé jsou kontrolováni

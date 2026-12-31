@@ -58,7 +58,9 @@ Google Cloud Code / Antigravity يعيده كـ `403 VALIDATION_REQUIRED`. إن�
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -69,7 +71,8 @@ upstream error response
 ```
 
 - المباراة عبارة عن** سلسلة فرعية غير حساسة لحالة الأحرف** بحث في الرد** جسم** (`isAccountDeactivated`، `accountFallback.ts`).
-- يتم إطلاق إنهاء `banned` الدائم على جسم الإشارة المحظورة في أي حالة HTTP** باستثناء 408 و429 و5xx** (الحالة المؤقتة التي تقتبس عبارة الحظر فقط ليست حظرًا)، عبر `markAccountUnavailable` → `checkFallbackError`. الأضيق**`deactivated`** تتم كتابة التسمية (`isActive=false` عندما لا يحتوي الاتصال على مفاتيح API احتياطية) بواسطة مسار `chatCore.ts` المضمن**HTTP 401 / 403** (مصنف عبر `classifyProviderError` → `ACCOUNT_DEACTIVATED`). لاحظ أن مسار `markAccountUnavailable()` يكتب حالة طرفية _ مختلفة —**`expired`** — لنفس إشارة `ACCOUNT_DEACTIVATED` (عبر `resolveTerminalConnectionStatus`) ، لذلك يمكن أن يظهر الحظر نفسه إما على شكل `deactivated` أو `expired` اعتمادًا على المسار الذي يتعامل مع الاستجابة. (يقول تعليق الكود الأقدم "عندما يحتوي نص 401 على هذه السلاسل" — الذي يقلل من السلوك الحالي.)
+- أ** مدمج** يتم احتساب الكلمات الرئيسية فقط في كلمات الموفر. صفحة HTML تأتي من وكيل أو CDN أمام المزود، لذلك فهي ليست حكما. الكلمة الأساسية التي يتكرر الخطأ فقط بين علامتي الاقتباس (`Unknown value: '...'`) ليست كذلك.** مخصص** الكلمات الرئيسية ليس لها استثناء.
+- يتم إطلاق إنهاء `banned` الدائم على جسم الإشارة المحظورة في أي حالة HTTP** باستثناء 408 و429 و5xx** (الحالة المؤقتة التي تقتبس عبارة الحظر فقط ليست حظرًا)، عبر `markAccountUnavailable` → `checkFallbackError`. الأضيق**`deactivated`** تتم كتابة التسمية (`isActive=false` عندما لا يحتوي الاتصال على مفاتيح API احتياطية) بواسطة مسار `chatCore.ts` المضمن**HTTP 401 / 403** (مصنف عبر `classifyProviderError` → `ACCOUNT_DEACTIVATED`). لاحظ أن مسار `markAccountUnavailable()` يكتب حالة طرفية _مختلفة_ —**`expired`** — لنفس إشارة `ACCOUNT_DEACTIVATED` (عبر `resolveTerminalConnectionStatus`) ، لذلك يمكن أن يظهر الحظر نفسه إما على شكل `deactivated` أو `expired` اعتمادًا على المسار الذي يتعامل مع الاستجابة. (يقول تعليق الكود الأقدم "عندما يحتوي نص 401 على هذه السلاسل" — الذي يقلل من السلوك الحالي.)
 - يتم استبعاد اتصال `banned` من التحديد في كل مكان تتم فيه تصفية الحالات الطرفية (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## النطاق — موفّرو الخدمة الذين يتم فحصهم
@@ -188,7 +191,7 @@ OAuth/الاشتراكات. وتكون الحالة النهائية النات�
 | جداول الإشارات + المطابقة                   | `open-sse/services/accountFallback.ts`                                                                        |
 | الإنهاء / الاستمرارية                       | `src/sse/services/auth.ts` (`markAccountUnavailable`, `resolveTerminalConnectionStatus`, `clearAccountError`) |
 | نطاق التعطيل التلقائي                       | `src/shared/utils/autoDisableBanned.ts`, `src/sse/services/autoDisableBannedAccount.ts`                       |
-| التصنيف المضمّن                             | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
+| التصنيف المضمّن                              | `open-sse/handlers/chatCore.ts`, `open-sse/services/errorClassifier.ts`                                       |
 | استثناء استعادة الحالة النهائية             | `src/lib/quota/connectionRecovery.ts`                                                                         |
 | تحميل الكلمات المفتاحية المخصصة وقت التشغيل | `src/lib/config/runtimeSettings.ts` (`setCustomBannedSignals`)                                                |
 | واجهة مستخدم الإعدادات                      | `src/app/(dashboard)/dashboard/settings/components/SecurityTab.tsx`                                           |

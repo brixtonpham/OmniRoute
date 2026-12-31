@@ -155,7 +155,7 @@ Pirmasis formatas yra vieningas `git diff` (`engines/rtk/renderers/gitDiff.ts`, 
 
 - Jis veikia pradinėje išvestyje, prieš bet kokį filtrą, pašalinimą ar sutrumpinimą. Priimta santrauka eina tiesiai į žetonų apskaitą ir neapdorotos produkcijos išsaugojimą.
 - Formatas gaunamas iš koreliacinės apvalkalo komandos (`git diff` / `git show`), kai tokia yra, kitu atveju iš diferencijavimo parašo pirmoje eilutėje. Įrankiai be apvalkalo, pagalbiniai tekstai ir kodo blokai čia niekada nėra nukreipiami, išskyrus vieną išimtį: vietinį `Grep` įrankį (žr. toliau „Paieškos atitiktis“), pasirinktą pagal įrankio pavadinimą; atsakymų turinyje yra tik tinkamas `local_shell_call_output`. Anthropic `tool_result` blokeliai, pažymėti `is_error: true` arba turintys `cache_control` grąžinami nepaliesti, kaip ir anksčiau.
-- Grąžinamas atpažintas skirtumas, kurio negalima tiksliai apibendrinti** nepakitęs** : kombinuoti (sujungti) skirtumai, konfliktų žymekliai, dvejetainės dalys (`Binary files … differ`, `GIT binary patch`), gabalai, kurių deklaruotas eilučių skaičius nesutampa, žodžių skirtumo išvestis (`--word-diff`, `--color-words` arba gabalas be pakeistų eilučių), sutrumpintos sekcijos arba galinis tekstas. Tas pats pasakytina, kai suvestinė viršija `maxLinesPerResult` / `maxCharsPerResult` (po `effectiveMaxLines` intensyvumo mastelio, kuris niekada nenukrenta žemiau vienos eilutės, todėl `0` `maxLinesPerResult` čia yra vienos eilutės biudžetas lygiai taip pat, kaip ir senajame kelyje) arba nėra mažesnis žetonais.
+- Grąžinamas atpažintas skirtumas, kurio negalima tiksliai apibendrinti** nepakitęs** : kombinuoti (sujungti) skirtumai, konfliktų žymekliai, dvejetainės dalys (`Binary files … differ`, `GIT binary patch`), gabalai, kurių deklaruotas eilučių skaičius nesutampa, žodžių skirtumo išvestis (`--word-diff`, `--color-words` arba gabalas be pakeistų eilučių), sutrumpintos sekcijos arba galinis tekstas. Tas pats pasakytina, kai suvestinė viršija `maxLinesPerResult` / `maxCharsPerResult` (po `effectiveMaxLines` intensyvumo mastelio, kuris niekada nenukrenta žemiau vienos eilutės, todėl `0` `maxLinesPerResult` čia yra vienos eilutės biudžetas; senajame kelyje jis sumažina bet kokią išvestį, ilgesnę nei viena eilutę, bet išlaiko visą pagrindą ir uodegą) arba nėra mažesnis žetonais.
 - Analizės riba: įvedama daugiau nei 512 KiB, 8 192 eilučių arba 16 KiB (UTF-8 baitų) vienoje eilutėje praleidžia analizatorių ir naudoja seną RTK; taisyklė `rtk:structural:over-budget` įrašoma, kad būtų galima išmatuoti dažnį.
 - Projektas arba visuotinis filtras, atitinkantis komandą, bet kuris aiškiai įgalintas filtras arba suderintas filtras, kuris yra aiškiai išjungtas, išlaiko seną kelią. Leidžiamų `rtkConfig.renderers` sąrašas suderinamas su formato pavadinimu (`git-diff`, `shell-grep`, `git-status`, `docker-logs`, `json-output`, `aws`, bandomosios išvesties vykdytojo pavadinimas ir toliau nurodyti sąrašo formatai).
 
@@ -206,7 +206,7 @@ Komanda turi prašyti šio formato (`--porcelain`, `--porcelain=v1`, `-s`, `--sh
 - Tekstas, kuris nėra tiksliai vienas galiojantis dokumentas (sutrumpintas, pasibaigiantis kablelis, keli dokumentai, sujungti, žodžiai) grąžinamas nepakeistas.
 - Suspaustas dokumentas, kuris netelpa `maxCharsPerResult` grąžinamas nepakeistas, kaip ir bet kurio kito formato.
 - Įvestis per analizės ribas (512 KiB, 8 192 eilutės, 16 KiB vienoje eilutėje) eina į senąjį RTK neiškviečiant analizatoriaus (`rtk:structural:over-budget`).
-- Kai struktūrinis kelias įjungtas, iškvietimas, nukreiptas į JSON nebepasiekia senojo `structured-table` atvaizduotojo: JSON objektų masyvas suglaudinamas su kiekviena eilute ir stulpeliu arba išsaugomas nepažeistas, o ne iškirptas į lentelę. Lentelės atvaizdavimo priemonė nepakitusi ir vis tiek aptarnauja visais kitais atvejais (išjungta žyma, įvestis per didelis biudžetas, kita komanda).
+- Kai struktūrinis kelias įjungtas, iškvietimas, nukreiptas į JSON nebepasiekia senojo `structured-table` atvaizduotojo: JSON objektų masyvas sutankinamas su kiekviena eilute ir stulpeliu arba išsaugomas nepažeistas, o ne iškirptas į lentelę. Lentelės atvaizdavimo priemonė nepakitusi ir vis tiek aptarnauja visais kitais atvejais (išjungta žyma, įvestis per didelis biudžetas, kita komanda).
 
 ## Kodo komentarų šalinimas (`stripCodeComments` / `preserveDocstrings`)
 
@@ -429,6 +429,8 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 
 Tiek** galva** ir** uodega** išsaugomi kiekvienos sekcijos; Vidurinis turinys atmetamas, kai pradedamas sutrumpinimas. Rimtumo linijos ir eilutės, atitinkančios filtro `preserve.*Patterns` laikomos už tų pjūvių ribų, o `[rtk:truncated N lines]` žymeklis perskaičiuojamas po simbolio perdavimo, todėl skaičius tekste visada atitinka tai, ko trūksta.
 
+Kai `maxLinesPerResult` yra `1` ar daugiau, o sumažintas biudžetas yra per mažas visai galvai ir uodegai, galutinis dangtelis susitraukia proporcingai, kol jie tinka, įskaitant žymeklio liniją. Sunkumo eilutės vis dar pateikiamos viršuje, todėl daugelio jų rezultatas gali būti ilgesnis nei biudžetas. Šis eilutės žingsnis visada palieka pirmą ir paskutinę eilutes, todėl mažiausias rezultatas yra trys eilutės; simbolių limitas vis tiek gali būti sumažintas. `0` išlaiko visą galvą ir uodegą, o paties filtro `headLines` / `tailLines` niekada nesumažėja.
+
 ### Kas lieka ir kas nupjaunama
 
 | Turinys                                  | minimalus     | standartinis  | agresyvus     |
@@ -445,8 +447,8 @@ Tiek** galva** ir** uodega** išsaugomi kiekvienos sekcijos; Vidurinis turinys a
 
 - **Rezultatų linijos išlieka.** Išėjimo būsenos eilutė (`exit code 0` / `exit code 1`), didžiųjų raidžių būsenos atpažinimo ženklas, pvz., scenarijai, spausdinami sėkmingai patikrinus, ir paties konvejerio `[rtk:...]` / `[dedup:...]` / `[ccr:...]` / `[COMPRESSED:...]` žymekliai yra atleisti nuo `dropPatterns`, visada saugomi `includePatterns` ir niekada nesutraukiami,`severityVocabulary.ts:isOutcomeLine` iškviečiami ( `lineFilter.ts`). Išsamus bandymo eilutes (tikrinimui skirtą eilutę, kuri baigiasi `ok`, arba `PASS` eilutę, įvardijančią bandomąjį failą) vis tiek galima išmesti: būtent tam yra skirti jest/cargo įtraukimo sąrašai.
 - **Filtras gali ištrinti eilutes tik tada, kai patvirtinama jo komanda.** Filtro pasirinkimas taip pat grįžta į paties filtro `match.patterns`, o vienas turinio smūgis yra pasitikėjimo `0.25`. Todėl eilutės trynimo etapams (`includePatterns` / `dropPatterns` / `collapsePatterns`) reikalingas detektoriaus patikimumas `>= 0.5` arba paties filtro `commands` šablonas, atitinkantis aptiktą komandą (`index.ts:258`, `filterLoader.ts:filterMatchesCommand`). Esant silpnesniems įrodymams, filtras vis tiek prisideda prie preserve/priority modelių, jis tiesiog negali nieko ištrinti.
-- **Kelių failų rezultatai panaikinami vienam failui.** Įrankio rezultatas, sujungiantis kelis failus (`--- path ---`, `=== path ===`, `<file path=...>`), yra padalintas į segmentus ir kiekvienas iš jų išsaugo savo antraštę ir savo turinio dalį, kurių kiekvienas turi savo kritimų skaičių (`smartTruncate.ts:splitFileSegments`). Mažiau nei dvi antraštės reiškia, kad nėra padalijimo, todėl vieno failo skaitymas niekada nekeičiamas.
-- **Skaitymas be apvalkalo nėra ribojamas vienam turinio aptikimo įvykiui.** `read`/`glob`/`grep` stiliaus įrankiams klasifikuoti reikia dviejų lygiuotų turinio šablonų, kad būtų taikoma bendroji line/char viršutinė riba (`index.ts:isDocumentLikeRead`).
+- **Kelių failų rezultatai panaikinami vienam failui.** Įrankio rezultatas, sujungiantis kelis failus (`--- path ---`, `=== path ===`, `<file path=...>`), yra padalintas į segmentus ir kiekvienas iš jų išlaiko savo antraštę ir savo turinio dalį, kurių kiekvienas turi savo kritimų skaičių (`smartTruncate.ts:splitFileSegments`). Mažiau nei dvi antraštės reiškia, kad nėra padalijimo, todėl vieno failo skaitymas niekada nekeičiamas.
+- **Ne apvalkalo skaitymas neapribojamas vienam turinio aptikimo įvykiui.** Jei naudojate `read`/`glob`/`grep` stiliaus įrankius, klasifikacijai reikia dviejų lygiuotų turinio šablonų, kad būtų taikoma bendroji line/char viršutinė riba (`index.ts:isDocumentLikeRead`).
 
 ### Tinkamo intensyvumo pasirinkimas
 
@@ -499,7 +501,7 @@ import { updateEngineConfig } from "@omniroute/open-sse/services/compression/eng
 updateEngineConfig("rtk", { intensity: "aggressive" });
 ```
 
-### Poveikio patikrinimas
+### Efekto patikrinimas
 
 Naudokite** Patvirtinkite vartus** (žr. toliau), kad įsitikintumėte, jog filtras yra saugus pasirinktu intensyvumu:
 

@@ -52,7 +52,9 @@ Uwaga: popularne zwroty przejściowe, takie jak**`rate limit`** / `429` są obs�
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -63,6 +65,7 @@ upstream error response
 ```
 
 - Mecz jest A** Podciąg niewrażliwy na wielkość liter** poszukaj w odpowiedzi** ciało** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** wbudowany** słowo kluczowe liczy się wyłącznie własnymi słowami dostawcy. Strona HTML pochodzi od proxy lub CDN przed dostawcą, więc nie jest to werdykt. Słowo kluczowe, które błąd powtarza tylko w cudzysłowie (`Unknown value: '...'`), również nim nie jest.** Zwyczaj** słowa kluczowe nie mają żadnego wyjątku.
 - Stała terminalizacja `banned` uruchamia się na treści zakazanego sygnału przy dowolnym statusie HTTP** z wyjątkiem 408, 429 i 5xx** (status przejściowy, który jedynie cytuje frazę bana, nie jest banem), poprzez `markAccountUnavailable` → `checkFallbackError`. Im węższy**`deactivated`** etykieta (`isActive=false` gdy połączenie nie ma zapasowych kluczy API ) jest zapisywana przez wbudowaną ścieżkę `chatCore.ts`**HTTP 401 / 403** (sklasyfikowane przez `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Zauważ, że ścieżka `markAccountUnavailable()` zapisuje _inny_ status terminala —**`expired`** — dla tego samego sygnału `ACCOUNT_DEACTIVATED` (przez `resolveTerminalConnectionStatus`), więc ten sam zakaz może pojawić się jako `deactivated` lub `expired` w zależności od tego, która ścieżka obsłużyła odpowiedź. (Starszy komentarz do kodu mówi „kiedy treść 401 zawiera te ciągi” — co zaniża bieżące zachowanie.)
 - Połączenie `banned` jest wykluczone z wyboru wszędzie tam, gdzie filtrowane są statusy terminali (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

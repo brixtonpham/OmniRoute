@@ -419,43 +419,43 @@ Bu protsedura joriy chat konveyerida **mavjud, ammo avtomatik chaqirilmaydi** �
 
 ## REST API
 
-Barcha endpointlar boshqaruv autentifikatsiyasini (`requireManagementAuth`) talab qiladi.
+Barcha so'nggi nuqtalar boshqaruv authini (`requireManagementAuth`) talab qiladi.
 
-### Asosiy xotira endpointlari (mavjud + yangilangan)
+### Asosiy xotira so'nggi nuqtalari (mavjud + yangilangan)
 
-| Metod    | Yo‘l                 | Tavsif                                                                                                                                                                                                     |
-| -------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/memory`        | Filtrlarga ega sahifalangan ro‘yxat: `apiKeyId`, `type`, `sessionId`, `q`, `limit`, `page`, `offset`. Javob `stats.total`, `stats.tokensUsed`, `stats.hitRate`, `cacheStats` maydonlarini o‘z ichiga oladi |
-| `POST`   | `/api/memory`        | Yozuv yaratadi (Zod orqali tekshiriladi: `content`, `key`, ixtiyoriy `type`, `sessionId`, `apiKeyId`, `metadata`, `expiresAt`). `(apiKeyId, key)` bo‘yicha upsert qiluvchi `createMemory()`ni chaqiradi    |
-| `GET`    | `/api/memory/[id]`   | UUID bo‘yicha bitta yozuvni oladi                                                                                                                                                                          |
-| `PUT`    | `/api/memory/[id]`   | Yozuv maydonlarini (`type`, `key`, `content`, `metadata`) yangilaydi. Tana: `MemoryUpdatePutSchema`. Embedding manbasi mavjud bo‘lsa, vektorni ham sinxronlashtiradi.                                      |
-| `DELETE` | `/api/memory/[id]`   | Yozuvni o‘chiradi; shuningdek, `vec_memories` (D15) va imkon qadar Qdrant’dan ham o‘chiradi. Yozuv topilmasa, 404 qaytaradi.                                                                               |
-| `GET`    | `/api/memory/health` | `verifyExtractionPipeline("health-check")`ni ishga tushiradi — yaratish→ro‘yxatlash→o‘chirish to‘liq sikli. `{working, latencyMs, error?}` qaytaradi                                                       |
+| Usul     | Yo'l                 | Tavsif                                                                                                                                                                                                                                                                                                                        |
+| -------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/memory`        | Filtrlar bilan sahifalangan roʻyxat: `apiKeyId`, `type`, `sessionId`, `q`, `limit`, `page`, `offset`. Javobga `stats.total`, `stats.tokensUsed`, `stats.hitRate`, `cacheStats` kiradi                                                                                                                                         |
+| `POST`   | `/api/memory`        | Yozuv yaratish (Zod bilan tasdiqlangan: `content`, `key`, ixtiyoriy `type`, `sessionId`, `apiKeyId`, `metadata`, `expiresAt`). `(apiKeyId, key)` ga qo'shiladigan `createMemory()` chaqiradi                                                                                                                                  |
+| `GET`    | `/api/memory/[id]`   | Bitta yozuvni UUID orqali oling                                                                                                                                                                                                                                                                                               |
+| `PUT`    | `/api/memory/[id]`   | Kirish maydonlarini yangilang (`type`, `key`, `content`, `metadata`, `apiKeyId`). Tana: `MemoryUpdatePutSchema`. Agar o'rnatish manbasi mavjud bo'lsa, vektorni ham sinxronlashtiradi. Agar `apiKeyId` mavjud kalit bo'lmasa 400, yangi `apiKeyId` yoki `key` bir xil kalitning boshqa xotirasiga mos kelganda 409 qaytaradi. |
+| `DELETE` | `/api/memory/[id]`   | Yozuvni o'chirish; shuningdek, `vec_memories` (D15) va Qdrant best-fort dan o'chiradi. Yo'qolganda 404 ni qaytaradi.                                                                                                                                                                                                          |
+| `GET`    | `/api/memory/health` | `verifyExtractionPipeline("health-check")` — aylanma safari → ro‘yxatini yaratish → o‘chirishni ishga tushiradi. `{working, latencyMs, error?}` ni qaytaradi                                                                                                                                                                  |
 
-### Yangi xotira mexanizmi endpointlari (21-reja)
+### Yangi xotira dvigatelining so'nggi nuqtalari (reja 21)
 
-| Metod  | Yo‘l                              | Tavsif                                                                                                                                                                                                |
-| ------ | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST` | `/api/memory/retrieve-preview`    | `retrieveMemories`ning sinov rejimidagi bajarilishi — ball, daraja va tokenlar bilan tartiblangan natijalarni qaytaradi. Tana: `RetrievePreviewSchema`. Xotiralarni kiritMAYDI yoki o‘zgartirMAYDI.   |
-| `GET`  | `/api/memory/embedding-providers` | Embedding modellari mavjud provayderlarni ro‘yxatlaydi va qaysilarida API kaliti sozlanganini ko‘rsatadi.                                                                                             |
-| `GET`  | `/api/memory/engine-status`       | Mexanizmning to‘liq holatini qaytaradi: kalit so‘z darajasi, embedding aniqlanishi, vektor ombori statistikasi, Qdrant holati, qayta tartiblash konfiguratsiyasi. Shakli: `MemoryEngineStatusSchema`. |
-| `POST` | `/api/memory/summarize`           | Xotirani ixchamlashtirishni qo‘lda ishga tushiradi. Tana: `MemorySummarizeSchema` (`olderThanDays`, `apiKeyId?`, `dryRun`). `{candidates, tokensSaved}` qaytaradi.                                    |
-| `POST` | `/api/memory/reindex`             | `needs_reindex=1` bo‘lgan xotiralar uchun vektorlarni qayta indekslashni ishga tushiradi. Tana: `MemoryReindexSchema` (`force`). `{started, pending}` qaytaradi.                                      |
+| Usul   | Yo'l                              | Tavsif                                                                                                                                                                                              |
+| ------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/api/memory/retrieve-preview`    | Dry-run of `retrieveMemories` — reytingli natijalarni ball, daraja, tokenlar bilan qaytaradi. Tana: `RetrievePreviewSchema`. NOT xotiralarni in'ektsiya qiladi yoki o'zgartiradi.                   |
+| `GET`  | `/api/memory/embedding-providers` | Sozlangan API kalitiga ega boʻlgan provayderlarni oʻrnatish modellari roʻyxati.                                                                                                                     |
+| `GET`  | `/api/memory/engine-status`       | Dvigatelning toʻliq holatini qaytaradi: kalit soʻz darajasi, oʻrnatish ruxsati, vektor doʻkoni statistikasi, Qdrant sogʻligi, qayta tartiblash konfiguratsiyasi. Shakl: `MemoryEngineStatusSchema`. |
+| `POST` | `/api/memory/summarize`           | Xotirani siqishni qo'lda ishga tushiring. Tana: `MemorySummarizeSchema` (`olderThanDays`, `apiKeyId?`, `dryRun`). `{candidates, tokensSaved}` ni qaytaradi.                                         |
+| `POST` | `/api/memory/reindex`             | `needs_reindex=1` bilan xotiralar uchun vektor reindeksni ishga tushiring. Tana: `MemoryReindexSchema` (`force`). `{started, pending}` ni qaytaradi.                                                |
 
-### Sozlamalar endpointlari
+### Oxirgi nuqtalarni sozlash
 
-| Metod  | Yo‘l                                    | Tavsif                                                                                                             |
-| ------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `GET`  | `/api/settings/memory`                  | Joriy normallashtirilgan `MemorySettingsExtended` (7 ta yangi maydon + eski maydonlar)                             |
-| `PUT`  | `/api/settings/memory`                  | `MemorySettingsExtendedSchema`dagi istalgan maydonni yangilaydi (jami 12 ta maydon)                                |
-| `GET`  | `/api/settings/qdrant`                  | Joriy Qdrant sozlamalari (`QdrantSettingsSchema`)                                                                  |
-| `PUT`  | `/api/settings/qdrant`                  | Qdrant sozlamalarini yangilaydi. Tana: `QdrantSettingsUpdateSchema`. `apiKey` = bo‘sh satr kalitni olib tashlaydi. |
-| `GET`  | `/api/settings/qdrant/health`           | Sozlangan Qdrant nusxasining ishlayotganini tekshiradi. `QdrantHealthResultSchema` qaytaradi.                      |
-| `POST` | `/api/settings/qdrant/search`           | Qdrant’da semantik qidiruv sinovi. Tana: `QdrantSearchSchema` (`query`, `topK`).                                   |
-| `POST` | `/api/settings/qdrant/cleanup`          | Muddati tugagan / eski xotiralarga tegishli Qdrant nuqtalarini olib tashlaydi.                                     |
-| `GET`  | `/api/settings/qdrant/embedding-models` | Qdrant uchun mavjud embedding modellarini ro‘yxatlaydi.                                                            |
+| Usul   | Yo'l                                    | Tavsif                                                                                                              |
+| ------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/api/settings/memory`                  | Hozirgi normallashtirilgan `MemorySettingsExtended` (7 yangi maydon + merosi)                                       |
+| `PUT`  | `/api/settings/memory`                  | `MemorySettingsExtendedSchema` dan istalgan maydonni yangilang (jami 12 ta maydon)                                  |
+| `GET`  | `/api/settings/qdrant`                  | Joriy Qdrant sozlamalari (`QdrantSettingsSchema`)                                                                   |
+| `PUT`  | `/api/settings/qdrant`                  | Qdrant sozlamalarini yangilang. Tana: `QdrantSettingsUpdateSchema`. `apiKey` = bo'sh string kalitni olib tashlaydi. |
+| `GET`  | `/api/settings/qdrant/health`           | Sozlangan Qdrant misoliga qarshi jonlilik tekshiruvi. `QdrantHealthResultSchema` ni qaytaradi.                      |
+| `POST` | `/api/settings/qdrant/search`           | Qdrant qarshi semantik qidiruv testi. Tana: `QdrantSearchSchema` (`query`, `topK`).                                 |
+| `POST` | `/api/settings/qdrant/cleanup`          | Muddati o'tgan / eski xotiralar uchun Qdrant nuqtalarini olib tashlang.                                             |
+| `GET`  | `/api/settings/qdrant/embedding-models` | Qdrant uchun mavjud bo'lgan o'rnatish modellari ro'yxati.                                                           |
 
-`/api/memory` ro‘yxat so‘rovi `page` asosidagi sahifalashni (`parsePaginationParams`) **yoki** bevosita `offset`ni qo‘llab-quvvatlaydi — `offset` mavjud bo‘lsa, u ustuvor hisoblanadi va javob shakli uchun undan hosila `page` hisoblab chiqiladi.
+`/api/memory` ro'yxati so'rovi `page` -based pagination (`parsePaginationParams`) ni qo'llab-quvvatlaydi** yoki** xom `offset` — `offset` mavjud bo'lganda u ustunlikka ega bo'ladi va javob shakli uchun olingan `page` hisoblanadi.
 
 ## MCP vositalari (`open-sse/mcp-server/tools/memoryTools.ts`)
 
@@ -476,45 +476,39 @@ metadata?}` → `createMemory()` funksiyasini oʻraydi. Faqat 4 ta kanonik turni
 
 Transport va qamrov tafsilotlari uchun [MCP-SERVER.md](./MCP-SERVER.md) fayliga qarang.
 
-## Boshqaruv paneli (Xotira studiyasi)
+## Boshqaruv paneli (Memory Studio)
 
-`src/app/(dashboard)/dashboard/memory/page.tsx` endi **3 ta ichki oynali Studiya**:
+`src/app/(dashboard)/dashboard/memory/page.tsx` endi a** 3-tabli Studio** :
 
-### Ichki oyna: Xotiralar
+### Yorliq: Xotiralar
 
-- Konsepsiya kartasi (yigʻiladigan «Bu qanday ishlaydi» tushuntirishi).
-- Real vaqt rejimidagi roʻyxat, qidiruv va sahifalash (300 ms kechiktirish bilan).
-- Tur filtri (`factual` / `episodic` / `procedural` / `semantic` / barchasi).
-- Xotira qoʻshish modal oynasi (kalit, kontent, tur).
-- Qator ichida tahrirlash (qalam tugmasi → `PUT /api/memory/[id]`).
-- Har bir qatorni oʻchirish (tasdiqlash dialogi bilan).
-- Joriy sahifani JSON formatida eksport qilish; fayl tanlagich orqali JSON importi.
-- Statistika kartalari: `totalEntries`, `tokensUsed`, `hitRate`.
-- «Eskilarini ixchamlashtirish» tugmasi → `POST /api/memory/summarize` (avval
-  sinov rejimi nomzodlar sonini koʻrsatadi, soʻng tasdiqlaydi).
-- `GET /api/memory/health` orqali boshqariladigan yashil/qizil holat nuqtasi.
+- Kontseptsiya kartasi (yig'iladigan "Bu qanday ishlaydi" tushuntiruvchisi).
+- Haqiqiy vaqtda ro'yxat, qidirish va sahifalash (300 ms dan o'chirilgan).
+- Filtrni yozing (`factual` / `episodic` / `procedural` / `semantic` / hammasi).
+- Xotirani qo'shish modali (kalit, tarkib, tur).
+- Inline tahrirlash (qalam tugmasi → `PUT /api/memory/[id]`).
+- Mavjud API kalitiga ega bo'lmagan xotiralardagi "Kalitni tayinlash" tugmasi (`PUT /api/memory/[id]` bilan `apiKeyId`).
+- Har bir satrni o'chirish (tasdiqlash oynasi bilan).
+- joriy sahifaning JSON eksporti; JSON fayl tanlash vositasi orqali import qilish.
+- Stat kartalari: `totalEntries`, `tokensUsed`, `hitRate`.
+- "Yilni eski" tugmasi → `POST /api/memory/summarize` (quruq ishga tushirish birinchi navbatda nomzodlar sonini ko'rsatadi, keyin tasdiqlaydi).
+- `GET /api/memory/health` tomonidan boshqariladigan green/red sog'liqni saqlash nuqtasi.
 
-### Ichki oyna: Sinov maydoni
+### Yorliq: Bolalar maydonchasi
 
-- Soʻrov kiritish maydoni + strategiya tanlagichi (Aniq / Semantik / Gibrid) + token budjeti.
-- «Simulyatsiya qilish» → `POST /api/memory/retrieve-preview` — tartiblangan
-  natijalarni `score`, `tier`, `tokens`, `vecScore`, `ftsScore` bilan koʻrsatadi.
-- Qaysi embedding manbasi / vektorlar ombori ishlatilgani va zaxira variantiga
-  oʻtilgan-oʻtilmaganini koʻrsatuvchi aniqlash paneli.
+- So'rovni kiritish + strategiya selektori (Aniq / Semantik / Gibrid) + token byudjeti.
+- “Simulyatsiya” → `POST /api/memory/retrieve-preview` — `score`, `tier`, `tokens`, `vecScore`, `ftsScore` bilan tartiblangan natijalarni ko‘rsatadi.
+- Qaysi oʻrnatish manbasi/vektor doʻkonidan foydalanilgani va qaytarilish yuz berganligini koʻrsatadigan ruxsat paneli.
 
-### Ichki oyna: Dvigatel
+### Yorliq: Dvigatel
 
-- Dvigatel holati paneli (kalit soʻz FTS5 belgisi, embedding belgisi, vektorlar
-  ombori belgisi, Qdrant holati belgisi, qayta saralash belgisi).
-- «Hozir qayta indekslash» tugmasi → `POST /api/memory/reindex`.
-- Embedding manbasi tanlagichi (auto / remote / static / transformers + almashtirgichlar).
-- Qdrant konfiguratsiya kartasi (yoqish almashtirgichi, host/port/toʻplam/kalit,
-  ulanishni sinash, semantik qidiruvni sinash, tozalash).
-- Qayta saralash konfiguratsiyasi kartasi (yoqish almashtirgichi, provayder/model tanlagichi).
+- Dvigatel holati paneli (kalit so'z FTS5 chipi, o'rnatish chipi, vektor do'koni chipi, Qdrant sog'liqni saqlash chipi, rerank chipi).
+- "Endi qayta indekslash" tugmasi → `POST /api/memory/reindex`.
+- Manba tanlash moslamasini o'rnatish (avtomatik / masofaviy / statik / transformatorlar + almashtiriladi).
+- Qdrant konfiguratsiya kartasi (almashtirishni yoqish, host/port/collection/key, test ulanishi, semantik qidiruv testi, tozalash).
+- Konfiguratsiya kartasini qayta tartiblang (almashtirish, provider/model selektorini yoqish).
 
-Xotira va Qdrant sozlamalari eski/global sozlamalar interfeysi uchun
-`/dashboard/settings → Memory & Skills` (`MemorySkillsTab.tsx`) ostida ham
-joylashgan.
+Xotira va Qdrant sozlamalari legacy/global sozlamalari yuzasi uchun `/dashboard/settings → Memory & Skills` (`MemorySkillsTab.tsx`) ostida ham yashaydi.
 
 ## Keshlash
 

@@ -52,7 +52,9 @@ Google Cloud Code / Antigravity το επιστρέφει ως `403 VALIDATION_R
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -63,6 +65,7 @@ upstream error response
 ```
 
 - Ο αγώνας είναι α** υποσυμβολοσειρά χωρίς διάκριση πεζών-κεφαλαίων** αναζήτηση στην απάντηση** σώμα** (`isAccountDeactivated`, `accountFallback.ts`).
+- ΕΝΑ** ενσωματωμένο** Η λέξη-κλειδί μετράει μόνο στα λόγια του παρόχου. Μια σελίδα HTML προέρχεται από έναν πληρεξούσιο ή ένα CDN μπροστά από τον πάροχο, επομένως δεν είναι ετυμηγορία. Μια λέξη-κλειδί που το σφάλμα επαναλαμβάνεται μόνο μεταξύ εισαγωγικών (`Unknown value: '...'`) δεν είναι ούτε μία.** Εθιμο** οι λέξεις-κλειδιά δεν έχουν καμία εξαίρεση.
 - Ο μόνιμος τερματισμός `banned` ενεργοποιείται σε ένα σώμα απαγορευμένου σήματος σε οποιαδήποτε κατάσταση HTTP** εκτός από τα 408, 429 και 5xx** (μια μεταβατική κατάσταση που αναφέρει μόνο μια φράση απαγόρευσης δεν είναι απαγόρευση), μέσω `markAccountUnavailable` → `checkFallbackError`. Το στενότερο**`deactivated`** η ετικέτα (`isActive=false` όταν η σύνδεση δεν έχει εφεδρικά κλειδιά API ) γράφεται από την ενσωματωμένη διαδρομή `chatCore.ts` στο**HTTP 401 / 403** (ταξινομημένο μέσω `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Σημειώστε ότι η διαδρομή `markAccountUnavailable()` γράφει μια _διαφορετική_ κατάσταση τερματικού —**`expired`** — για το ίδιο σήμα `ACCOUNT_DEACTIVATED` (μέσω `resolveTerminalConnectionStatus`), επομένως η ίδια απαγόρευση μπορεί να εμφανιστεί είτε ως `deactivated` είτε `expired` ανάλογα με το μονοπάτι που χειρίστηκε την απόκριση. (Το παλαιότερο σχόλιο κώδικα λέει "όταν ένα σώμα 401 περιέχει αυτές τις συμβολοσειρές" — που υποδηλώνει την τρέχουσα συμπεριφορά.)
 - Μια σύνδεση `banned` εξαιρείται από την επιλογή παντού όπου φιλτράρονται οι καταστάσεις τερματικού (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

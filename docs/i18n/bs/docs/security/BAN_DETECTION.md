@@ -52,7 +52,9 @@ Napomena: uobičajene prolazne fraze poput**`rate limit`** / `429` se rukuje put
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -63,6 +65,7 @@ upstream error response
 ```
 
 - Utakmica je a** podniz bez obzira na velika i mala slova** potražite odgovor** tijelo** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** ugrađen** ključna riječ se računa samo u vlastitim riječima provajdera. HTML stranica dolazi od proxyja ili CDN ispred provajdera, tako da to nije presuda. Ključna riječ koju greška ponavlja samo između navodnika (`Unknown value: '...'`) također nije jedna.** Custom** ključne riječi nemaju nijedan izuzetak.
 - Trajna `banned` terminalizacija se aktivira na tijelo zabranjenog signala u bilo kojem HTTP statusu** osim 408, 429 i 5xx** (prolazni status koji samo citira frazu zabrane nije ban), preko `markAccountUnavailable` → `checkFallbackError`. Što je uži**`deactivated`** oznaka (`isActive=false` kada veza nema rezervnih API ključeva) je napisana inline `chatCore.ts` putanjom na**HTTP 401 / 403** (klasifikovano preko `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Imajte na umu da `markAccountUnavailable()` staza upisuje _različiti_ status terminala —**`expired`** — za isti `ACCOUNT_DEACTIVATED` signal (preko `resolveTerminalConnectionStatus`), tako da se ista zabrana može pojaviti kao `deactivated` ili `expired` ovisno o tome koja je putanja obradila odgovor. (Stariji komentar koda kaže "kada tijelo 401 sadrži ove nizove" — koji potcjenjuje trenutno ponašanje.)
 - `banned` veza je isključena iz odabira svuda gdje su statusi terminala filtrirani (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

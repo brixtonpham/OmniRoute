@@ -64,7 +64,7 @@ docker compose --profile base --profile codex-app-server up -d
 
 አንድ ተራ እስከ 24 ሰአታት ድረስ እንዲሰራ `persistent_mode: true` (ወይም `reasoning.effort: "persistent"`) ወደ `POST /v1/responses` ይላኩ። አፕ-አገልጋዩ Codex CLI 0.178.0 ወይም ከዚያ በላይ ማሄድ፣ መግባት አለበት እና `persistent` በአምሳያው ከሚደገፉት ጥረቶች መካከል መዘርዘር አለበት። ያለበለዚያ ተራው ከመጀመሩ በፊት ጥያቄው በ `persistent_*` የስህተት ኮድ አይሳካም።
 
-በዥረት መልቀቅ ባልሆነ ጥያቄ፣ ተራው እየሮጠ እያለ የምላሽ መታወቂያ መልሶ ለማግኘት `background: true` ያክሉ። ሁኔታውን ለማንበብ፣ መታጠፊያውን ለመሰረዝ ወይም ለመምራት ያንን መታወቂያ ይጠቀሙ። [ዳራ እና የማያቋርጥ ምላሾችን](../reference/API_REFERENCE.md#background-and-persistent-responses) ይመልከቱ።
+ጥያቄውን በ `stream: true` ይላኩ። ተራው እየሮጠ እያለ ከ `background: true` ጋር ያለመልቀቅ ጥያቄ በ502 አይሳካም እና የሩጫ ተራ መታወቂያ እስካሁን ሊነበብ፣ ሊሰረዝ ወይም ሊመራ አይችልም። [ዳራ እና የማያቋርጥ ምላሾችን](../reference/API_REFERENCE.md#background-and-persistent-responses) ይመልከቱ።
 
 ## 4. የማሰማራት ሁኔታዎች
 

@@ -59,7 +59,9 @@ Remarque : expressions transitoires courantes telles que**`rate limit`** / `42
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - Le match est un** sous-chaîne insensible à la casse** recherche sur la réponse** corps** (`isAccountDeactivated`, `accountFallback.ts`).
+- UN** intégré** le mot-clé ne compte que dans les propres mots du fournisseur. Une page HTML provient d'un proxy ou d'un CDN devant le fournisseur, ce n'est donc pas un verdict. Un mot-clé que l'erreur ne répète qu'entre guillemets (`Unknown value: '...'`) n'en est pas un non plus.** Coutume** les mots-clés n’ont aucune exception.
 - La terminalisation permanente `banned` se déclenche sur un corps de signal interdit à n'importe quel statut HTTP** sauf 408, 429 et 5xx** (un statut transitoire qui cite uniquement une phrase d'interdiction n'est pas une interdiction), via `markAccountUnavailable` → `checkFallbackError`. Le plus étroit**`deactivated`** l'étiquette (`isActive=false` lorsque la connexion n'a pas de clés API de rechange) est écrite par le chemin `chatCore.ts` en ligne sur**HTTP 401/403** (classé via `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Notez que le chemin `markAccountUnavailable()` écrit un statut de terminal _différent_ —**`expired`** — pour le même signal `ACCOUNT_DEACTIVATED` (via `resolveTerminalConnectionStatus`), de sorte que la même interdiction peut apparaître sous la forme `deactivated` ou `expired` selon le chemin qui a traité la réponse. (L'ancien commentaire de code dit "quand un corps 401 contient ces chaînes" — qui sous-estime le comportement actuel.)
 - Une connexion `banned` est exclue de la sélection partout où les statuts des terminaux sont filtrés (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

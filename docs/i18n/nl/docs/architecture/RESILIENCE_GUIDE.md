@@ -10,6 +10,8 @@ OmniRoute heeft drie verschillende, maar gerelateerde veerkrachtmechanismen. Elk
 
 > Bron: [diagrams/resilience-3layers.mmd](../diagrams/resilience-3layers.mmd)
 
+<!-- -->
+
 > **Env-vs-dashboard-prioriteit voor veerkrachtschakelaars.** De opt-in veerkrachtschakelaars die uit de omgeving — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — komen, leveren alleen de _default_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`). Er bleef een Booleaanse waarde bestaan in `resilienceSettings` (Dashboard →** Instellingen → Veerkracht** / `PATCH /api/resilience`, opgeslagen in `key_value`) wint de env-waarde: normalisatie (`toBoolean`, `src/lib/resilience/settings/normalize.ts`) behoudt de opgeslagen boolean wanneer deze bestaat. Het instellen van een dergelijke env var op `true` in een implementatie waarbij het dashboard `false` al heeft opgeslagen, verandert daarom niets — zet de schakelaar naar binnen** Instellingen → Veerkracht** (of wis het opgeslagen veld).
 
 ## 1. Stroomonderbreker van leverancier
@@ -84,10 +86,10 @@ Onder de drempel bevindt de aanbieder zich** niet** beschouwd als koeling; een s
 
 - OAuth basis: 5s
 - API-sleutelbasis: 3s
-- API-sleutel 429: geeft de voorkeur aan upstream `Retry-After`/reset headers/parseable reset-tekst
+- API-sleutel 429: geeft de voorkeur aan upstream `Retry-After` /reset headers/parseable reset-tekst
 - Terugtrekking: `baseCooldownMs * 2 ** failureIndex`
 
-**Vertraging bij nieuwe pogingen per provider.** De providerdetailpagina bevat een** Vertraging opnieuw proberen** selecteer (Auto, 15s tot 1u). Het bespaart `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, via `PATCH /api/resilience`). Wanneer een snelheidslimietfout geen hint voor opnieuw proberen bevat, vervangt die waarde de geschaalde back-off voor de provider en wordt `backoffLevel` opnieuw ingesteld op 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Prioriteit voor een fout met beperkte frequentie, de hoogste eerst: hint voor opnieuw proberen upstream, vervolgens `providerSpecificData.rotationOverrides.rateLimitResetSeconds` per verbinding, vervolgens de vertraging voor nieuwe pogingen per provider, vervolgens env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS` en vervolgens de geschaalde uitstel. Automatisch verwijdert het veld. Het heeft alleen invloed op de reden van de snelheidslimiet, nooit op de eindtoestand.
+**Vertraging bij nieuwe pogingen per provider.** De providerdetailpagina bevat een** Vertraging opnieuw proberen** selecteer (Auto, 15s tot 1u). Het bespaart `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, via `PATCH /api/resilience`). Wanneer een snelheidslimietfout geen hint voor opnieuw proberen bevat, vervangt die waarde de geschaalde back-off voor de provider en wordt `backoffLevel` opnieuw ingesteld op 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Prioriteit voor een fout met beperkte frequentie, de hoogste eerst: hint voor opnieuw proberen upstream, vervolgens `providerSpecificData.rotationOverrides.rateLimitResetSeconds` per verbinding, vervolgens de vertraging voor nieuwe pogingen per provider, vervolgens env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS` en vervolgens de geschaalde uitstel. Automatisch verwijdert het veld. Het heeft alleen invloed op de reden van de snelheidslimiet, nooit op de terminale status.
 
 **Intern `Retry-After` plafond per aanbieder.** Een optionele `resilienceSettings.providerQuotaOverrides[<providerId>].retryAfterHeaderMaxSeconds` (geheel getal, 1–2592000, `PATCH /api/resilience`, standaard leeg) begrenst een interne NEW wachttijd die afkomstig is van de upstream `Retry-After` header: de connection/model cooldown in `checkFallbackError()`, de interne wachttijd gelezen door de streaming- en niet-streaming-foutpaden (`internalRetryAfterMs`), de sleutelgezondheidspauze en de Codex -rotatie-cooldown. Het wordt omgezet in het effectieve profiel als `retryAfterHeaderMaxMs` (`open-sse/services/upstreamRetryAfter.ts`). Regels:
 
@@ -206,12 +208,12 @@ Regressiewachters: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/banked-
 
 - TTL -resolutie: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Nieuwe pinnen: `fill-first`, `priority` en `cost-optimized` zetten een nieuwe sessie vast op het eerste in aanmerking komende account in prioriteitsvolgorde (waarbij accounts worden overgeslagen bij hun gelijktijdigheidslimiet), zodat lagere prioriteiten alleen failover blijven. De andere accountstrategieën koppelen het aan het minst recent gebruikte account (`startsNewSessionsOnLru()`).
+- Nieuwe pinnen: `fill-first`, `priority` en `cost-optimized` zetten een nieuwe sessie vast op het eerste in aanmerking komende account in prioriteitsvolgorde (waarbij accounts worden overgeslagen bij hun gelijktijdigheidslimiet), zodat lagere prioriteiten alleen failover blijven. `expiry-first` met `expiryFirstOrder: "deadline"` zet het vast op het account waarvan het quotum als eerste wordt gereset. De andere accountstrategieën, en `expiry-first` in de standaard `rate` volgorde, pinnen het vast aan de minst recent gebruikte account (`startsNewSessionsOnLru()`).
 - Headerextractie (algemeen, elke provider): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Aanhoudende pintabel: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Instelling: `sessionAffinityTtlMs` (algemene TTL in ms, `0` wordt uitgeschakeld) — `src/lib/db/settings.ts`. Hernoemd van de alleen-Codex `codexSessionAffinityTtlMs` door migratie `124_generic_session_affinity_ttl.sql`, die alle eerder geconfigureerde Codex TTL overneemt als de nieuwe standaard.
 
-Vóór #7274 `resolveSessionAffinityTtlMs()` voor elke provider behalve `codex` een harde borgtocht naar `0`, dus de TTL instelling (en de sessieheaders) had nergens anders effect, ook al waren het vastzetmechanisme en de header-extractie al provider-agnostisch. De oplossing maakte een einde aan die vervroegde terugkeer; de TTL is nu uniform van toepassing op elke aanbieder die eenmaal globaal boven `0` is vastgesteld.
+Vóór #7274 `resolveSessionAffinityTtlMs()` voor elke provider behalve `codex` een harde borgtocht naar `0`, dus de TTL instelling (en de sessieheaders) had nergens anders effect, ook al waren het vastzetmechanisme en de header-extractie al provider-agnostisch. De oplossing maakte een einde aan die vervroegde terugkeer; de TTL is nu uniform van toepassing op elke aanbieder die eenmaal globaal boven `0` is ingesteld.
 
 De drie sessie-affiniteitsheaders worden nooit stroomopwaarts doorgestuurd. — uitvoerders bouwen hun eigen upstream-headers helemaal opnieuw, in plaats van clientheaders door te geven, dus dit blijft alleen een interne correlatie-ID.
 
@@ -222,7 +224,7 @@ De drie sessie-affiniteitsheaders worden nooit stroomopwaarts doorgestuurd. — 
 **Doel:** wanneer een account antwoordt met een intrekkingsklasse 401 (`token_invalidated`, `token_revoked`, een afgewezen vernieuwingstoken, een gedeactiveerd account), speelt de standaardrouter het verzoek opnieuw af op het volgende account. Voor OAuth stoelen die één upstream-werkruimte delen (bijvoorbeeld meerdere ChatGPT Business/Team -stoelen), wordt een gesprek herhaald dat begon op de ingetrokken stoel op een zusterstoel van dezelfde werkruimte. Operators die liever de 401 aan de oppervlakte willen brengen, kunnen die failover beperken of uitschakelen.
 
 - Instelling: `revokedCredentialFailover: { mode, providers }` — `mode` is `any-account` (standaard), `other-workspace` (sla accounts over met dezelfde `providerSpecificData.workspaceId`, de waarde Codex verzendt als `chatgpt-account-id`) of `none` (geen ander account van de provider; de klant krijgt de 401). `providers` overschrijft `mode` per provider-ID. Schema: `src/shared/validation/settingsSchemas.ts`; resolutie: `src/shared/constants/revokedCredentialFailover.ts::resolveRevokedCredentialFailoverMode()`.
-- Handhaving: `src/sse/handlers/chat/revokedCredentialFailover.ts` (classifier en request-scoped guard), aangesloten op `handleSingleModelChat` in `src/sse/handlers/chat.ts`. Een combo-doel dat de bewaker blokkeert, wordt lokaal beantwoord met `revoked_credential_failover_blocked`, een op verzoeken gerichte code, zodat het account dat het nooit heeft gebeld, niet wordt afgekoeld.
+- Handhaving: `src/sse/handlers/chat/revokedCredentialFailover.ts` (classifier en request-scoped guard), aangesloten op `handleSingleModelChat` in `src/sse/handlers/chat.ts`. Een combo-doelwit dat de bewaker blokkeert, wordt lokaal beantwoord met `revoked_credential_failover_blocked`, een verzoekgerichte code, zodat het account dat het nooit heeft gebeld, niet wordt afgekoeld.
 - Alleen de failover op aanvraag verandert. Het ingetrokken account wordt nog steeds gemarkeerd door `markAccountUnavailable` en het vernieuwingspad zoals voorheen, en een later verzoek wordt normaal gerouteerd. Accounts zonder werkruimte-ID worden nooit behandeld als gedeelde accounts; gebruik `none` als dat te tolerant is.
 
 Regressiewacht: `tests/unit/revoked-credential-failover.test.ts`.
@@ -342,6 +344,8 @@ Abonnementsaccounts (GLM, MiniMax, etc.) accepteren vaak alleen ~ 1–3 gelijkti
 
 Elke provideraansluiting kan een `max_concurrent` plafond declareren (`provider_connections.max_concurrent`, ingesteld in de aansluiting modal / API / DB). Laat het onbeperkt leeg. Dit is de enige knop die de serialisatielaag onder — aanstuurt en deze instelt op de echte gelijktijdigheid van het account (bijvoorbeeld GLM ~ 1, MiniMax ~ 2).
 
+In een combo met een geordende strategie wordt een doelwit waarvan de verbindingen allemaal op hun maximum zitten, gepasseerd terwijl een ander doelwit aan het verzoek kan voldoen. Wanneer een stap geen verbinding noemt, kiest de accountstrategie van de provider uit de verbindingen die nog een slot hebben. Als niemand dat kan, of als de combo één enkel doelwit heeft, wacht een stap die geen verbinding noemt op een slot. Een stap die de verbinding een naam geeft, of die de strategie uitbreidt naar één doel per verbinding, wacht niet tenzij de provider een eigen accountwachtrij heeft: wanneer elke stap op deze manier wordt overgeslagen, is het antwoord `429 concurrency_limited`. Met `queueDepth` boven `0` op de combo, wachten beide soorten stappen tot `queueTimeoutMs` op een slot voordat de combo verder gaat.
+
 ### Gelijktijdigheidslimieten per model (`modelConcurrency`)
 
 Een verbinding kan bovendien exacte gelijktijdigheidsplafonds per model declareren in de `rateLimitOverrides` -kaart:
@@ -368,6 +372,21 @@ glm-5=1
 glm-4.7=3
 ```
 
+### Dagelijkse verzoeklimiet per verbinding (`rpd`)
+
+`rateLimitOverrides.rpd` beperkt hoeveel chatverzoeken een verbinding per dag verzendt. Stel het in het verbindingsmodal (** Tarieflimiet overschrijft → RPD** ) of via de API; `0` of een leeg veld betekent geen limiet:
+
+```json
+{ "rateLimitOverrides": { "rpd": 200, "rpdResetMode": "fixed", "rpdResetTime": "08:30" } }
+```
+
+- **Opnieuw instellen:** `rolling` (standaard) telt de afgelopen 24 uur; `fixed` begint een nieuwe dag op `rpdResetTime` (UTC, standaard `00:00`).
+- **Raam:** `rpdWindowHours` (1–24, standaard 24) verkort de periode die de dop bedekt. Rolling telt zoveel uren terug. Vaste telling van vensters van die lengte vanaf `rpdResetTime` en begint daar elke dag opnieuw: `5` vanaf `00:00` wordt gereset op 05, 10, 15, 20 en 00 uur.
+- **Wat telt:** elke chatpoging wordt doorgegeven aan de provider, inclusief mislukte pogingen en tests van dashboardmodellen. Een verzoek dat de lokale wachtrij weigert, geeft zijn slot terug.
+- **Bij de dop:** de verbinding krijgt `rate_limited_until` = de volgende reset en het verzoek gaat naar een ander account of combo-doel. Als er niets meer over is, krijgt de cliënt een snelheidslimietfout. Het is een lokale weigering: geen defecte stroomonderbreker, geen modelvergrendeling.
+- **Het verwisselen van de dop** heft de pauze op die de oude schreef en houdt de telling bij. Een door de aanbieder ingestelde langere cooldown wordt nooit ingekort of opgeheven.
+- **Opnieuw opstarten:** tellingen worden bewaard in `key_value` (naamruimte `rpdCounters`), geschreven binnen 15 seconden en bij afsluiten.
+
 ### Serialisatie van aanvragen voor het delen van quota
 
 Wanneer een quota-share-verzending zich richt op een verbinding die een positieve `max_concurrent` declareert, worden daar gelijktijdige aanvragen voor ingediend** rekening** worden geserialiseerd via een semafoor per verbinding (sleutel `qsconn:<connectionId>`): overtollige verzoeken** wacht in de rij** in plaats van de rekening te laten overstromen. Het is** fail-open** — een verzadigde wachtrij of time-out verloopt zonder een slot in plaats van ooit een verzendbaar verzoek af te wijzen. Schakel in** Instellingen → Veerkracht → Gelijktijdigheid van quotumaandeel per verbinding** (`resilienceSettings.quotaShareConcurrencyLimit.enabled`, standaard ingeschakeld). Zonder een `max_concurrent` limiet blijft het gedrag ongewijzigd.
@@ -376,7 +395,7 @@ Wanneer een quota-share-verzending zich richt op een verbinding die een positiev
 
 ### Combo cooldown-bewuste nieuwe poging
 
-Voor elke combo-strategie (indien ingeschakeld) wacht een verzoek dat een 429 voor een tijdelijke SHORT cooldown zou kristalliseren, op het wachten en verzendt het opnieuw in plaats van de 429 — terug te sturen. Dit heeft betrekking op TPM/RPM -vensters van de Gemini-klasse (~ 60s retry-after) op combo's met meerdere modellen, bijvoorbeeld beide doelen van een combo met 2 modellen die een snelheidslimiet per model bereiken. Gegrenst door `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) in** Instellingen → Veerkracht** . Het wacht nooit op `quota_exhausted` (vergrendeld tot middernacht) of auth/not-found redenen. Als `comboTimeoutMs` is ingesteld, begint een wachttijd die niet vóór die deadline kan eindigen niet (#18998): de combo antwoordt onmiddellijk met zijn terminalantwoord in plaats van een `COMBO_TIMEOUT` 504.
+Voor elke combo-strategie (indien ingeschakeld) wacht een verzoek dat een 429 voor een tijdelijke SHORT cooldown zou kristalliseren, op het wachten en verzendt het opnieuw in plaats van de 429 — terug te sturen. Dit heeft betrekking op TPM/RPM -vensters van de Gemini-klasse (~ 60s retry-after) op combo's met meerdere modellen, bijvoorbeeld beide doelen van een combo met 2 modellen die een snelheidslimiet per model bereiken. Gegrenst door `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) in** Instellingen → Veerkracht** ; `COMBO_COOLDOWN_WAIT_*` env vars stelt de standaardwaarden in totdat daar een waarde wordt opgeslagen. Het wacht nooit op `quota_exhausted` (vergrendeld tot middernacht) of auth/not-found redenen. Als `comboTimeoutMs` is ingesteld, begint een wachttijd die niet vóór die deadline kan eindigen niet (#18998): de combo antwoordt onmiddellijk met zijn terminalantwoord in plaats van een `COMBO_TIMEOUT` 504.
 
 Een combo kan zich afmelden met `config.comboCooldownWaitEnabled: false`. Alleen letterlijke `false` schakelt deze gedeelde combo-wachttijden uit (afkoelperiode na verzending en circuit-open/model-lock wachttijden vóór verzending) en hun verlenging van de time-out-minimum voor het wachtbudget. Ontbrekend of `true` handhaaft het mondiale beleid; `true` kan wachten voor globaal uitgeschakeld niet inschakelen. Een expliciete `targetTimeoutMs` wint nog steeds. Deze opt-out verandert niets aan de afzonderlijke wachttijd vóór verzending van de native Codex-turn-pin.
 
@@ -592,7 +611,7 @@ Providers in `EGRESS_BUCKETED_LOCK_PROVIDERS` (opencode-familie) worden behandel
 
 - **22 routeringsstrategieën** (prioriteit, gewogen, round-robin, context-relay, eerst vullen, p2c, willekeurig, minst gebruikt, kostengeoptimaliseerd, reset-bewust, reset-venster, vervaldatum eerst, vrije ruimte, quota-gewogen, strikt willekeurig, auto, lkgp, context-geoptimaliseerd, cache-geoptimaliseerd, fusie, pijplijn, jev) — zie [AUTO-COMBO.md](../routing/AUTO-COMBO.md).
 - **Reset-bewuste routering** (v3.8.0) — geeft prioriteit aan verbindingen op basis van de resettijd van de quota.
-- **Verslechtering van de achtergrondmodus** — Reacties API `background: true` gedegradeerd om te synchroniseren met waarschuwing.
+- **Verslechtering van de achtergrondmodus** — a Reacties API -verzoek dat via Chat Completions gaat, verliest `background: true` en wordt synchroon voltooid, met een waarschuwing in het logboek. Providers die rechtstreeks gebruik maken van de Responses API ondersteunen dit nog niet: zie [Probleemoplossing](../guides/TROUBLESHOOTING.md#responses-api-background-true-fails-or-is-ignored).
 - **Dynamische gereedschapslimietdetectie** — trekt zich terug als de limieten voor het aantal gereedschappen worden bereikt.
 - **Noodterugval** — gecontroleerd door `OMNIROUTE_EMERGENCY_FALLBACK`; operators kunnen dit overschrijven vanaf de pagina Functievlaggen zonder opnieuw op te starten. Combinatiedoelen en geautomatiseerde tests (de dashboardaccounttest, de gecombineerde livetest, beoordelingen) nemen dit nooit aan, dus een test rapporteert de eigen fout van het geteste account.
 

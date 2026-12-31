@@ -10,38 +10,38 @@ Gwida viżiva għal kull taqsima tad-dashboard ta’ OmniRoute.
 
 ---
 
-## ✨ Punti ewlenin ta' v3.8.0
+## ✨ v3.8.0 Highlights
 
-Iċ-ċiklu v3.7.x → v3.8.0 żied routing awtomatiku mingħajr konfigurazzjoni, fornituri ġodda, flussi OAuth, reżiljenza aktar profonda, u esperjenza tal-CLI ferm aktar rikka. Hawn taħt jinsabu l-karatteristiċi ewlenin — id-dettalji kollha jinsabu aktar 'il quddiem fid-dokument u fl-ispeċifikazzjonijiet marbuta.
+Iċ-ċiklu v3.7.x → v3.8.0 żied rotta awtomatika mingħajr konfigurazzjoni, fornituri ġodda, flussi OAuth, reżiljenza aktar profonda, u esperjenza CLI ħafna aktar sinjura. Karatteristiċi ewlenin hawn taħt — dettalji sħaħ aktar fid-dokument u fl-ispeċifikazzjonijiet marbuta.
 
-- 🤖 **Auto Combo / routing awtomatiku mingħajr konfigurazzjoni** — uża l-prefissi `auto/coding`, `auto/fast`, `auto/cheap`, `auto/offline`, `auto/smart`, `auto/lkgp`, `auto/chaos`. Imħaddem minn magna ta' punteġġar b'16-il fattur u 6 **pakketti ta' modalità** kkurati (ship-fast, cost-saver, quality-first, offline-friendly, reliability-first, chaos-mode)
-- 🆕 **Fornitur Command Code** (#2199) — reġistrazzjoni nattiva b'katalgu tal-mudelli u traċċar tal-kwota
-- 🆕 **Fornitur Z.AI** — fornitur ġdid b'livell b'xejn u tikketti tal-kwota
-- 🎬 **Espansjoni tal-midja KIE** — katalgu estiż li jinkludi mudelli għall-ġenerazzjoni tal-vidjow
-- 🔐 **Awtentikazzjoni ta' Devin** — Desktop jimporta ċavetta API eżistenti ta' Devin; il-CLI juża l-kredenzjali lokali ta' `devin auth login`
-- 🆓 **8 fornituri ġodda b'xejn** — LLM7, Lepton, UncloseAI, BazaarLink, Completions, Enally, FreeTheAi, Command Code
-- 🎯 **Routing tal-livelli konxju tal-manifest W1–W4** — il-manifesti tal-fornituri jmexxu l-għażla ponderata tal-livell
-- 🎨 **Parità sħiħa ta' Cursor ma' OpenAI** — sejħiet tal-għodod, streaming, u ġestjoni tas-sessjonijiet minn tarf sa tarf
-- 📊 **Użu tal-pjan Cursor Pro** — id-dejta tal-kwota u taċ-ċiklu tidher fid-dashboard tal-limiti tal-fornituri
-- ⚡ **Tqassim tal-livelli tas-servizz / analitika tal-livell veloċi ta' Codex** — viżibilità tal-konsum skont kull livell
-- 📌 **Routing persistenti għal kull sessjoni** — is-sessjonijiet ta' Codex jintrabtu mal-istess kont bejn dawra u oħra
-- 🔊 **Titjib fit-TTS ta' Inworld** — katalgi tal-vuċijiet, streaming, u titjib fil-latency
-- 🔑 **Awtentikazzjoni headless ta' Kiro** — login permezz tal-ħażna SQLite lokali ta' `kiro-cli`, mingħajr browser
-- 📉 **Monitoraġġ tal-kwota u tal-limitu ta' DeepSeek** — l-użu ta' kuljum/kull xahar jidher permezz tad-dashboard
-- 🔄 **Strateġija ta' routing konxja mir-reset** — il-combos issa jippreferu kontijiet li t-tieqa tal-kwota tagħhom tirrisettja l-aktar kmieni
-- ⏱️ **`fallbackDelayMs`** u **skoperta dinamika tal-limitu tal-għodod** — ħinijiet ta' fallback aktar preċiżi + limiti tal-għadd ta' għodod għal kull fornitur
-- 🔧 **Degradazzjoni tal-modalità fl-isfond (Responses API)** — taqa' lura għall-modalità sinkronika b'avviż strutturat meta upstream ma jappoġġjax il-polling fl-isfond
-- 🚦 **Klassifikazzjoni ta' 429 għal kull fornitur** + toggle `useUpstream429BreakerHints` — imġiba aktar preċiża tal-breaker bl-użu tal-indikazzjonijiet tal-limitu tar-rata minn upstream
-- 🩺 **Dashboard tal-cooldowns tal-mudelli** — osserva l-imblukkar għal kull mudell u erġa' attivah manwalment mill-UI
-- 🔒 **Sejbien dinamiku taċ-ċertifikati Linux MITM** — jaħdem fuq Debian/Ubuntu, Fedora/RHEL, Arch, u distribuzzjonijiet oħra
-- 💻 **Sett ta' titjib għall-CLI** — aktar minn 20 kmand inklużi `omniroute providers`, `omniroute combos`, `omniroute doctor`, `omniroute setup`
-- 🔍 **Sejbien tal-mudelli tal-embedding ta' Qdrant** — sonda awtomatika tal-mudell tal-ħażna tal-vetturi
-- 🔑 **Ċwievet API / ċwievet Bearer b'ambitu `manage`** — wettaq operazzjonijiet amministrattivi programmatikament permezz tal-API
-- 🏥 **Analitika tas-saħħa tal-miri tal-combo** + **bennej strutturat tal-combos** — saħħa għal kull mira u bennej tal-UI għall-assemblaġġ ta' passi `(provider, model, connection)`
-- 🤝 **Fornitur OAuth ta' GitLab Duo** — illoggja bil-kredenzjali ta' GitLab
-- 🧠 **Reasoning Replay Cache** — persistenza ibrida fil-memorja + SQLite tat-traċċi tar-raġunament
+- 🤖** Auto Combo / Zero-config awto-routing** — uża prefissi `auto/coding`, `auto/fast`, `auto/cheap`, `auto/offline`, `auto/smart`, `auto/lkgp`, `auto/chaos`. Appoġġjata minn magna ta 'punteġġ ta' 16-il fattur u 6 curated** pakketti tal-modalità** (mgħaġġel bil-vapur, li jiffranka l-ispejjeż, l-ewwel kwalità, faċli offline, l-ewwel affidabbiltà, mod kaos)
+- 🆕** Fornitur tal-Kodiċi tal-Kmand** (#2199) — reġistrazzjoni tal-ewwel klassi b'katalgu mudell u traċċar tal-kwota
+- 🆕** Z.AI provider** — fornitur ġdid b'livell ħieles b'tikketti tal-kwota
+- 🎬** espansjoni tal-midja KIE** katalogu estiż — inklużi mudelli ta 'ġenerazzjoni tal-vidjo
+- 🔐** awtentikazzjoni Devin** — Desktop jimporta ċavetta Devin API eżistenti; l CLI juża kredenzjali `devin auth login` lokali
+- 🆓** 8 fornituri ġodda b'xejn** — LLM7, Lepton, UncloseAI, BazaarLink, Komplezzjonijiet, Enally, FreeTheAi, Kodiċi tal-Kmand
+- 🎯** Rotot ta' saff konxju mill-manifest W1–W4** — fornitur manifests drive għażla saff peżata
+- 🎨**Cursor parità OpenAI sħiħa** għodda — sejħiet, streaming, ġestjoni tas-sessjoni tarf sa tarf
+- 📊**Cursor Pro pjan użu** — data tal-kwota u taċ-ċiklu ħarġet fid-dashboard tal-limiti tal-fornitur
+- ⚡** Tqassim tal-livell tas-servizz / analiżi tal-livell veloċi Codex** — viżibilità tal-konsum għal kull saff
+- 📌** Rotot li jwaħħal għal kull sessjoni** — Codex sessjonijiet pin għall-istess kont bejn dawriet
+- 🔊** Inworld TTS titjib** katalgi tal-vuċi —, streaming, u titjib fil-latency
+- 🔑**Kiro bla ras awth** — login permezz tal-maħżen `kiro-cli` SQLite lokali, l-ebda browser meħtieġ
+- 📉**DeepSeek sorveljanza tal-kwota u tal-limiti** — daily/monthly użu espost permezz tad-daxxbord
+- 🔄** Strateġija ta' rotta konxja mill-ġdid** — combos issa jippreferu kontijiet li t-tieqa tal-kwota tagħhom terġa 'tiġi lura l-aktar malajr
+- ⏱️**`fallbackDelayMs`** u** sejbien ta 'limitu ta' għodda dinamika** — ifjen ħin ta' riżerva + limiti ta' għadd ta' għodda għal kull fornitur
+- 🔧** Degradazzjoni tal-mod tal-isfond (Responses API)** — iwaqqa' `background: true` u jwieġeb b'mod sinkroniku meta t-talba tgħaddi minn Chat Tlestiet, u jirreġistra twissija
+- 🚦** Klassifikazzjoni għal kull fornitur 429** + `useUpstream429BreakerHints` toggle — imġieba ifjen tal-interruttur bl-użu ta' ħjiel ta' limitu ta' rata upstream
+- 🩺** Dashboard tat-tkessiħ tal-mudell** — josserva lockouts għal kull mudell u erġa' jawtorizza manwalment mill- UI
+- 🔒**MITM dinamiku Linux cert sejbien** — jaħdem fuq Debian/Ubuntu, Fedora/RHEL, Arch, u distros oħra
+- 💻**CLI titjib suite** — 20 + kmandi inklużi `omniroute providers`, `omniroute combos`, `omniroute doctor`, `omniroute setup`
+- 🔍**Qdrant inkorporazzjoni skoperta mudell** — awtomatika vector-store mudell sonda
+- 🔑**API Keys / Bearer keys with `manage` scope** — twettaq operazzjonijiet ta' amministrazzjoni b'mod programmatiku permezz API
+- 🏥** Analitiċi tas-saħħa fil-mira Combo** +** bennej combo strutturat** — għal kull mira tas-saħħa & UI bennej għall-assemblaġġ ta 'passi `(provider, model, connection)`
+- 🤝**GitLab Duo OAuth fornitur** — login bil-kredenzjali GitLab
+- 🧠** Replay Cache tar-raġunament** — hybrid fil-memorja + SQLite persistenza ta 'traċċi ta' raġunament
 
-📚 **Dokumenti relatati:** [Qafas tal-Ħiliet](../frameworks/SKILLS.md) · [Sistema tal-Memorja](../frameworks/MEMORY.md) · [Aġenti Cloud](../frameworks/CLOUD_AGENT.md) · [Webhooks](../frameworks/WEBHOOKS.md) · [Reasoning Replay Cache](../routing/REASONING_REPLAY.md)
+📚** Dokumenti relatati:** [Qafas ta’ Ħiliet](../frameworks/SKILLS.md) · [Sistema ta’ Memorja](../frameworks/MEMORY.md) · [Aġenti tal-Cloud](../frameworks/CLOUD_AGENT.md) · [Webhooks](../frameworks/WEBHOOKS.md) · [Cache ta’ Replay tar-Raġunament](../routing/REASONING_REPLAY.md)
 
 ---
 
@@ -101,9 +101,37 @@ Erbgħa ta' modi għad-dijanjostika tat-traduzzjonijiet tal-API: **Playground** 
 
 ---
 
-## 🎮 Terren tal-Mudell _(v2.0.9+)_
+## 🎮 Model Playground _(v2.0.9 +)_
 
-Ittestja kwalunkwe mudell direttament mill-dashboard. Agħżel il-fornitur, il-mudell, u t-tmiem, uħtu prompts bl-Editor Monaco,流 stream ir-risponsi f'ħin reali, irrevoka nofs is-stream, u ħares lejn il-miżuri tal-ħin.
+Ittestja kwalunkwe mudell direttament mid-dashboard. Agħżel il-fornitur, il-mudell, u l-endpoint, ikteb prompts mal-Editur ta' Monaco, ixxandar tweġibiet f'ħin reali, aborta mid-stream, u ara l-metriċi tal-ħin.
+
+### Preview fajl lokali
+
+Miftuħa** Playground → Preview file** f'rilaxx tad-dashboard li jkun fih it-telespettatur. Il-browser jaqra biss il-fajl magħżul tiegħek. Previewing qatt ma tibgħatha lil fornitur jew tehmeż ma 'talba. L-ebda servizz addizzjonali jew aċċess għad-direttorju lokali mhu meħtieġ.
+
+- Iftaħ folder ZIP u agħżel membru biex jispezzjonah. It-telespettatur jaċċetta sa 8 MiB għal kull arkivju, 256 dħul, 2 MiB għal kull membru, 16 MiB espansjoni totali ddikjarata u proporzjon massimu ta 'kompressjoni ta' 100 darba. Wieħed jista 'jinfetaħ arkivju nested. Arkivji kriptati, maqsumin, ZIP64, korrotti jew mhux sikuri mhumiex appoġġjati.
+- Aqleb bejn** Tabella** u** Sors** għall-fajls CSV u TSV. Iż-żewġ fehmiet jinqraw biss. Fajls tat-test iridu jużaw UTF-8 jew UTF-16 b'marka tal-ordni tal-byte għal UTF-16.
+- Għal Markdown, uża** Editja** , mela** Issejvja kopja** . Il-kopja żżomm il-kodifikazzjoni oriġinali, il-marka tal-ordni tal-byte u t-truf tal-linja eżistenti. Linji ġodda jużaw l-ewwel linja li tispiċċa fil-fajl. Il-preview tiċċekkja l-kopja qabel ma tagħżel destinazzjoni. Il-limitu huwa 262,144 UTF-16 code units, li jgħodd CRLF bħala tnejn. Jekk il-browser jibda tniżżil, iċċekkja l-kopja mniżżla qabel tarmi l-abbozz. Save kkanċellat jew fallut iħalli l-oriġinal u l-editjar tiegħek intatti. Il-preferenza tal-vista Markdown biss tippersisti. Ċar iċ-ċavetta tal-ħażna lokali tas-sit `omniroute.playground.markdown-view` biex tirrisettja dik il-preferenza.
+- PDF u HTML juru test li jista' jitfittex u li jista' jintgħażel. It-telespettatur jaqbeż il-kontenut attiv u l-midja inkorporata. Previews PDF huma limitati għal 80 paġna u 500,000 karattru. Skans bl-immaġni biss jeħtieġu telespettatur estern. Agħlaq il-previżjoni biex tirrilaxxa l-fajl.
+
+### Ara r-referenzi tal-immaġni tal-web
+
+Fil** Playground → API** , agħżel** Risposti** , il-mudell tiegħek u l-konnessjoni awtorizzata. Uża biss it-tfittxija tal-immaġni meta r-rotta magħżula tappoġġjaha. L-editur ma jippermettix it-tfittxija awtomatikament. Fornitur jista' jitlob ħlas għat-tfittxijiet. Għal talba appoġġjata, ippreserva l-mudell u l-input eżistenti tiegħek u uża dawn [l-oqsma dokumentati](https://developers.openai.com/api/docs/guides/tools-web-search#image-search-results).
+
+```json
+{
+  "tools": [
+    {
+      "type": "web_search",
+      "search_content_types": ["image", "text"],
+      "image_settings": { "caption": true, "max_results": 3 }
+    }
+  ],
+  "include": ["web_search_call.results"]
+}
+```
+
+Il-links tal-immaġni, il-captions disponibbli u l-paġni tas-sors jidhru fuq ir-rispons mhux maħdum. Il-ftuħ ta' link tikkuntattja dak is-sit. Rotta ta' test biss tista' ma tirritorna l-ebda immaġini. Neħħi l-għażliet tal-immaġni u r-riżultati jinkludu li tieqaf titlobhom. Għal inputs ta 'immaġni b'dettall `original` mitlub b'mod espliċitu, id-dashboard jirrapporta dettall differenti meta l-fornitur jidentifika l-istess input u jirrapporta bidla. Mingħajr dik l-evidenza, id-dettall attwali għadu mhux magħruf. L-ebda karatteristika ma tistabbilixxi x'jappoġġja abbonament partikolari.
 
 ---
 

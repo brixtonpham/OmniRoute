@@ -59,7 +59,9 @@ Google Cloud Code / Antigravity დააბრუნეთ როგორც `
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,7 +72,8 @@ upstream error response
 ```
 
 - მატჩი არის ა** რეგისტრის მგრძნობიარე ქვესტრიქონი** მოძებნეთ პასუხზე** სხეული** (`isAccountDeactivated`, `accountFallback.ts`).
-- მუდმივი `banned` ტერმინალიზაცია მუშაობს აკრძალული სიგნალის სხეულზე ნებისმიერ HTTP სტატუსზე** გარდა 408, 429 და 5xx** (გარდამავალი სტატუსი, რომელიც მხოლოდ აკრძალვის ფრაზას ციტირებს, არ არის აკრძალვა), via `markAccountUnavailable` → `checkFallbackError`. რაც უფრო ვიწრო**`deactivated`** ლეიბლი (`isActive=false` როდესაც კავშირს არ აქვს სათადარიგო API კლავიშები) იწერება inline `chatCore.ts` ბილიკით.**HTTP 401 / 403** (კლასიფიცირებული `classifyProviderError` → `ACCOUNT_DEACTIVATED` მეშვეობით). გაითვალისწინეთ, რომ `markAccountUnavailable()` გზა წერს _different_ ტერმინალის სტატუსს —**`expired`** — იგივე `ACCOUNT_DEACTIVATED` სიგნალისთვის ( `resolveTerminalConnectionStatus`), ასე რომ, იგივე აკრძალვა შეიძლება გამოჩნდეს როგორც `deactivated` ან `expired` იმისდა მიხედვით, თუ რომელ გზას ამუშავებს პასუხი. (ძველი კოდის კომენტარი ამბობს "როდესაც 401 სხეული შეიცავს ამ სტრიქონებს" —, რაც ასახავს მიმდინარე ქცევას.)
+- ა** ჩაშენებული** საკვანძო სიტყვა ითვლის მხოლოდ პროვაიდერის საკუთარ სიტყვებში. HTML გვერდი მოდის პროქსი ან CDN პროვაიდერის წინ, ასე რომ, ეს არ არის განაჩენი. საკვანძო სიტყვა, რომელსაც შეცდომა მხოლოდ ბრჭყალებს შორის მეორდება (`Unknown value: '...'`) არც ერთი არ არის.** საბაჟო** საკვანძო სიტყვებს არც გამონაკლისი აქვთ.
+- მუდმივი `banned` ტერმინალიზაცია მუშაობს აკრძალული სიგნალის სხეულზე ნებისმიერ HTTP სტატუსზე** გარდა 408, 429 და 5xx** (გარდამავალი სტატუსი, რომელიც მხოლოდ აკრძალვის ფრაზას ციტირებს, არ არის აკრძალვა), via `markAccountUnavailable` → `checkFallbackError`. რაც უფრო ვიწრო**`deactivated`** ლეიბლი (`isActive=false` როდესაც კავშირს არ აქვს სათადარიგო API კლავიშები) იწერება inline `chatCore.ts` ბილიკით.**HTTP 401 / 403** (კლასიფიცირებული `classifyProviderError` → `ACCOUNT_DEACTIVATED` მეშვეობით). გაითვალისწინეთ, რომ `markAccountUnavailable()` გზა წერს _different_ ტერმინალის სტატუსს —**`expired`** — იგივე `ACCOUNT_DEACTIVATED` სიგნალისთვის ( `resolveTerminalConnectionStatus`), ასე რომ, იგივე აკრძალვა შეიძლება გამოჩნდეს როგორც `deactivated` ან `expired` იმისდა მიხედვით, თუ რომელ გზას ამუშავებს პასუხი. (ძველ კოდურ კომენტარში ნათქვამია: „როდესაც 401 სხეული შეიცავს ამ სტრიქონებს“ —, რაც ასახავს მიმდინარე ქცევას.)
 - `banned` კავშირი გამორიცხულია შერჩევიდან ყველგან, სადაც ტერმინალის სტატუსები გაფილტრულია (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## მოქმედების არეალი — რომელი პროვაიდერები სკანირდება

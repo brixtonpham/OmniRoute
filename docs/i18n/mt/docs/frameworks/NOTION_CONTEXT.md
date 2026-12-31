@@ -33,39 +33,29 @@ L-integrazzjoni hija wrapper irqiq u msaħħaħ fuq l-API REST uffiċjali ta’ 
 - **Sanitizzazzjoni tal-messaġġi** li tneħħi frammenti li jixbhu stack traces qabel
   ma jintwerew.
 
-## Konfigurazzjoni
+## Setup
 
-Ma hemm **l-ebda varjabbli tal-ambjent** għat-token ta’ Notion — dan jinħażen fit-tabella
-SQLite `key_value` (namespace `notion`, key `integration_token`) permezz ta’
-`src/lib/db/notion.ts`. Ikkonfigurah mit-tab **Context Sources** tad-dashboard
-tal-Endpoint (il-`NotionSourceCard` maġenb `ObsidianSourceCard`), jew permezz tal-API REST
-tas-settings.
+Hemm** ebda varjabbli ambjentali** għat-token Notion — huwa maħżun fit-tabella `key_value` SQLite (ispazju tal-isem `notion`, ċavetta `integration_token`) permezz ta ' `src/lib/db/notion.ts`. Ikkonfiguraha mill-** Sorsi tal-Kuntest** tab tad-daxxbord Endpoint (`ObsidianSourceCard`'s sibling `NotionSourceCard`), jew permezz tas-settings REST API.
 
 > [!NOTE]
-> It-token huwa **token ta’ integrazzjoni interna ta’ Notion**. Oħloq integrazzjoni fuq
-> <https://www.notion.com/my-integrations>, imbagħad aqsam ma’ dik l-integrazzjoni
-> l-paġni/databases li trid li OmniRoute jaċċessa (il-mudell tal-permessi ta’ Notion huwa
-> bbażat fuq il-kondiviżjoni, mhux fuq l-ispazju tax-xogħol kollu).
+> It-token huwa a**Notion token ta 'integrazzjoni interna** . Oħloq integrazzjoni <https://www.notion.com/my-integrations>, imbagħad aqsam iż- pages/databases li trid OmniRoute ikollu aċċess b'dik l-integrazzjoni (il-mudell tal-permess ta'Notion huwa bbażat fuq l-ishma, mhux mal-ispazju tax-xogħol kollu).
 
-### Ikkonfigura permezz ta’ REST
+### Konfigurat permezz ta REST
 
 ```bash
-# Issejvja u vvalida t-token tal-integrazzjoni (POST jivvalida billi jwettaq tfittxija tat-test)
+# Save + validate the integration token (POST validates by issuing a test search)
 curl -X POST http://localhost:20128/api/settings/notion \
   -H "Content-Type: application/json" \
   -d '{"token":"ntn_xxx"}'
 
-# Iċċekkja l-istatus tal-konnessjoni
+# Check connection status
 curl http://localhost:20128/api/settings/notion
 
-# Skonnettja (ineħħi t-token maħżun)
+# Disconnect (clears the stored token)
 curl -X DELETE http://localhost:20128/api/settings/notion
 ```
 
-It-tliet metodi kollha jeħtieġu awtentikazzjoni tad-dashboard (`isAuthenticated`). Fuq
-`POST`, OmniRoute jissejvja t-token u immedjatament iwettaq tfittxija tat-test b’riżultat
-wieħed; jekk Notion jirritorna oġġett ta’ żball, it-token jitneħħa u s-sejħa tfalli
-b’`400`.
+It-tliet metodi kollha jeħtieġu awtentikazzjoni tad-dashboard (`isAuthenticated`). Fuq `POST`, OmniRoute l-ewwel imexxi tfittxija ta' test b'riżultat wieħed bit-token il-ġdid. Jekk Notion jirrifjutah, jew ma jistax jintlaħaq, is-sejħa tfalli `400` u t-token diġà ssejvjat jibqa' f'postu. Token validu mbagħad jissostitwixxi dak salvat; jekk ma tistax tinħażen, is-sejħa tonqos `500`.
 
 ## għodda MCP (6)
 

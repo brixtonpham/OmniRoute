@@ -10,7 +10,9 @@ OmniRoute üç farklı ancak birbiriyle ilişkili esneklik mekanizması vardır.
 
 > Kaynak: [diagrams/resilience-3layers.mmd](../diagrams/resilience-3layers.mmd)
 
-> **Esneklik geçişleri için Env-vs-dashboard önceliği.** — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — ortamından tohumlanan isteğe bağlı esneklik geçişleri yalnızca _default_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`) sağlar. `resilienceSettings` bir boole varlığını sürdürdü (Kontrol Paneli →** Ayarlar → Esneklik** / `PATCH /api/resilience`, `key_value` içinde saklanır) env değerini kazanır: normalleştirme (`toBoolean`, `src/lib/resilience/settings/normalize.ts`), mevcut olduğu sürece depolanan boole değerini korur. Kontrol panelinin `false` zaten kaydettiği bir dağıtımda böyle bir env var'ı `true` olarak ayarlamak hiçbir şeyi değiştirmez — geçişi çevirir** Ayarlar → Esneklik** (veya saklanan alanı temizleyin).
+<!-- -->
+
+> **Esneklik geçişleri için Env-vs-dashboard önceliği.** — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — ortamından tohumlanan isteğe bağlı esneklik geçişleri yalnızca _default_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`) sağlar. `resilienceSettings` bir boole varlığını sürdürdü (Kontrol Paneli →** Ayarlar → Esneklik** / `PATCH /api/resilience`, `key_value` içinde saklanır) env değerini kazanır: normalleştirme (`toBoolean`, `src/lib/resilience/settings/normalize.ts`), mevcut olduğu sürece depolanan boole değerini korur. Kontrol panelinin zaten `false` kaydettiği bir dağıtımda böyle bir env var'ı `true` olarak ayarlamak hiçbir şeyi değiştirmez — geçişi çevirir** Ayarlar → Esneklik** (veya saklanan alanı temizleyin).
 
 ## 1. Sağlayıcı Devre Kesici
 
@@ -84,7 +86,7 @@ Eşiğin altında sağlayıcı** Olumsuz** soğutma olarak kabul edilir; bir ba�
 
 - OAuth tabanı: 5s
 - API anahtarı tabanı: 3 sn
-- API anahtarı 429: yukarı akış `Retry-After`/reset headers/parseable sıfırlama metnini tercih eder
+- API anahtarı 429: yukarı akış `Retry-After` /reset headers/parseable sıfırlama metnini tercih eder
 - Geri çekilme: `baseCooldownMs * 2 ** failureIndex`
 
 **Sağlayıcı başına yeniden deneme gecikmesi.** Sağlayıcı ayrıntı sayfasında bir** Gecikmeyi yeniden dene** (Otomatik, 15 saniyeden 1 saate kadar) seçeneğini seçin. `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` kaydeder (1–21600, `PATCH /api/resilience` aracılığıyla). Hız sınırı hatası herhangi bir yukarı akış yeniden deneme ipucu taşımadığında, bu değer sağlayıcı için ölçeklendirilmiş geri çekilmenin yerini alır ve `backoffLevel` 0'a (`open-sse/services/rotationConfig.ts::overrideFor`) sıfırlar. Hız sınırlı hatanın önceliği, önce en yüksek: yukarı akış yeniden deneme ipucu, ardından bağlantı başına `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, ardından sağlayıcı başına yeniden deneme gecikmesi, ardından env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS` ve ardından ölçeklendirilmiş geri çekilme. Alanı otomatik olarak kaldırır. Yalnızca hız sınırı nedenini etkiler, hiçbir zaman terminal durumlarını etkilemez.
@@ -101,7 +103,7 @@ Eşiğin altında sağlayıcı** Olumsuz** soğutma olarak kabul edilir; bir ba�
 
 **Eşzamanlılık sınırı 429'lar geri çekilme merdivenini tırmanmaz.** Bünyesinde bir eşzamanlılık sınırı rapor eden bir `429` ("çok fazla eşzamanlı istek", "eşzamanlılık sınırı", "paralel istek sınırı", GLM `并发数过高`) hesabın sağlıklı ancak meşgul olduğu anlamına gelir. `checkFallbackError()` `concurrency_limited` nedenini döndürür: şimdi bir sonraki bağlantıya geçin, bunu sabit bir `CONCURRENCY_LIMIT_COOLDOWN_MS` (1'ler) veya yukarı akış yeniden deneme ipucu için soğutun, `backoffLevel` değiştirmeden tutun ve `skipProviderBreaker` ayarlayın. Açık bir kota gövdesi yine de kazanır, dolayısıyla kota modeliyle de eşleşen bir gövde kota kararı olarak kalır. Algılama: `src/shared/utils/classify429.ts` `looksLikeConcurrencyLimit()` ; karar: `open-sse/services/accountFallback/concurrencyLimit429.ts`. `classify429()` (kırıcının `FailureKind`) değişmemiştir ve bu gövdeler için hâlâ `rate_limit` okur.
 
-**Akış içeriği duraklamaları hesabı soğutmaz.** İçerik duraklaması gözlemcisi (`open-sse/utils/streamHandler.ts`) zamanında hiçbir model çıkışı göndermeyen bir akıştan vazgeçtiğinde, `markAccountUnavailable()` bağlantıdaki hatayı kaydeder ancak bekleme süresini ayarlamaz: duraklama bu isteğe aittir, çoğunlukla henüz çıktısı olmayan uzun bir akıl yürütme dönüşüdür. Operatörler `resilienceSettings.streamStallCooldown.enabled` (varsayılan `false`) ile tekrar kaydolabilirler.
+**Akış içeriği duraklamaları hesabı soğutmaz.** İçerik duraklaması gözlemcisi (`open-sse/utils/streamHandler.ts`) zamanında hiçbir model çıkışı göndermeyen bir akıştan vazgeçtiğinde, `markAccountUnavailable()` bağlantıdaki hatayı kaydeder ancak bekleme süresi belirlemez: duraklama bu isteğe aittir, çoğunlukla henüz çıktısı olmayan uzun bir akıl yürütme dönüşüdür. Operatörler `resilienceSettings.streamStallCooldown.enabled` (varsayılan `false`) ile tekrar kaydolabilirler.
 
 **`p2c` hesap seçimi için gecikme sinyalini etkinleştirin.** Gönderilen her deneme, ilk bayta kadar geçen süreyi ve bağlantı başına (ve bağlantı + modeli başına) sonucunu bir bellek içi geçiş penceresinde kaydeder: 15 dakika içindeki son 20 örnek (`open-sse/services/connectionLatencyTracker.ts`, `safeLogEvents()` `src/sse/handlers/chatHelpers.ts` kaydedilir). `resilienceSettings.p2cLatency.weight` `0` üzerinde olduğunda (0-20 aralığı, varsayılan `0` = kapalı), `src/sse/services/auth.ts` `compareP2CConnections()` çiftin her adayına `weight` puanı ekler. Bunun yarısı, daha hızlı olan adaya oranla gecikmeden (iki kat daha yavaş, tam yarıyı alır) ve yarısı da yuvarlanma hatası oranından gelir. Bu terim yalnızca her iki adayın da en az 3 örneğe sahip olması durumunda geçerlidir; dolayısıyla yeni hesaplar cezalandırılmaz ve tavanı, kota bloke edilen ve kotası tükenen cezaların altında kalır. Bu kural, yavaş bir hesabın daha önce denenmemiş bir hesaba karşı beraberlik kazanmaya devam ettiği, dolayısıyla denenmemiş olanın ilk örneklerini asla alamadığı anlamına gelir. `p2cLatency.oneSidedFloorMs` (0-600000 aralığı, varsayılan `0` = kapalı) tek taraflı bir karşılaştırmayı tercih eder: yalnızca bir adayın 3 örneği olduğunda, tabana göre ölçülen ortalama TTFB tabanın üzerindeyse (zemin iki katı tam yarıyı alır) artı hata oranının yarısını alırsa gecikme cezasını alır. Denenmeyen aday asla cezalandırılmaz. Kendine ait bir devre eklemez: Arızalı hesaplar hâlâ bekleme süresi, kilitleme ve devre dışı bırakma katmanları tarafından yönetilir. Tek taraflı zemini eklemek için `PATCH /api/resilience` `{ "p2cLatency": { "weight": 10 } }` veya `{ "p2cLatency": { "weight": 10, "oneSidedFloorMs": 20000 } }` ile ayarlayın.
 
@@ -123,11 +125,11 @@ Bunlar, kimlik bilgileri değişene veya operatör bunları sıfırlayana kadar 
 
 `providerSpecificData.disableCooling === true` her geçici arızada bağlantıyı yönlendirilebilir tutar. Hata hala kaydediliyor (`lastError`, `errorCode`), ancak:
 
-- ısrarlı soğutma asla yapışmaz: `src/lib/db/providers.ts` `buildMergedConnectionUpdate()` hangi yazar onları ürettiyse, gelecekteki bir `rateLimitedUntil`, geçici bir `testStatus` (`unavailable` / `rate_limited`) ve `stripTransientCoolingForOptOut()` `backoffLevel` `src/lib/db/providers/coolingOptOut.ts`) bırakır; `setConnectionRateLimitUntil()` işlem dışıdır;
+- ısrarlı soğutma asla yapışmaz: `src/lib/db/providers.ts` `buildMergedConnectionUpdate()` hangi yazar onları ürettiyse, gelecekteki bir `rateLimitedUntil`, geçici bir `testStatus` (`unavailable` / `rate_limited`) ve `backoffLevel` `stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`) düşürür; `setConnectionRateLimitUntil()` işlem dışıdır;
 - bayrağın etkinleştirilmesi halihazırda devam edenleri temizler ve `clearCoolingForOptedOutConnections()` başlangıçta bu tür satırları tarar;
 - model kilitlemeleri (`lockModel`, `lockExactModel`, `recordModelLockoutFailure`, `isModelLocked`), Codex alt (codex/spark) bekleme süreleri, bağlantı kapsamlı devre kesici, bağlantı başına birleşik soğuma izleyicisi, hesap semafor bloğu ve hız sınırı yöneticisinin yukarı akış duraklatmalarının tümü okunan `isConnectionCoolingDisabled()` (`src/lib/db/providers/rateLimit.ts`, 2s önbellek).
 
-Terminal durumları (`banned`, `expired`, `credits_exhausted`, `deactivated`) hala bağlantıyı keser ve aynı şekilde soğutma yerine operatör politikası olan Claude "ekstra kullanımı engelle" harcama koruması (`lastErrorSource: "extra_usage"`) da yapar. Sağlayıcı çapındaki mekanizmalar (sağlayıcı devre kesici, sağlayıcı bekleme süresi penceresi) etkilenmez.
+Terminal durumları (`banned`, `expired`, `credits_exhausted`, `deactivated`) hala bağlantıyı keser ve aynı şekilde soğutma yerine operatör politikası olan Claude "ekstra kullanımı engelle" harcama koruması (`lastErrorSource: "extra_usage"`) da yapar. Sağlayıcı çapındaki mekanizmalar (sağlayıcı devre kesicisi, sağlayıcı bekleme süresi penceresi) etkilenmez.
 
 ### Claude OAuth kullanım duvarı: düşük öncelikli şerit + oturum sınırı sıfırlama
 
@@ -206,7 +208,7 @@ Regresyon korumaları: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/ban
 
 - TTL çözünürlüğü: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Yeni pinler: `fill-first`, `priority` ve `cost-optimized` yeni bir oturumu öncelik sırasına göre ilk uygun hesaba sabitler (hesapların eşzamanlılık sınırında atlanması), böylece daha düşük öncelikler yalnızca yük devretmede kalır. Diğer hesap stratejileri onu en az kullanılan hesaba (`startsNewSessionsOnLru()`) bağlar.
+- Yeni pinler: `fill-first`, `priority` ve `cost-optimized` yeni bir oturumu öncelik sırasına göre ilk uygun hesaba sabitler (hesapların eşzamanlılık sınırında atlanması), böylece daha düşük öncelikler yalnızca yük devretmede kalır. `expiry-first` ve `expiryFirstOrder: "deadline"` bunu kotası ilk sıfırlanan hesaba sabitler. Diğer hesap stratejileri ve varsayılan `rate` sırasındaki `expiry-first`, onu en son kullanılan hesaba (`startsNewSessionsOnLru()`) sabitler.
 - Başlık çıkarma (genel, herhangi bir sağlayıcı): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Kalıcı pin tablosu: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Ayar: `sessionAffinityTtlMs` (ms cinsinden global TTL, `0` devre dışı bırakılır) — `src/lib/db/settings.ts`. Önceden yapılandırılmış herhangi bir Codex TTL yeni varsayılan olarak taşıyan `124_generic_session_affinity_ttl.sql` geçişiyle Yalnızca Codex `codexSessionAffinityTtlMs` yeniden adlandırıldı.
@@ -342,6 +344,8 @@ Abonelik hesapları (GLM, MiniMax vb.) genellikle yalnızca ~ 1-3 eşzamanlı is
 
 Her sağlayıcı bağlantısı bir `max_concurrent` tavanı bildirebilir (`provider_connections.max_concurrent`, / API / DB bağlantı modelinde ayarlanır). Sınırsız olarak boş bırakın. Bu, — altındaki serileştirme katmanını hesabın gerçek eşzamanlılığına ayarlayan tek düğmedir (örn. GLM ~ 1, MiniMax ~ 2).
 
+Sıralı bir stratejiyle yapılan bir kombinasyonda, bağlantıları tamamen sınırda olan bir hedef atlanırken başka bir hedef isteğe hizmet edebilir. Bir adımda bağlantı yok denildiğinde, sağlayıcının hesap stratejisi hala yuvası olan bağlantılar arasından seçim yapar. Hiçbiri yapamadığında veya kombonun tek bir hedefi olduğunda, hiçbir bağlantının bulunmadığını belirten bir adım bir yuva bekler. Bağlantısını adlandıran veya stratejinin bağlantı başına bir hedefe genişletildiği bir adım, sağlayıcısının kendi hesap kuyruğu olmadığı sürece beklemez: her adım bu şekilde atlandığında cevap `429 concurrency_limited` olur. Komboda `queueDepth` `0` olması durumunda, her iki adım türü de kombo devam etmeden önce bir yuva için `queueTimeoutMs` kadar bekler.
+
 ### Model başına eşzamanlılık sınırları (`modelConcurrency`)
 
 Bir bağlantı ayrıca `rateLimitOverrides` haritasında model başına kesin eşzamanlılık tavanlarını bildirebilir:
@@ -368,6 +372,21 @@ glm-5=1
 glm-4.7=3
 ```
 
+### Bağlantı başına günlük istek sınırı (`rpd`)
+
+`rateLimitOverrides.rpd` bir bağlantının günde kaç sohbet isteği gönderdiğini sınırlar. Bağlantı modunda ayarlayın (** Hız limiti → RPD geçersiz kılar** ) veya API aracılığıyla; `0` veya boş alan, sınır olmadığı anlamına gelir:
+
+```json
+{ "rateLimitOverrides": { "rpd": 200, "rpdResetMode": "fixed", "rpdResetTime": "08:30" } }
+```
+
+- **Sıfırla:** `rolling` (varsayılan) son 24 saati sayar; `fixed` yeni bir güne `rpdResetTime` başlar (UTC, varsayılan `00:00`).
+- **Pencere:** `rpdWindowHours` (1–24, varsayılan 24), tavanın kapsadığı süreyi kısaltır. Yuvarlanma o kadar saat geriye doğru sayılır. Sabit sayım pencereleri `rpdResetTime` bu uzunluktadır ve her gün buradan başlar: `00:00` `5` 05, 10, 15, 20 ve 00'da sıfırlanır.
+- **Önemli olan:** Sağlayıcıya iletilen tüm sohbet denemeleri, başarısız olanlar ve kontrol paneli modeli testleri dahildir. Yerel kuyruğun reddettiği bir istek yuvasını geri verir.
+- **Kapakta:** bağlantı bir sonraki sıfırlamasında `rate_limited_until` = alır ve istek başka bir hesaba veya birleşik hedefe gider. Hiçbiri kalmadığında istemci bir hız sınırı hatası alır. Bu yerel bir rettir: kesici arızası yok, model kilitlenmesi yok.
+- **Kapağın değiştirilmesi** eskisinin yazdığı duraklamayı kaldırır ve sayımı sürdürür. Sağlayıcı tarafından belirlenen daha uzun bekleme süresi hiçbir zaman kısaltılmaz veya kaldırılmaz.
+- **Tekrar başlat:** sayımlar `key_value` (ad alanı `rpdCounters`) tutulur, 15 saniye içinde ve kapatıldığında yazılır.
+
 ### Kota paylaşımı isteği serileştirme
 
 Bir kota paylaşımı gönderimi, pozitif `max_concurrent` bildiren bir bağlantıyı hedeflediğinde, buna yönelik eşzamanlı istekler** hesap** bağlantı başına bir semafor (anahtar `qsconn:<connectionId>`) aracılığıyla serileştirilir: aşırı istekler** kuyrukta bekle** hesabı su basmak yerine. öyle** arızalı açma** — doymuş bir kuyruk veya zaman aşımı, dağıtılabilir bir isteği reddetmek yerine, bir yuva olmadan ilerler. Geçiş yap** Ayarlar → Dayanıklılık → Bağlantı başına kota paylaşımı eşzamanlılığı** (`resilienceSettings.quotaShareConcurrencyLimit.enabled`, varsayılan olarak açık). `max_concurrent` sınırı olmadan davranış değişmez.
@@ -376,7 +395,7 @@ Bir kota paylaşımı gönderimi, pozitif `max_concurrent` bildiren bir bağlant
 
 ### Kombine soğuma süresine duyarlı yeniden deneme
 
-Her kombo stratejisi için (etkinleştirildiğinde), bir SHORT geçici bekleme süresi için 429'u kristalize edecek bir istek, onu bekler ve 429 — döndürmek yerine yeniden gönderir; bu, çoklu model kombolarda Gemini sınıfı TPM/RPM pencerelerini (~ 60s yeniden deneme) kapsar, örneğin 2 modelli kombonun her iki hedefi de model başına hız sınırına ulaşır. `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) ile sınırlanmıştır** Ayarlar → Esneklik** . Asla `quota_exhausted` (gece yarısına kadar kilitli) veya auth/not-found nedenlerini beklemez. `comboTimeoutMs` setiyle, bu son tarihten önce bitemeyen bir bekleme başlamaz (#18998): kombo, `COMBO_TIMEOUT` 504 yerine terminal yanıtıyla hemen yanıt verir.
+Her kombo stratejisi için (etkinleştirildiğinde), bir SHORT geçici bekleme süresi için 429'u kristalize edecek bir istek, onu bekler ve 429 — döndürmek yerine yeniden gönderir; bu, çoklu model kombolarda Gemini sınıfı TPM/RPM pencerelerini (~ 60s yeniden deneme) kapsar, örneğin 2 modelli kombonun her iki hedefi de model başına hız sınırına ulaşır. `comboCooldownWait` (`enabled`, `maxWaitMs`, `maxAttempts`, `budgetMs`) ile sınırlanmıştır** Ayarlar → Esneklik** ; `COMBO_COOLDOWN_WAIT_*` env vars, bir değer oraya kaydedilene kadar varsayılanları ayarlar. Asla `quota_exhausted` (gece yarısına kadar kilitli) veya auth/not-found nedenlerini beklemez. `comboTimeoutMs` setiyle, bu son tarihten önce tamamlanamayan bir bekleme başlamaz (#18998): kombo, `COMBO_TIMEOUT` 504 yerine terminal yanıtıyla hemen yanıt verir.
 
 Bir kombinasyon `config.comboCooldownWaitEnabled: false` ile devre dışı bırakılabilir. Yalnızca değişmez `false` bu paylaşılan birleşik beklemeleri (gönderim sonrası soğuma süresi ve dağıtım öncesi circuit-open/model-lock beklemeleri) ve bunların bekleme bütçesi zaman aşımı taban uzatmasını devre dışı bırakır. Eksik veya `true` küresel politikayı korur; `true` genel olarak devre dışı bırakılmış beklemeyi etkinleştiremez. Açık bir `targetTimeoutMs` hala kazanıyor. Bu vazgeçme, ayrı yerel Kodeks dönüş pimi dağıtım öncesi bekleme süresini değiştirmez.
 
@@ -596,7 +615,7 @@ Bir kuralın `scope` (`model` / `provider` / `connection`), `FULL_TEXT_RULE_PROV
 
 - **22 yönlendirme stratejisi** (öncelik, ağırlıklı, hepsini bir kez deneme, bağlam aktarımı, önce doldurma, p2c, rastgele, en az kullanılan, maliyet açısından optimize edilmiş, sıfırlamaya duyarlı, sıfırlama penceresi, önce sona erme, boşluk payı, kota ağırlıklı, katı rastgele, otomatik, lkgp, bağlam için optimize edilmiş, önbellek için optimize edilmiş, füzyon, ardışık düzen, jev) — bkz. [AUTO-COMBO.md](../routing/AUTO-COMBO.md).
 - **Sıfırlamaya duyarlı yönlendirme** (v3.8.0) — kota sıfırlama süresine göre bağlantılara öncelik verir.
-- **Arka plan modunda bozulma** — Yanıtları API `background: true` uyarıyla senkronize edilecek şekilde bozuldu.
+- **Arka plan modunda bozulma** — Sohbet Tamamlamalar üzerinden geçen Yanıtlar API isteği, `background: true` kaybeder ve günlükte bir uyarıyla eşzamanlı olarak tamamlanır. Responses API doğrudan kullanan sağlayıcılar bunu henüz desteklememektedir: bkz [. Sorun Giderme](../guides/TROUBLESHOOTING.md#responses-api-background-true-fails-or-is-ignored).
 - **Dinamik takım sınırı tespiti** — takım sayısı limitlerine ulaşıldığında sağlayıcıları geri çeker.
 - **Acil durum geri dönüşü** — `OMNIROUTE_EMERGENCY_FALLBACK` tarafından kontrol edilir; operatörler, yeniden başlatmaya gerek kalmadan Özellik Bayrakları sayfasından bunu geçersiz kılabilir. Birleşik hedefler ve otomatik yoklamalar (kontrol paneli hesap testi, birleşik canlı test, değerlendirmeler) hiçbir zaman bunu almaz; dolayısıyla bir test, test edilen hesabın kendi hatasını bildirir.
 

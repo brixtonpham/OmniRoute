@@ -31,7 +31,7 @@ módosítástípust összekapcsol a hozzá tartozó szerződésekkel, célzott e
 
 ## Arany utak a változás típusa szerint
 
-Az alábbi parancsok minimálisan célzott ellenőrzések, nem engedik átugrani azokat a teszteket, amelyek közvetlenül lefedik a megváltoztatott viselkedést.
+Az alábbi parancsok minimálisan célzott ellenőrzések, nem engedik átugrani a módosított viselkedést közvetlenül lefedő tesztet.
 
 ### Szolgáltató
 
@@ -47,8 +47,8 @@ Az alábbi parancsok minimálisan célzott ellenőrzések, nem engedik átugrani
 ```bash
 npm run check:provider-consistency
 npm run check:provider-assets
-node --import tsx/esm --test tests/unit/provider-translate-path-golden.test.ts
-node --import tsx/esm --test tests/unit/<provider-or-executor>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/provider-translate-path-golden.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<provider-or-executor>.test.ts
 npm run gen:provider-reference   # preview the generated reference; do not commit it
 npm run lint
 ```
@@ -67,7 +67,7 @@ Teszteljen továbbá minden érintett kérelmet: csevegés, válaszok, képek, b
 **Fókuszált hurok**
 
 ```bash
-node --import tsx/esm --test tests/unit/combo-<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/combo-<behavior>.test.ts
 npm run test:combo:matrix        # strategy or dispatch changes
 npm run check:known-symbols      # strategy registration changes
 npm run lint
@@ -86,7 +86,7 @@ Használjon determinisztikus gúnyolt upstream teszteket helyileg. Az élő komb
 **Fókuszált hurok**
 
 ```bash
-node --import tsx --test tests/unit/dashboard/<feature>.test.ts
+node --import tsx --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/dashboard/<feature>.test.ts
 npx vitest run --config vitest.config.ts tests/unit/ui/<component>.test.tsx
 npm run check:dashboard-typecheck
 npm run lint
@@ -118,7 +118,7 @@ npm run lint
 
 `--mode=pr` nélkül ezek a kapuk feloldási módban futnak helyben, és minden kulcsot jelentenek a `en.json` ben hozzáadott vagy újraírt ciklusról; ez a kiadás frissítése, nem a PR-é.
 
-Ez útmutatás a meglévő rendszer számára, nem pedig felhívás eszközeinek vagy kulcsmodelljének bővítésére. Tartsa az i18n javításokat sebészeti állapotban, amíg a csererendszert tervezik. Ne futtasson külső szolgáltatásokat hívó fordítási parancsokat, hacsak a feladat kifejezetten nem igényel generált fordításokat, és áttekintette az eredményül kapott különbséget.
+Ez útmutatás a meglévő rendszer számára, nem pedig felhívás eszközeinek vagy kulcsmodelljének bővítésére. Tartsa az i18n javításokat sebészi állapotban, amíg a csererendszert tervezik. Ne futtasson külső szolgáltatásokat hívó fordítási parancsokat, hacsak a feladat kifejezetten nem igényel generált fordításokat, és áttekintette az eredményül kapott különbséget.
 
 ### CLI
 
@@ -131,7 +131,7 @@ Ez útmutatás a meglévő rendszer számára, nem pedig felhívás eszközeinek
 **Fókuszált hurok**
 
 ```bash
-node --import tsx/esm --test tests/unit/cli/<command>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/cli/<command>.test.ts
 node scripts/check/check-cli-i18n.mjs --mode=pr
 npm run build:cli             # generated/bundled CLI changes
 npm run check:pack-policy     # package-surface changes
@@ -153,8 +153,8 @@ Használja a pontos parancsot egy ideiglenes adatkönyvtárban, ha a viselkedés
 ```bash
 npm run check:migration-numbering
 npm run check:db-rules
-node --import tsx/esm --test tests/unit/db/<domain>.test.ts
-node --import tsx/esm --test tests/unit/db/migration-<number>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/<domain>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/migration-<number>.test.ts
 npm run lint
 ```
 
@@ -171,14 +171,14 @@ Az áttelepítés hozzáadásakor teszteljen egy friss adatbázist és frissíts
 **Fókuszált hurok**
 
 ```bash
-node --import tsx/esm --test tests/unit/build/<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/build/<behavior>.test.ts
 npm run check:build-scope
 npm run check:lockfile         # dependency or lockfile changes
 npm run check:pack-policy      # published package surface changes
 npm run lint
 ```
 
-`npm run build` csak akkor használja helyileg, ha a változás a fordítást, az önálló összeállítást, az eszközöket vagy a futásidejű kötegelést érinti. `npm run build:release` csak release/deploy érvényesítéséhez használja. CI buildje a végső keresztplatformos jel; A platform-specifikus Electron változtatásokhoz a megfelelő fókuszált felépítésre vagy füstölésre van szükség.
+Csak akkor használja `npm run build` helyileg, ha a változás a fordítást, az önálló összeállítást, az eszközöket vagy a futásidejű kötegelést érinti. `npm run build:release` csak release/deploy érvényesítéséhez használja. A CI buildje a végső keresztplatformos jel; A platform-specifikus Electron változtatásokhoz a megfelelő fókuszált felépítésre vagy füstölésre van szükség.
 
 ## Fejlesztői szkriptek megosztott géphez
 

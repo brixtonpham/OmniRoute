@@ -6,11 +6,13 @@
 
 > **TL;DR** — tliet kmandi, endpoint lokali wieħed, miżati kull xahar żero. L-ebda kontijiet SaaS, l-ebda iżolament b'ħafna inkwilini, l-ebda ħops ospitat ta 'proċessar fil-pront. L-istruzzjonijiet tiegħek imorru direttament għand il-fornitur li tagħżel.
 
+<!-- -->
+
 > **Nota tal-verżjoni:** dan il-fluss japplika minn** v3.8.51** fuq. Iż-żewġ fajls li juża (`docker-compose.selfhost.yml` u `.env.selfhost.example`) mhumiex f'v3.8.50 jew xi tag preċedenti. Fuq v3.8.50, minflok uża l [-fluss `docker run` ta' kontenitur wieħed fil-Gwida Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ L-ebda toolchain tal-bini, l-ebda Node, l-ebda klonu git meħtieġ: tniżżel ż
 
 ## Pass 1 — Konfigura (1 min)
 
-Niżżel iż-żewġ fajls awto-ospitanti f'direttorju vojt, imqabbad mat-tikketta tar-rilaxx, u oħloq `.env` tiegħek mill-mudell:
+Niżżel iż-żewġ fajls self-host f'direttorju vojt u oħloq `.env` tiegħek mill-mudell. Il-fergħa `main` għandha l-aħħar rilaxx:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -74,7 +76,7 @@ APP_BIND_HOST=127.0.0.1       # keep loopback; see "Exposing" only if needed
 docker logs omniroute | grep BOOTSTRAP
 ```
 
-Il-varjabbli l-oħra (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEMORY_MB`) diġà għandhom defaults sani. Ħallihom sakemm ma tkunx taf li trid tibdelhom.
+Il-varjabbli l-oħra (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEMORY_MB`) diġà għandhom defaults sani. Ħallihom sakemm ma tafx li għandek bżonn tibdelhom.
 
 ---
 
@@ -84,7 +86,7 @@ Il-varjabbli l-oħra (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_M
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Jiġbed `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB kompressat) u `redis:8.8.5-alpine`, jibda t-tnejn, u jistenna li Redis ikun b'saħħtu qabel l-app boots.
+Jiġbed `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB kompressat) u `redis:8.8.6-alpine`, jibda t-tnejn, u jistenna li Redis ikun b'saħħtu qabel l-app boots.
 
 ### Pass 3 — Ivverifika (30 s)
 
@@ -146,16 +148,16 @@ Il-memorja hija limitu tal-borġ V8; buffers indiġeni (SQLite, ONNX, better-sql
 
 ---
 
-## Binarju lokali (mhux obbligatorju)
+## Binarju binarju lokali (mhux obbligatorju)
 
 Nippreferi binarju fuq Docker? Il-pakkett npm huwa l-istess kodiċi:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
-Dan iħaddem is-server Next.js standalone direttament fuq il-host tiegħek, fuq l-istess portijiet. Hija żżomm id-dejta tagħha u `.env` tagħha `~/.omniroute` b'mod awtomatiku (meta `~/.omniroute` ma jeżistix: `%APPDATA%\omniroute` fuq Windows, jew `$XDG_CONFIG_HOME/omniroute` meta dik il-varjabbli tkun issettjata; `$DATA_DIR` jegħleb dawn kollha), mhux fid-direttorju `./data` il-fluss Docker jimmonta. Użaha meta ma tistax tħaddem Docker (eż. VM imsakkar). Il-mogħdija tal-kontejner ta' hawn fuq hija d-default rakkomandat għaliex tiġbor ir-runtime eżatt li bih ġiet ittestjata l-immaġni.
+Dan iħaddem is-server Next.js standalone direttament fuq il-host tiegħek, fuq l-istess portijiet. Hija żżomm id-dejta tagħha u `.env` tagħha `~/.omniroute` b'mod awtomatiku (meta `~/.omniroute` ma jeżistix: `%APPDATA%\omniroute` fuq Windows, jew `$XDG_CONFIG_HOME/omniroute` meta dik il-varjabbli tkun issettjata; `$DATA_DIR` jegħleb dawn kollha), mhux fid-direttorju `./data` il-fluss Docker jintrama. Użaha meta ma tistax tħaddem Docker (eż. VM imsakkar). Il-mogħdija tal-kontejner ta' hawn fuq hija d-default rakkomandat minħabba li tiġbor ir-runtime eżatt li bih ġiet ittestjata l-immaġni.
 
 Mis-sors (żvilupp biss — mhux mogħdija tal-iskjerament):
 
@@ -170,11 +172,11 @@ npm run build && npm start
 
 ## Tesponi lil hinn mill-localhost
 
-**M'għandekx** flip `APP_BIND_HOST=0.0.0.0` filwaqt li `REQUIRE_API_KEY=false`. Li jippubblika prokura `/v1` miftuħa fuq kull interface LAN/WAN — xi ħadd fin-netwerk jista' jaħraq il-kwoti tal-fornitur tiegħek. L-ordni hija ffissata:
+**M'għandekx** flip `APP_BIND_HOST=0.0.0.0` filwaqt li `REQUIRE_API_KEY=false`. Li jippubblika prokura `/v1` miftuħa fuq kull interface LAN/WAN — kulħadd fuq in-netwerk jista' jaħraq il-kwoti tal-fornitur tiegħek. L-ordni hija ffissata:
 
-1. Issettja `REQUIRE_API_KEY=true` fi `.env`.
+1. Issettja `REQUIRE_API_KEY=true` `.env`, imbagħad erġa ibda OmniRoute: jaqra dak il-fajl biss meta jibda. Docker Compose, erġa' ħaddem `docker compose -f docker-compose.selfhost.yml up -d`, għax `docker restart` iżomm il-valur l-antik.
 2. Oħloq il-password tal-login fil-wizard tal-onboarding (ara hawn fuq) u illoggja.
-3. _Imbagħad_ biss issettja `APP_BIND_HOST=0.0.0.0` (jew poġġi reverse proxy li jinfurza l-awtentizza fuq quddiem u żomm loopback).
+3. _Imbagħad_ biss issettja `APP_BIND_HOST=0.0.0.0` (jew poġġi quddiem proxy reverse li jinfurza l-awt u żomm loopback).
 
 Għal TLS / a domain, mexxi Caddy jew Traefik quddiem u ħalli `APP_BIND_HOST` fi `127.0.0.1`. Ara t-taqsimiet [DOCKER_GUIDE — Caddy HTTPS](../guides/DOCKER_GUIDE.md#docker-compose-with-caddy-https-auto-tls) u [Cloudflare Quick Tunnel](../guides/DOCKER_GUIDE.md#cloudflare-quick-tunnel) għal konfigurazzjonijiet ta' reverse-proxy kopja-pejst.
 
@@ -183,16 +185,24 @@ Għal TLS / a domain, mexxi Caddy jew Traefik quddiem u ħalli `APP_BIND_HOST` f
 ## Dejta, backups, u resets
 
 - **Data dir** : `./data` (bind-mounted to `/app/data`). Kollha SQLite DBs, migrazzjonijiet, traċċa tal-verifika, u ċwievet tal-fornitur kriptat jgħixu hawn.
-- **Backups** : SQLite awto-backup huwa mixgħul awtomatikament (`DISABLE_SQLITE_AUTO_BACKUP` mhux issettjat → attivat). Għal ritratt manwali:
+- **Backups** : SQLite awto-backup huwa mixgħul b'mod awtomatiku (`DISABLE_SQLITE_AUTO_BACKUP` mhux issettjat → attivat). Għal ritratt manwali:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Restore ma `./bin/restore-data.sh`.
-- **Irrisettja l-password tad-dashboard** :
+
+- **Irrisettja l-password tad-dashboard** (v3.8.57 jew aktar tard):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  Ftit sekondi wara tista' tidħol bil-password il-ġdida. Għal stampi eqdem, npm u l-app tad-desktop, ara [Insejt il-Password tad-Dashboard](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
 - **Irrisettja l-politiki** (routing/failover/quota għal defaults tal-fabbrika):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ Għal TLS / a domain, mexxi Caddy jew Traefik quddiem u ħalli `APP_BIND_HOST` f
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-Il-fajls awto-host mhumiex fid-direttorju attwali tiegħek. Niżżelhom l-ewwel (ara [l-Pass 1](#step-1--configure-1-min) ); jibagħtu minn v3.8.51 'il quddiem, għalhekk iż- URLs imqabbda bit-tag ma jeżistux għal v3.8.50 jew aktar kmieni. Fuq v3.8.50 uża l- [fluss `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+Il-fajls awto-host mhumiex fid-direttorju attwali tiegħek. Niżżelhom l-ewwel (ara [l-Pass 1](#step-1--configure-1-min) ). Huma għal v3.8.51 u aktar tard. Fuq v3.8.50 uża l- [fluss `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>

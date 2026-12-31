@@ -167,7 +167,7 @@ Prvý formát je zjednotený `git diff` (`engines/rtk/renderers/gitDiff.ts`, `re
 
 - Beží na pôvodnom výstupe pred akýmkoľvek filtrovaním, odstránením alebo skrátením. Prijatý súhrn ide priamo do účtovníctva tokenov a uchovávania nespracovaných výstupov.
 - Formát pochádza z korelovaného príkazu shellu (`git diff` / `git show`), ak existuje, inak z podpisu rozdielu na prvom riadku. Nástroje bez shellu, pomocný text a bloky kódu sem nie sú nikdy smerované, s jednou výnimkou: natívny nástroj `Grep` (pozri „Vyhľadávanie zhôd“ nižšie), vybraný podľa názvu nástroja; v tele odpovedí je len oprávnený `local_shell_call_output`. Anthropic `tool_result` bloky označené `is_error: true` alebo nesúce `cache_control` sa vrátia nedotknuté, ako predtým.
-- Vráti sa rozpoznaný rozdiel, ktorý nemožno verne zhrnúť** nezmenené** : kombinované (zlúčené) rozdiely, značky konfliktov, binárne sekcie (`Binary files … differ`, `GIT binary patch`), kusy, ktorých deklarované počty riadkov sa nezhodujú, výstup rozdielov medzi slovami (`--word-diff`, `--color-words` alebo kus bez zmeneného riadku), skrátené sekcie alebo text na konci. To isté platí, keď súhrn presiahne `maxLinesPerResult` / `maxCharsPerResult` (po škálovaní intenzity `effectiveMaxLines`, ktoré nikdy neklesne pod jeden riadok, takže `maxLinesPerResult` `0` je tu jednoriadkový rozpočet presne ako na starej ceste) alebo nie je menší v tokenoch.
+- Vráti sa rozpoznaný rozdiel, ktorý nemožno verne zhrnúť** nezmenené** : kombinované (zlúčené) rozdiely, značky konfliktov, binárne sekcie (`Binary files … differ`, `GIT binary patch`), kusy, ktorých deklarované počty riadkov sa nezhodujú, výstup rozdielov medzi slovami (`--word-diff`, `--color-words` alebo kus bez zmeneného riadku), skrátené sekcie alebo text na konci. To isté platí, keď súhrn presiahne `maxLinesPerResult` / `maxCharsPerResult` (po zmene intenzity `effectiveMaxLines`, ktorá nikdy neklesne pod jeden riadok, takže `maxLinesPerResult` `0` je tu jednoriadkový rozpočet; na starej ceste skráti akýkoľvek výstup dlhší ako jeden riadok, ale zachová celú hlavu a koniec) alebo nie je menší v tokenoch.
 - Strop analýzy: vstup cez 512 KiB, 8 192 riadkov alebo 16 KiB (UTF-8 bajtov) na jednom riadku preskočí syntaktický analyzátor a použije starý RTK; pravidlo `rtk:structural:over-budget` sa zaznamená, aby sa dal zmerať výskyt.
 - Projekt alebo globálny filter, ktorý sa zhoduje s príkazom, akýkoľvek explicitne povolený filter alebo zhodný filter, ktorý je explicitne zakázaný, zachováva starú cestu. Zoznam povolených `rtkConfig.renderers` sa zhoduje s názvom formátu (`git-diff`, `shell-grep`, `git-status`, `docker-logs`, `json-output`, `aws`, názov bežca pre výstup testu a formáty zoznamu nižšie).
 
@@ -218,7 +218,7 @@ Príkaz musí požiadať o tento formát (`--porcelain`, `--porcelain=v1`, `-s`,
 - Text, ktorý nie je presne jedným platným dokumentom (skrátený, koncová čiarka, niekoľko zreťazených dokumentov, koncové slová), sa vráti nezmenený.
 - Zhutnený dokument, ktorý sa nezmestí `maxCharsPerResult` sa vráti nezmenený, ako pri akomkoľvek inom formáte.
 - Vstup cez strop analýzy (512 KiB, 8 192 riadkov, 16 KiB na jednom riadku) ide do staršieho RTK bez volania syntaktického analyzátora (`rtk:structural:over-budget`).
-- Keď je štrukturálna cesta zapnutá, volanie smerované na JSON už nedosiahne starý vykresľovací modul `structured-table` : pole objektov JSON je zhutnené s každým riadkom a stĺpcom alebo je ponechané nedotknuté, namiesto toho, aby sa rozdelilo na tabuľku. Vykresľovač tabuľky je nezmenený a stále slúži v každom inom prípade (vypnutie príznaku, zadanie prekročenia rozpočtu, iný príkaz).
+- Keď je štrukturálna cesta zapnutá, volanie smerované na JSON už nedosiahne starý vykresľovací modul `structured-table` : pole objektov JSON sa zhutní s každým riadkom a stĺpcom alebo sa ponechá nedotknuté, namiesto toho, aby sa rozrezalo na tabuľku. Vykresľovač tabuľky je nezmenený a stále slúži v každom inom prípade (vypnutie príznaku, zadanie prekročenia rozpočtu, iný príkaz).
 
 ## Odstraňovanie komentárov z kódu (`stripCodeComments` / `preserveDocstrings`)
 
@@ -441,9 +441,11 @@ preserveHead: config.intensity === "aggressive" ? 16 : 24,
 
 Obaja** hlavu** a** chvost** z každej sekcie sú zachované; stredný obsah sa vypustí, keď sa spustí skrátenie. Riadky závažnosti a riadky zodpovedajúce `preserve.*Patterns` filtra sa ponechajú mimo týchto rezov a značka `[rtk:truncated N lines]` sa prepočíta po prechode znaku, takže číslo v texte sa vždy zhoduje s tým, čo chýba.
 
+Keď je `maxLinesPerResult` `1` alebo viac a zmenšený rozpočet je príliš malý na celú hlavu a chvost, konečná čiapočka sa zmenšuje v pomere, kým sa nezmestí, vrátane značky. Riadky závažnosti sú stále na vrchole, takže výstup s mnohými z nich môže byť dlhší ako rozpočet. Tento riadkový krok vždy opúšťa prvý a posledný riadok, takže jeho najmenším výsledkom sú tri riadky; limit počtu znakov sa môže ešte znížiť. `0` zachováva celú hlavu a chvost a vlastné `headLines` / `tailLines` filtra sa nikdy nezmršťujú.
+
 ### Čo zostane vs. Čo sa prereže
 
-| Obsah                               | minimálne     | štandardné    | agresívny     |
+| Obsah                               | minimálne     | štandardná    | agresívny     |
 | ----------------------------------- | ------------- | ------------- | ------------- |
 | Chyby / stopy zásobníka             | ✅ zachovaná  | ✅ zachovaná  | ✅ zachovaná  |
 | Zlyhania testov                     | ✅ zachovaná  | ✅ zachovaná  | ✅ zachovaná  |
@@ -458,7 +460,7 @@ Obaja** hlavu** a** chvost** z každej sekcie sú zachované; stredný obsah sa 
 - **Výsledné línie prežijú.** Riadok stavu ukončenia (`exit code 0` / `exit code 1`), token stavu s veľkými písmenami, ako sú napríklad tie, ktoré sa tlačia skriptmi pri prechádzajúcej kontrole, a vlastné značky `[rtk:...]` / `[dedup:...]` / `[ccr:...]` / `[COMPRESSED:...]` potrubia sú vyňaté zo `dropPatterns`, vždy sa uchovávajú v `includePatterns` a nikdy sa nezbalia (`severityVocabulary.ts:isOutcomeLine`, volané z `lineFilter.ts`). Podrobné riadky na test (riadok na test končiaci na `ok` alebo riadok `PASS` s názvom testovacieho súboru) je stále možné rozbaliť: na to slúžia zoznamy zahrnutia jest/cargo.
 - **Filter môže odstrániť riadky iba vtedy, keď je potvrdený jeho príkaz.** Výber filtra sa tiež vráti k vlastnému filtru `match.patterns` a jedným prístupom k obsahu je spoľahlivosť `0.25`. Etapy mazania riadkov (`includePatterns` / `dropPatterns` / `collapsePatterns`) preto vyžadujú spoľahlivosť detektora `>= 0.5` alebo vlastný vzor `commands` filtra zodpovedajúci detekovanému príkazu (`index.ts:258`, `filterLoader.ts:filterMatchesCommand`). Na základe slabších dôkazov filter stále prispieva svojimi vzormi preserve/priority, len nemôže nič vymazať.
 - **Výsledky s viacerými súbormi sú eliminované na súbor.** Výsledok nástroja, ktorý spája niekoľko súborov (`--- path ---`, `=== path ===`, `<file path=...>`), sa rozdelí na segmenty a každý z nich si ponechá svoju vlastnú hlavičku plus časť vlastného obsahu, pričom každý má svoj vlastný počet kvapiek (`smartTruncate.ts:splitFileSegments`). Menej ako dve hlavičky neznamenajú žiadne rozdelenie, takže čítanie jedného súboru sa nikdy nezmení.
-- **Čítanie bez shellu nie je obmedzené na jeden prístup detektora obsahu.** V prípade nástrojov štýlu `read`/`glob`/`grep` potrebuje klasifikácia dva zarovnané vzory obsahu, kým sa použije všeobecný limit line/char (`index.ts:isDocumentLikeRead`).
+- **Čítanie bez shellu nie je obmedzené na jeden prístup detektora obsahu.** Pre nástroje štýlu `read`/`glob`/`grep` potrebuje klasifikácia dva zarovnané vzory obsahu, kým sa použije generický strop line/char (`index.ts:isDocumentLikeRead`).
 
 ### Výber správnej intenzity
 

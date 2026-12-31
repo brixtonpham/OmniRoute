@@ -59,7 +59,9 @@ Google Цлоуд Цоде / Antigravity га враћа као `403 VALIDATION_
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,8 +72,9 @@ upstream error response
 ```
 
 - Утакмица је а** подниз без обзира на велика и мала слова** потражите одговор** тело** (`isAccountDeactivated`, `accountFallback.ts`).
-- Трајна `banned` терминализација се покреће на тело забрањеног сигнала у било ком статусу HTTP** осим 408, 429 и 5кк** (прелазни статус који само цитира фразу забране није бан), преко `markAccountUnavailable` → `checkFallbackError`. Што ужи**`deactivated`** ознака (`isActive=false` када веза нема резервне API кључеве) је написана инлине `chatCore.ts` путањом на**HTTP 401 / 403** (класификовано преко `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Имајте на уму да `markAccountUnavailable()` путања уписује _различити_ статус терминала —**`expired`** — за исти `ACCOUNT_DEACTIVATED` сигнал (преко `resolveTerminalConnectionStatus`), тако да се иста забрана може појавити као `deactivated` или `expired` у зависности од тога која путања је обрадила одговор. (Старији коментар кода каже „када тело 401 садржи ове низове“ — који потцењује тренутно понашање.)
-- `banned` веза је искључена из селекције свуда где су статуси терминала филтрирани (`isTerminalConnectionStatus`, цомбо `QUOTA_BLOCKING_CONNECTION_STATUSES`).
+- А** уграђени** кључна реч се рачуна само у речима провајдера. HTML страница долази од проксија или CDN испред провајдера, тако да то није пресуда. Кључна реч коју грешка понавља само између наводника (`Unknown value: '...'`) такође није једна.** Цустом** кључне речи немају ниједан изузетак.
+- Трајна `banned` терминализација се активира на тело забрањеног сигнала у било ком HTTP статусу** осим 408, 429 и 5кк** (прелазни статус који само цитира фразу забране није бан), преко `markAccountUnavailable` → `checkFallbackError`. Што ужи**`deactivated`** ознака (`isActive=false` када веза нема резервне API кључеве) је написана инлине `chatCore.ts` путањом на**HTTP 401 / 403** (класификовано преко `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Имајте на уму да `markAccountUnavailable()` путања уписује _различити_ статус терминала —**`expired`** — за исти `ACCOUNT_DEACTIVATED` сигнал (преко `resolveTerminalConnectionStatus`), тако да се иста забрана може појавити као `deactivated` или `expired` у зависности од тога која путања је обрадила одговор. (Старији коментар кода каже „када тело 401 садржи ове низове“ — који потцењује тренутно понашање.)
+- `banned` веза је искључена из избора свуда где су статуси терминала филтрирани (`isTerminalConnectionStatus`, цомбо `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 
 ## Опсег — који провајдери се скенирају
 

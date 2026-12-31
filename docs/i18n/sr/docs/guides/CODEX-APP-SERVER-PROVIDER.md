@@ -64,7 +64,7 @@ docker compose --profile base --profile codex-app-server up -d
 
 Пошаљите `persistent_mode: true` (или `reasoning.effort: "persistent"`) на `POST /v1/responses` да пустите ред да ради до 24 сата. Сервер апликација мора да покреће Codex CLI 0.178.0 или новији, да буде пријављен и да наведе `persistent` међу подржаним напорима модела. У супротном, захтев не успе са `persistent_*` кодом грешке пре него што скретање почне.
 
-На захтев који није за стримовање, додајте `background: true` да бисте вратили ИД одговора док ред траје. Користите тај ИД да прочитате статус, откажете скретање или управљате њиме. Погледајте [Позадину и сталне одговоре](../reference/API_REFERENCE.md#background-and-persistent-responses).
+Пошаљите захтев са `stream: true`. Захтев без стримовања са `background: true` не успева са 502 док се скретање наставља, а покретни скретање још увек не може да се прочита, поништи или управља помоћу ИД-а. Погледајте [Позадину и сталне одговоре](../reference/API_REFERENCE.md#background-and-persistent-responses).
 
 ## 4. Сценарији примене
 

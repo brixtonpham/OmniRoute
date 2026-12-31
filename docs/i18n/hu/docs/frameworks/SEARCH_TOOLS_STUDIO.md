@@ -55,7 +55,7 @@ A meglévő `SearchForm` + `ResultsPanel` + `RerankPanel` lappá fejleszti:
 - → fetch → render `ScrapeResult.tsx` küldése.
 - `ScrapeResult` megjeleníti a markdown előnézeti + nyers kapcsolót.
 - Cap: ha választest >** 256 KB** , UI `(truncated, view raw)` mutatja, és nyersen nyílik meg egy Monaco modálban (D21).
-- Metaadat panel: szolgáltató (firecrawl/jina-reader/tavily-search/tinyfish/nimble-search/anysearch-search/parallel-search/keenable-search), késleltetés, költség, válaszméret, linkek száma.
+- Metaadat panel: szolgáltató (az egyik `WEB_FETCH_PROVIDERS` `open-sse/config/webFetchProviders.ts` ben), késés, költség, válaszméret, linkek száma.
 - `useScrapeFetch.ts` horgot használ.
 
 ### Összehasonlítás Tab
@@ -100,6 +100,37 @@ Ugyanazt a query/URL futja át egészen** 4 szolgáltató párhuzamosan** (D22):
 
 ## Szolgáltatói katalógus
 
+### Context.dev Search and Scrape
+
+`contextdev-search` kiválasztásával referenciákat kereshet, és nyilvános oldalakat olvashat [a Context.dev](https://docs.context.dev/keyless) segítségével. Mindkét útvonal közvetlenül hívja a Context.dev-et. Csak akkor futnak, ha kifejezetten ki vannak választva, és nem használják a AI/ML API Toolbox kapcsolatot. Csak nyilvános lekérdezéseket és URLs használjon. Az upstream megkapja a keresési kifejezéseket és a szűrőket vagy az oldal URL és a megjelenítési beállításokat.
+
+Ha OmniRoute helyben fut, próbálja ki ezeket a kéréseket. Ha az átjáró hitelesítést igényel, adja hozzá a szokásos ügyfélengedélyezési fejlécet mindkét parancshoz.
+
+```sh
+curl -sS http://localhost:20128/v1/search \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"contextdev-search","query":"TypeScript narrowing handbook","max_results":3}'
+
+curl -sS http://localhost:20128/v1/web/fetch \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"contextdev-search","url":"https://www.iana.org/","format":"markdown","include_metadata":true}'
+```
+
+Az első válasz `results` alatt felsorolja a forrásokat. Az egyik olvasásához cserélje ki a URL a második példában `url` re, és ellenőrizze `content` és `metadata`.
+
+| Művelet                                                               | Context.dev kulcs nélkül                                  | Context.dev kulccsal                 |
+| --------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------ |
+| [Keresés](https://docs.context.dev/api-reference/web-scraping/search) | Korlátozott internetes keresés, akár 10 találat           | Web vagy hírek, akár 100 találat     |
+| [Kaparás](https://docs.context.dev/api-reference/web-scraping/scrape) | Markdown, HTML vagy HTML ből helyileg kivont hivatkozások | A képernyőképek és a választó is vár |
+
+Kulcs használatához adjon hozzá egy Context.dev kapcsolatot az alatt** Keresőszolgáltatók** `/dashboard/providers`. [Vegyen egy kulcsot](https://www.context.dev/dashboard/api-keys), és tartsa az átjáróban. Az érvényesítés egy találatos keresést hajt végre. A kulcsolt kérések kreditet fogyaszthatnak, beleértve az érvényesítést is. Kulcsos keresés esetén az átjáró rögzíti a Context.dev által jelentett jóváírásokat 2 USD/1000 felosztó-kirovó áron, ami más tervek becslése. Az oldalleolvasásokat ár nélkül rögzítjük.
+
+Kulcs nélkül a keresések és az oldalolvasások egy napi kvótán osztoznak, ami a szolgáltatás kipróbálására szolgál. Amikor elfogy, OmniRoute HTTP 429-el válaszol a kulcs nélküli kérésekre, és 00:00 UTC ig nem hívja újra a Context.dev-et. A kulcsos kéréseket nem tartják vissza.
+
+A keresés a `contextdev` álnevet is elfogadja. Legfeljebb 500 karakterből álló lekérdezéseket használjon: `language`, `time_range` és `filters.include_domains` vagy `filters.exclude_domains`. A News csak egyet fogad el a legfeljebb 3 tartalmazott domain közül, `country` vagy `language`, és egy kombinációra HTTP 400-at válaszol. Helyben szűri a kizárt gazdagépeket. A numerikus eltolások nem támogatottak. Egy egész oldal elolvasásához használja a lekérési útvonalat 0 mélységgel. A szöveget 100 000 karakterre korlátozza, az upstream válaszokat pedig 4 MiB-re. A `links` formátum deduplikált URLs ad vissza `links` ben. A képernyőkép egy URL adat `screenshot_url`-ben.
+
+**Mielőtt visszalépne egy Context.dev nélküli verzióra** , tekintse át a mentett keresést és töltse le `contextdev-search` vagy annak `contextdev` aliasát használó kombókat. Egy régebbi verzió csendben kihagyhatja ezt a célt, és elküldheti a kérést egy másik szolgáltatónak a kombinációban. Ha nem marad kompatibilis cél, a kérés meghiúsulhat HTTP 400 segítségével. A leminősítés előtt állítsa át az érintett hívókat a jóváhagyott szolgáltatók kombinációjára, vagy szüneteltesse őket. A visszaállítás után minden kombinációt teszteljen egy nem érzékeny lekérdezéssel vagy nyilvános URL vel, és ellenőrizze, hogy melyik szolgáltató kezelte a forgalom folytatása előtt. Frissítéskor ellenőrizze újra a mentett kombinációkat, mert a változatlan Context.dev cél ismét aktívvá válhat.
+
 ### DeepSeek Search and Fetch
 
 A**DeepSeek Keresés** alá tartozik a kártya** Keresőszolgáltatók** `/dashboard/providers` oldalon, Keresés és lekérés funkcióval is. Az önálló DeepSeek eszközöket APIs használja, függetlenül a DeepSeek chat modelltől. Adjon hozzá egy DeepSeek API kulcsot `deepseek-search` hoz, vagy hagyja, hogy az útvonalak keresése és lekérése újra használjon egy aktív `deepseek` csevegési kapcsolatot. Az API-kulcs csatlakozási korlátozásai továbbra is érvényesek erre a tartalékra.
@@ -116,7 +147,7 @@ Minden sikeres, nem üres upstream kérés költsége** 0,00075 USD** , függetl
 
 `ProviderCatalog.tsx` megjeleníti a `GET /api/search/providers` teljes szolgáltatói listáját (kibővítve az F4-ben, hogy tartalmazza a lekérési szolgáltatókat):
 
-| `kind` | `"search"` (24 szolgáltató) vagy `"fetch"` (firecrawl, jina-reader, tavily-search, tinyfish, fürge-search, anysearch-search, parallel-Search, Keenable-search) |
+| `kind` | `"search"` (`SEARCH_PROVIDERS` a `open-sse/config/searchRegistry.ts`- ben ) vagy `"fetch"` (`WEB_FETCH_PROVIDERS` a `open-sse/config/webFetchProviders.ts`- ben ) |
 
 Az állapot az** kéréskor származtatott** annak ellenőrzésével, hogy léteznek-e hitelesítő adatok, és hogy az összes kulcs lehűlés alatt van-e.
 
@@ -140,10 +171,10 @@ Csak egy háttérmódosításra volt szükség ehhez a funkcióhoz:
 
 `src/app/api/search/providers/route.ts` kiterjesztésre került a következőre:
 
-- Tartalmazzon minden lekérési szolgáltatót (`firecrawl`, `jina-reader`, `tavily-search`, `tinyfish`, `nimble-search`, `anysearch-search`, `parallel-search`, `keenable-search`) a tömbben.
+- Tartalmazzon minden lekérési szolgáltatót (`WEB_FETCH_PROVIDERS` `open-sse/config/webFetchProviders.ts` ben) a tömbben.
 - Adja hozzá `kind: "search" | "fetch"` minden elemhez.
 - Adja hozzá az élő hitelesítési állapotból származó `status: "configured" | "missing" | "rate_limited"`.
-- A visszamenőleges kompatibilitás fenntartása — meglévő mezőkkel (`id`, `name` stb.) változatlanul.
+- A visszamenőleges kompatibilitás fenntartása — meglévő mezők (`id`, `name` stb.) változatlanságával.
 
 ---
 

@@ -13,98 +13,66 @@ Tabloul de bord utilizează `GET /api/acp/agents` și `POST /api/acp/agents` pen
 API public pentru pornirea proceselor sau trimiterea prompturilor. Componenta internă
 `AcpManager` nu devine automat o alternativă de rezervă pentru furnizorul HTTP.
 
-## Contracte înregistrate
+## Contracte inregistrate
 
-`config/cli-tools-manifest.json` este sursa de adevăr pentru binarele de lansare
-încorporate, argumentele și modurile backend. Registrul își derivă definițiile
-din manifestul respectiv. Detecția este păstrată în cache timp de 60 de secunde.
+`config/cli-tools-manifest.json` este sursa adevărului pentru binarele de lansare încorporate, argumente și moduri de backend. Registrul își derivă definițiile din acel manifest. Detectarea este stocată în cache timp de 60 de secunde.
 
-- `acp`: contractul Gemini lansează `gemini --experimental-acp` și comunică
-  prin ACP JSON-RPC delimitat prin linii noi, utilizând SDK-ul TypeScript oficial.
-- `stdio-adapter`: celelalte contracte înregistrate păstrează adaptorul moștenit cu
-  intrare delimitată prin linii noi și ieșire stdout. O perioadă de inactivitate a ieșirii
-  de două secunde încheie răspunsul. Acest adaptor **nu** certifică suportul ACP nativ
-  pentru respectivele CLI-uri.
+- `acp`: contractul Gemini lansează `gemini --acp`. Intrarea separată Antigravity CLI (`agy`) probează `agy --version` și lansează `agy acp`. Ambele folosesc ACP JSON-RPC delimitat de linie nouă prin intermediul TypeScript SDK oficial.
+- `stdio-adapter`: alte contracte înregistrate păstrează vechiul adaptor de intrare newline, stdout-output. O perioadă inactivă de ieșire de două secunde își încheie răspunsul. Acest adaptor face** nu** certificați suportul nativ ACP pentru acele CLIs.
 
-Gemini documentează opțiunea de lansare în [referința sa CLI](https://geminicli.com/docs/cli/cli-reference/).
-Clientul utilizează [SDK-ul ACP oficial](https://github.com/agentclientprotocol/typescript-sdk)
-pentru inițializare, crearea sesiunilor, solicitările de prompturi, notificări și anulare.
+Consultați documentația oficială de lansare pentru [Gemini CLI](https://geminicli.com/docs/cli/cli-reference/) și [Antigravity CLI](https://antigravity.google/docs/ide/extensions/acp/). Clientul folosește [ACP SDK oficial](https://github.com/agentclientprotocol/typescript-sdk) pentru inițializare, crearea sesiunii, solicitări prompte, notificări și anulare.
 
-Definițiile agenților personalizați rămân contracte de lansare controlate de administrator.
-Înregistrarea unui binar și a argumentelor îi acordă procesului respectiv privilegiile locale
-de execuție ale utilizatorului serverului; înregistrarea nu reprezintă un sandbox. Verificările versiunii
-acceptă numai executabilul înregistrat și o opțiune de versiune recunoscută.
+Definițiile personalizate ale agenților rămân contracte de lansare controlate de administrator. Înregistrarea unui binar și a argumentelor acordă care procesează privilegiile de execuție locale ale utilizatorului de server; înregistrarea nu este un sandbox. Sondele de versiune acceptă numai executabilul înregistrat și un steag de versiune recunoscut.
 
-## API intern de lansare
+## Lansare internă API
 
 ```typescript
 import { acpManager } from "@/lib/acp";
 
 const session = acpManager.spawn("gemini", {
   cwd: process.cwd(),
-  // Transmiteți numai variabilele furnizorului atribuite în mod deliberat acestui agent.
+  // Pass only the provider variables deliberately assigned to this agent.
   env: {
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
   },
 });
 
 try {
-  const response = await acpManager.sendPrompt(session.id, "Explică acest proiect", 120_000);
-  // Utilizați răspunsul în aplicația apelantă.
+  const response = await acpManager.sendPrompt(session.id, "Explain this project", 120_000);
+  // Consume response in the calling application.
 } finally {
   acpManager.kill(session.id);
 }
 ```
 
-`spawn(agentId, options)` determină executabilul și argumentele din
-definiția înregistrată. Singurele opțiuni disponibile apelantului sunt `cwd` și `env`; vechea
-semnătură `spawn(agentId, binary, args, env)` și suprascrierile executabilului sunt
-respinse. Contractele de lansare HTTP nu sunt acceptate de acest manager.
+`spawn(agentId, options)` rezolvă executabilul și argumentele din definiția înregistrată și acceptă `cwd` și `env` ca opțiuni de lansare. Codul aplicației de încredere poate transmite un al treilea argument separat cu `httpMcpServers` și un apel invers de actualizare a instrumentului pentru o sesiune nativă. Alocația implicită este goală. Agentul trebuie să facă publicitate suportului HTTP MCP înainte de a primi orice descriptor de server în `session/new`. Managerul captează grantul la lansare și folosește aceleași valori pentru crearea sesiunii. Lansarea lui Antigravity folosește `--process-per-session` pentru o astfel de grant.
 
-Procesul copil moștenește același sistem de operare, terminal, setări regionale și aceeași listă
-de certificate permise ca lansatoarele CLI. Secretele serverului/furnizorului nu sunt copiate din
-mediul procesului părinte. Acreditările necesare CLI-ului ales trebuie transmise
-explicit sau furnizate prin autentificarea locală proprie a respectivului CLI. Procesul copil
-păstrează permisiunile utilizatorului local asupra sistemului de fișiere și își poate citi propria configurație.
+Copilul moștenește același sistem de operare, terminal, local și listă permisă de certificate ca și lansatoarele CLI. Secretele Server/provider nu sunt copiate din mediul părinte. Acreditările necesare CLI ales trebuie să fie transmise în mod explicit sau furnizate prin propria autentificare locală a CLI ului respectiv. Copilul are încă permisiunile pentru sistemul de fișiere ale utilizatorului local și poate citi propria sa configurație.
 
 ## Ciclul de viață nativ și limitele
 
-1. Pornește binarul înregistrat, inițializează ACP și creează o sesiune înrădăcinată în
-   directorul de lucru selectat. Inițializarea are o limită de zece secunde.
-2. Trimite un prompt și colectează notificările text numai pentru sesiunea respectivă.
-   Finalizarea este determinată de răspunsul RPC al promptului, nu de o perioadă de inactivitate pe stdout.
-3. Utilizează un singur termen-limită pentru prompt, incluzând orice inițializare nefinalizată; valoarea implicită
-   este de 120 de secunde. Prompturile simultane din același proces sunt respinse.
-4. La expirarea limitei de timp native, încearcă `session/cancel` și încheie procesul. O
-   fereastră limitată de 100 ms permite golirea notificărilor înainte de terminare.
-5. Închide starea transportului și elimină sesiunea atunci când inițializarea eșuează,
-   conexiunea se închide, procesul se termină sau apelantul îl oprește.
+1. Generați binarul înregistrat, inițializați ACP și creați o sesiune înrădăcinată în directorul de lucru selectat. Inițializarea are o limită de zece secunde.
+2. Trimiteți o solicitare și colectați notificări text numai pentru acea sesiune. `sendPromptResult` returnează textul capturat și motivul raportat în răspunsul nativ prompt RPC. `sendPrompt` returnează text pentru fiecare backend.
+3. Utilizați un termen limită prompt, inclusiv orice inițializare neterminată; valoarea implicită este de 120 de secunde. Solicitările concurente în același proces sunt respinse.
+4. La expirarea timpului nativ, încercați `session/cancel` și încheiați procesul. O fereastră delimitată de 100 ms permite ștergerea notificării înainte de terminare.
+5. Închideți starea de transport și eliminați sesiunea atunci când inițializarea eșuează, conexiunea se închide, procesul iese sau apelantul îl oprește.
 
-Solicitările de permisiuni pentru instrumente sunt refuzate. Nu sunt declarate capabilități de client
-pentru sistemul de fișiere sau terminal. Aceste restricții nu izolează binarul copil într-un sandbox
-și nu înlocuiesc setările de autorizare proprii ale unui CLI.
+Solicitările de permisiuni pentru instrumente sunt refuzate. Nu sunt anunțate capabilități de sistem de fișiere sau client terminal. Aceste restricții nu sandbox-ul în sine și nici nu înlocuiesc setările de autorizare proprii ale unui CLI.
 
-Atât textul nativ, cât și stdout/stderr moștenite păstrează cel mult 1 MiB de caractere,
-reținând cea mai recentă ieșire împreună cu o notificare de trunchiere. Un cadru individual al protocolului
-nativ este limitat la 2 MiB de octeți înainte de parsarea realizată de SDK. Bufferele sunt resetate pentru fiecare prompt.
+Atât textul nativ, cât și stdout/stderr moștenit păstrează cel mult 1 MiB de caractere, păstrând cea mai nouă ieșire cu o notificare de trunchiere. Un cadru fir nativ individual este limitat la 2 MiB de octeți înainte de analiza SDK. Tamponele se resetează după solicitare.
 
-`kill(sessionId)` trimite SIGTERM, apoi SIGKILL după cinci secunde dacă procesul
-nu s-a încheiat. Expirările prompturilor moștenite eliberează ascultătorii și temporizatoarele, dar lasă
-sesiunea disponibilă pentru un alt prompt; apelanții rămân responsabili pentru
-`kill()` sau `killAll()` la finalizare.
+`kill(sessionId)` trimite SIGTERM, apoi SIGKILL după cinci secunde dacă procesul nu a ieșit. Timpurile vechi ale promptului eliberează ascultătorii și temporizatoarele, dar lasă sesiunea disponibilă pentru un alt prompt; apelanții rămân responsabili pentru `kill()` sau `killAll()` când au terminat.
 
-## Evenimente și inspectare
+## Evenimente și inspecție
 
-Managerul emite `stdout`, `stderr` și `exit`, fiecare având `sessionId`.
-`sessionError` raportează o eroare de transport igienizată. Evenimentul de compatibilitate `error`
-este emis numai atunci când are un abonat, astfel încât lipsa unui binar să nu poată
-provoca o eroare EventEmitter negestionată.
+Managerul emite `stdout`, `stderr` și `exit`, fiecare cu `sessionId`. `sessionError` raportează o eroare de transport igienizat. Evenimentul `error` de compatibilitate este emis numai atunci când are un abonat, astfel încât un binar lipsă nu poate provoca o eroare EventEmitter netratată.
 
-- `getSession(sessionId)` returnează o sesiune administrată sau `undefined`.
-- `getActiveSessions()` exclude sesiunile oprite sau aflate în curs de oprire.
-- `sendInput(sessionId, input)` este disponibil numai pentru un adaptor moștenit activ;
-  ACP nativ respinge intrările brute pentru a-și proteja fluxul JSON-RPC.
-- `killAll()` încheie fiecare sesiune administrată de instanța respectivă.
+Reapelarea opțională de actualizare a instrumentului observă notificările `tool_call` și `tool_call_update` pentru turnul curent al sesiunii de origine. Fiecare actualizare poartă apelul instrumentului ID și poate include date despre rezultate sau erori. Lucrătorul efectuează apelul instrumentului și primește direct rezultatul acestuia. Tratați toate sarcinile utile observate ca date nede încredere.
+
+- `getSession(sessionId)` returnează o sesiune gestionată sau `undefined`.
+- `getActiveSessions()` exclude sesiunile oprite sau oprite.
+- `sendInput(sessionId, input)` este disponibil numai pentru un adaptor live vechi; ACP nativ respinge intrarea brută pentru a-și proteja fluxul JSON-RPC.
+- `killAll()` încheie fiecare sesiune gestionată de acea instanță.
 
 ## Limitele validării
 

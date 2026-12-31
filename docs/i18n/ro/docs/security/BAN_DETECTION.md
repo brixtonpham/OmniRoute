@@ -59,7 +59,9 @@ Notă: expresii tranzitorii comune, cum ar fi**`rate limit`** / `429` sunt gesti
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -70,6 +72,7 @@ upstream error response
 ```
 
 - Meciul este a** subșir care nu ține seama de majuscule și minuscule** cauta raspunsul** corp** (`isAccountDeactivated`, `accountFallback.ts`).
+- O** încorporat** cuvântul cheie contează numai în propriile cuvinte ale furnizorului. O pagină HTML vine de la un proxy sau un CDN în fața furnizorului, deci nu este un verdict. Nici un cuvânt cheie pe care eroarea îl repetă doar între ghilimele (`Unknown value: '...'`) nu este unul.** Personalizat** cuvintele cheie nu au nicio excepție.
 - Terminalizarea permanentă `banned` se declanșează asupra unui corp de semnal interzis la orice stare HTTP** cu excepția 408, 429 și 5xx** (o stare tranzitorie care citează doar o frază de interdicție nu este o interdicție), prin `markAccountUnavailable` → `checkFallbackError`. Cu cât mai îngust**`deactivated`** eticheta (`isActive=false` când conexiunea nu are chei API de rezervă) este scrisă de calea `chatCore.ts` inline pe**HTTP 401 / 403** (clasificat prin `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Rețineți că calea `markAccountUnavailable()` scrie o stare de terminal _diferită_ —**`expired`** — pentru același semnal `ACCOUNT_DEACTIVATED` (prin `resolveTerminalConnectionStatus`), astfel încât aceeași interdicție poate apărea fie ca `deactivated` fie ca `expired` în funcție de calea care a gestionat răspunsul. (Comentariul de cod mai vechi spune „când un corp 401 conține aceste șiruri” — care subestimează comportamentul actual.)
 - O conexiune `banned` este exclusă din selecție oriunde sunt filtrate stările terminalelor (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

@@ -239,51 +239,51 @@ Szolgáltatónként kapcsolható környezeti változóval (lásd alább). Ha ki 
 
 ---
 
-## MITM-proxy (Antigravity, Linux/macOS/Windows)
+## MITM proxy (Antigravity, Linux/macOS/Windows)
 
-Azon CLI-k esetében, amelyek bináris fájljai nem irányíthatók át az `OPENAI_BASE_URL` használatával, az OmniRoute helyi, TLS-t lezáró proxyt futtat. A végpontok a `src/app/api/cli-tools/antigravity-mitm/` alatt találhatók.
+Azon CLIs esetén, amelyek bináris fájljai nem irányíthatók át `OPENAI_BASE_URL`-n keresztül, OmniRoute egy helyi TLS-lezáró proxyt futtat. A végpontok `src/app/api/cli-tools/antigravity-mitm/` alatt élnek.
 
-| Metódus | Végpont                                 | Cél                                                 |
-| ------- | --------------------------------------- | --------------------------------------------------- |
-| GET     | `/api/cli-tools/antigravity-mitm`       | Állapot — running, pid, dnsConfigured, certExists   |
-| POST    | `/api/cli-tools/antigravity-mitm`       | MITM indítása (`apiKey` + `sudoPassword` szükséges) |
-| DELETE  | `/api/cli-tools/antigravity-mitm`       | MITM leállítása                                     |
-| GET     | `/api/cli-tools/antigravity-mitm/alias` | Modellaliasok listázása                             |
-| PUT     | `/api/cli-tools/antigravity-mitm/alias` | Modellaliasok mentése egy eszközhöz                 |
+| Módszer | Végpont                                 | Cél                                                  |
+| ------- | --------------------------------------- | ---------------------------------------------------- |
+| GET     | `/api/cli-tools/antigravity-mitm`       | Állapot — fut, pid, dnsConfigured, certExists        |
+| POST    | `/api/cli-tools/antigravity-mitm`       | MITM indítása ( `apiKey` + `sudoPassword` szükséges) |
+| DELETE  | `/api/cli-tools/antigravity-mitm`       | Állj MITM                                            |
+| GET     | `/api/cli-tools/antigravity-mitm/alias` | Sorolja fel a modellálneveket                        |
+| PUT     | `/api/cli-tools/antigravity-mitm/alias` | Modell álnevek mentése egy eszközhöz                 |
 
-Az elfogott célállomás: **`daily-cloudcode-pa.googleapis.com`** (az Antigravity felsőbb rétegbeli szolgáltatása).
+Cél elfogott gazdagép:**`daily-cloudcode-pa.googleapis.com`** (Antigravity's upstream).
 
-### Indítási folyamat (`src/mitm/manager.ts::startMitm`)
+### Kezdő sorozat (`src/mitm/manager.ts::startMitm`)
 
-1. Önaláírt tanúsítvány létrehozása a `selfsigned` használatával (RSA-2048, SHA-256, 1 év) — `cert/generate.ts`
-2. A tanúsítvány telepítése a rendszer megbízható tanúsítványtárába — `cert/install.ts`
-3. A `127.0.0.1 daily-cloudcode-pa.googleapis.com` bejegyzés hozzáadása a hosts fájlhoz — `dns/dnsConfig.ts`
-4. A `src/mitm/server.cjs` elindítása a `ROUTER_API_KEY` + `MITM_LOCAL_PORT` használatával (alapértelmezés: `443`)
-5. A PID tartós mentése ide: `<DATA_DIR>/mitm/.mitm.pid`
+1. Önaláírt tanúsítvány generálása `selfsigned` (RSA-2048, SHA-256, 1y) — `cert/generate.ts` segítségével
+2. Telepítse a tanúsítványt — `cert/install.ts` rendszer megbízhatósági tárolójába
+3. Adja hozzá a gazdagépek bejegyzését `127.0.0.1 daily-cloudcode-pa.googleapis.com` — `dns/dnsConfig.ts`
+4. Spawn `src/mitm/server.cjs` a `ROUTER_API_KEY` + `MITM_LOCAL_PORT` (mindig `443`)
+5. Továbbra is PID tól `<DATA_DIR>/mitm/.mitm.pid`
 
-### Dinamikus megbízhatótanúsítványtár-észlelés Linuxon — `cert/install.ts`
+### Linux dinamikus megbízhatósági tároló észlelése — `cert/install.ts`
 
-A `getLinuxCertConfig()` végigjár egy prioritási listát, és az első létező könyvtárat választja ki:
+`getLinuxCertConfig()` végigmegy egy prioritási listán, és kiválasztja az első létező könyvtárat:
 
-| Disztribúciócsalád       | Könyvtár                                    | Frissítési parancs       |
+| Distro család            | Címtár                                      | Frissítés parancs        |
 | ------------------------ | ------------------------------------------- | ------------------------ |
 | Debian / Ubuntu          | `/usr/local/share/ca-certificates`          | `update-ca-certificates` |
 | Arch / CachyOS / Manjaro | `/etc/ca-certificates/trust-source/anchors` | `update-ca-trust`        |
 | Fedora / RHEL / CentOS   | `/etc/pki/ca-trust/source/anchors`          | `update-ca-trust`        |
 | openSUSE                 | `/etc/pki/trust/anchors`                    | `update-ca-certificates` |
 
-A tanúsítvány fájlneve: `omniroute-mitm.crt`. Az ujjlenyomat egyeztetése a `getCertFingerprint()` használatával történik (a DER SHA-1-kivonata).
+Tanúsítvány fájlnév: `omniroute-mitm.crt`. Ujjlenyomat egyezés `getCertFingerprint()` keresztül (SHA-1 of DER).
 
-Emellett az `updateNssDatabases()` felhasználónkénti NSS-adatbázisokba telepíti a tanúsítványt, ha a `certutil` elérhető: `~/.pki/nssdb`, `~/snap/chromium/.../nssdb`, valamint minden Firefox-profilba (a snap-verziókat is beleértve), **`OmniRoute MITM Root CA`** becenévvel.
+Ezenkívül `updateNssDatabases()` a felhasználónkénti NSS DBs telepítődik, ha `certutil` elérhető: `~/.pki/nssdb`, `~/snap/chromium/.../nssdb`, minden Firefox-profil (beleértve a snap-et is), a becenév alatt**`OmniRoute MITM Root CA`** .
 
 ### macOS / Windows
 
 - **macOS:** `security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain`
-- **Windows:** emelt jogosultságú PowerShell → `certutil -addstore Root`
+- **Windows:** emelkedett PowerShell → `certutil -addstore Root`
 
-### Hitelesítés
+### Auth
 
-Minden MITM-végpont kezelési hitelesítést igényel (`requireCliToolsAuth`). A sudo-jelszó modulhatókörben van gyorsítótárazva (soha nem a `globalThis` objektumban), és a `stopMitm()` meghívásakor törlődik.
+Minden MITM végpont kezelési hitelesítést (`requireCliToolsAuth`) igényel. A sudo jelszó a modul hatókörében (soha nem `globalThis`), és `stopMitm()` törlődik.
 
 ---
 

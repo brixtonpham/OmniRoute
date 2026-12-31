@@ -59,7 +59,9 @@ Piezīme: bieži sastopamas pārejošas frāzes, piemēram**`rate limit`** / `42
 ```
 upstream error response
   → body stringified + lowercased
-  → isAccountDeactivated(body): getMergedBannedSignals().some(sig => body.includes(sig))   [substring match]
+  → isAccountDeactivated(body):
+      a custom keyword anywhere in the body   [substring match]
+      or a built-in keyword outside quotes, in a body that is not an HTML page
   → match?
       → connection testStatus = "banned"      (permanent — 1-year cooldown, never auto-recovers)
       → if setting `autoDisableBannedAccounts` is on and `autoDisableBannedScope`
@@ -69,7 +71,8 @@ upstream error response
       → connection is skipped during account selection (combo QUOTA_BLOCKING statuses)
 ```
 
-- Spēle ir a** reģistrjutīga apakšvirkne** meklējiet atbildi** ķermenis** (`isAccountDeactivated`, `accountFallback.ts`).
+- Spēle ir a** reģistrjutīga apakšvirkne** meklējiet atbildi** ķermeni** (`isAccountDeactivated`, `accountFallback.ts`).
+- A** iebūvēts** atslēgvārds tiek ņemts vērā tikai pakalpojumu sniedzēja vārdos. HTML lapa nāk no starpniekservera vai CDN nodrošinātāja priekšā, tāpēc tas nav spriedums. Atslēgvārds, kuru kļūda atkārtojas tikai starp pēdiņām (`Unknown value: '...'`), arī nav viens.** Pielāgots** atslēgvārdiem nav neviena izņēmuma.
 - Pastāvīgā `banned` terminālis iedarbojas uz aizliegta signāla ķermeni jebkurā HTTP statusā** izņemot 408, 429 un 5xx** (pārejošs statuss, kurā tiek citēta tikai aizlieguma frāze, nav aizliegums), izmantojot `markAccountUnavailable` → `checkFallbackError`. Jo šaurāks**`deactivated`** etiķete (`isActive=false` ja savienojumam nav rezerves API taustiņu) ir ierakstīta ar iekļauto `chatCore.ts` ceļu uz**HTTP 401/403** (klasificēts, izmantojot `classifyProviderError` → `ACCOUNT_DEACTIVATED`). Ņemiet vērā, ka `markAccountUnavailable()` ceļš raksta _atšķirīgu_ termināļa statusu —**`expired`** — vienam un tam pašam `ACCOUNT_DEACTIVATED` signālam (izmantojot `resolveTerminalConnectionStatus`), tāpēc tas pats aizliegums var tikt parādīts kā `deactivated` vai `expired` atkarībā no tā, kurš ceļš apstrādāja atbildi. (Vecāks koda komentārs saka: "ja 401 pamattekstā ir šīs virknes" —, kas nepietiekami novērtē pašreizējo darbību.)
 - `banned` savienojums tiek izslēgts no atlases visur, kur tiek filtrēti termināļa statusi (`isTerminalConnectionStatus`, combo `QUOTA_BLOCKING_CONNECTION_STATUSES`).
 

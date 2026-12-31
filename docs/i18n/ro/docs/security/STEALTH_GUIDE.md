@@ -237,51 +237,51 @@ Activați sau dezactivați pentru fiecare furnizor prin intermediul variabilelor
 
 ---
 
-## Proxy MITM (Antigravity, Linux/macOS/Windows)
+## MITM Proxy (Antigravity, Linux/macOS/Windows)
 
-Pentru CLI-urile ale căror binare nu pot fi redirecționate prin `OPENAI_BASE_URL`, OmniRoute rulează un proxy local care termină conexiunile TLS. Endpointurile se află în `src/app/api/cli-tools/antigravity-mitm/`.
+Pentru CLIs ale cărui binare nu pot fi redirecționate prin `OPENAI_BASE_URL`, OmniRoute rulează un proxy local de terminare a TLS. Punctele finale trăiesc sub `src/app/api/cli-tools/antigravity-mitm/`.
 
-| Metodă | Endpoint                                | Scop                                               |
+| Metodă | Punct final                             | Scop                                               |
 | ------ | --------------------------------------- | -------------------------------------------------- |
 | GET    | `/api/cli-tools/antigravity-mitm`       | Stare — rulează, pid, dnsConfigured, certExists    |
-| POST   | `/api/cli-tools/antigravity-mitm`       | Pornește MITM (necesită `apiKey` + `sudoPassword`) |
-| DELETE | `/api/cli-tools/antigravity-mitm`       | Oprește MITM                                       |
-| GET    | `/api/cli-tools/antigravity-mitm/alias` | Listează aliasurile modelelor                      |
-| PUT    | `/api/cli-tools/antigravity-mitm/alias` | Salvează aliasurile modelelor pentru un instrument |
+| POST   | `/api/cli-tools/antigravity-mitm`       | Începeți MITM (necesită `apiKey` + `sudoPassword`) |
+| DELETE | `/api/cli-tools/antigravity-mitm`       | Opreste MITM                                       |
+| GET    | `/api/cli-tools/antigravity-mitm/alias` | Listează aliasuri de model                         |
+| PUT    | `/api/cli-tools/antigravity-mitm/alias` | Salvați aliasuri de model pentru un instrument     |
 
-Gazda țintă interceptată: **`daily-cloudcode-pa.googleapis.com`** (serverul upstream al Antigravity).
+Gazdă interceptată țintă:**`daily-cloudcode-pa.googleapis.com`** (Antigravity este în amonte).
 
 ### Secvența de pornire (`src/mitm/manager.ts::startMitm`)
 
-1. Generează un certificat autosemnat prin `selfsigned` (RSA-2048, SHA-256, 1 an) — `cert/generate.ts`
-2. Instalează certificatul în depozitul de încredere al sistemului — `cert/install.ts`
-3. Adaugă în fișierul hosts intrarea `127.0.0.1 daily-cloudcode-pa.googleapis.com` — `dns/dnsConfig.ts`
-4. Pornește `src/mitm/server.cjs` cu `ROUTER_API_KEY` + `MITM_LOCAL_PORT` (implicit `443`)
-5. Salvează persistent PID-ul în `<DATA_DIR>/mitm/.mitm.pid`
+1. Generați certificat autosemnat prin `selfsigned` (RSA-2048, SHA-256, 1y) — `cert/generate.ts`
+2. Instalați certificat în magazinul de încredere de sistem — `cert/install.ts`
+3. Adăugați intrarea pentru gazde `127.0.0.1 daily-cloudcode-pa.googleapis.com` — `dns/dnsConfig.ts`
+4. Generați `src/mitm/server.cjs` cu `ROUTER_API_KEY` + `MITM_LOCAL_PORT` (întotdeauna `443`)
+5. Persista PID la `<DATA_DIR>/mitm/.mitm.pid`
 
-### Detectarea dinamică a depozitului de încredere pe Linux — `cert/install.ts`
+### Linux detecție dinamică în magazin de încredere — `cert/install.ts`
 
-`getLinuxCertConfig()` parcurge o listă de priorități și selectează primul director existent:
+`getLinuxCertConfig()` parcurge o listă de priorități și alege primul director existent:
 
-| Familie de distribuții   | Director                                    | Comandă de actualizare   |
+| Familia Distro           | Director                                    | Comanda de actualizare   |
 | ------------------------ | ------------------------------------------- | ------------------------ |
 | Debian / Ubuntu          | `/usr/local/share/ca-certificates`          | `update-ca-certificates` |
 | Arch / CachyOS / Manjaro | `/etc/ca-certificates/trust-source/anchors` | `update-ca-trust`        |
 | Fedora / RHEL / CentOS   | `/etc/pki/ca-trust/source/anchors`          | `update-ca-trust`        |
 | openSUSE                 | `/etc/pki/trust/anchors`                    | `update-ca-certificates` |
 
-Numele fișierului certificatului: `omniroute-mitm.crt`. Verificarea amprentei se face prin `getCertFingerprint()` (SHA-1 al DER).
+Nume fișier certificat: `omniroute-mitm.crt`. Potrivirea amprentei prin `getCertFingerprint()` (SHA-1 of DER).
 
-În plus, `updateNssDatabases()` instalează certificatul în bazele de date NSS ale fiecărui utilizator atunci când `certutil` este disponibil: `~/.pki/nssdb`, `~/snap/chromium/.../nssdb`, toate profilurile Firefox (inclusiv snap), sub pseudonimul **`OmniRoute MITM Root CA`**.
+În plus, `updateNssDatabases()` se instalează în NSS DBs per utilizator atunci când `certutil` este disponibil: `~/.pki/nssdb`, `~/snap/chromium/.../nssdb`, toate profilurile Firefox (inclusiv snap), sub porecla**`OmniRoute MITM Root CA`** .
 
 ### macOS / Windows
 
 - **macOS:** `security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain`
-- **Windows:** PowerShell cu privilegii ridicate → `certutil -addstore Root`
+- **Windows:** PowerShell ridicat → `certutil -addstore Root`
 
-### Autentificare
+### Auth
 
-Toate endpointurile MITM necesită autentificare de administrare (`requireCliToolsAuth`). Parola sudo este stocată temporar în domeniul modulului (niciodată în `globalThis`) și este ștearsă la apelarea `stopMitm()`.
+Toate punctele finale MITM necesită autentificare de gestionare (`requireCliToolsAuth`). Parola sudo este stocată în cache în domeniul de aplicare al modulului (niciodată `globalThis`) și ștersă pe `stopMitm()`.
 
 ---
 

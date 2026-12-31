@@ -25,37 +25,29 @@ Integratsiya rasmiy Notion REST API
   `NotionTimeoutError`.
 - Koʻrsatishdan oldin stek-treysga oʻxshash qismlarni olib tashlaydigan **xabarlarni tozalash**.
 
-## Sozlash
+## Sozlash; o'rnatish
 
-Notion tokeni uchun **muhit oʻzgaruvchisi mavjud emas** — u
-`src/lib/db/notion.ts` orqali SQLiteʼdagi `key_value` jadvalida (`notion` nomlar fazosi, `integration_token` kaliti)
-saqlanadi. Uni Endpoint boshqaruv panelidagi **Context Sources** yorligʻidan
-(`ObsidianSourceCard` bilan bir darajadagi `NotionSourceCard`) yoki sozlamalar REST API-si orqali sozlang.
+Mavjud** muhit o'zgaruvchisi yo'q** Notion tokeni — uchun `src/lib/db/notion.ts` orqali SQLite `key_value` jadvalida (nomlar maydoni `notion`, kalit `integration_token`) saqlanadi. dan sozlang** Kontekst manbalari** Endpoint asboblar panelidagi yorliq (`ObsidianSourceCard` ning ukasi `NotionSourceCard`) yoki sozlamalar orqali REST API.
 
 > [!NOTE]
-> Token — bu **Notion ichki integratsiya tokeni**. Integratsiyani
-> <https://www.notion.com/my-integrations> manzilida yarating, soʻng OmniRoute foydalanishi kerak boʻlgan
-> sahifalar/maʼlumotlar bazalarini shu integratsiya bilan ulashing (Notion ruxsat modeli butun ish maydoni
-> miqyosida emas, ulashishga asoslangan).
+> Token a**Notion ichki integratsiya belgisi** . <https://www.notion.com/my-integrations> da integratsiyani yarating, so‘ngra OmniRoute kirishini xohlagan pages/databases ni ushbu integratsiya bilan baham ko‘ring (Notion ning ruxsat modeli ish maydoni bo‘yicha emas, balki baham ko‘rishga asoslangan).
 
-### REST orqali sozlash
+### REST orqali sozlang
 
 ```bash
-# Integratsiya tokenini saqlash + tekshirish (POST sinov qidiruvini yuborish orqali tekshiradi)
+# Save + validate the integration token (POST validates by issuing a test search)
 curl -X POST http://localhost:20128/api/settings/notion \
   -H "Content-Type: application/json" \
   -d '{"token":"ntn_xxx"}'
 
-# Ulanish holatini tekshirish
+# Check connection status
 curl http://localhost:20128/api/settings/notion
 
-# Ulanishni uzish (saqlangan tokenni tozalaydi)
+# Disconnect (clears the stored token)
 curl -X DELETE http://localhost:20128/api/settings/notion
 ```
 
-Har uchala metod ham boshqaruv paneli autentifikatsiyasini (`isAuthenticated`) talab qiladi. `POST` soʻrovida
-OmniRoute tokenni saqlaydi va darhol 1 ta natijali sinov qidiruvini bajaradi; agar Notion
-xato obyektini qaytarsa, token tozalanadi va chaqiruv `400` bilan muvaffaqiyatsiz tugaydi.
+Barcha uchta usul asboblar paneli autentifikatsiyasini talab qiladi (`isAuthenticated`). `POST` da OmniRoute birinchi navbatda yangi token bilan 1-natijali test qidiruvini amalga oshiradi. Agar Notion rad etsa yoki unga ulanib bo'lmasa, qo'ng'iroq `400` bilan bajarilmaydi va allaqachon saqlangan token joyida qoladi. Yaroqli token keyin saqlanganini almashtiradi; agar uni saqlab bo'lmasa, qo'ng'iroq `500` bilan bajarilmaydi.
 
 ## MCP vositalari (6)
 
